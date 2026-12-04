@@ -1,0 +1,32 @@
+# Question bank
+
+The API loads a static, versioned bank from `src/DuoLINQo.Api/QuestionBank/question-bank.v1.json`. Each card has a stable `id`, `topicId`, `difficulty`, `type`, `variantFamily`, and tags. The bank's `bankVersion` and `schemaVersion` let later batches evolve without making question generation part of normal play.
+
+The first bank contains 26 cards across LINQ, methods and collections, interfaces, and foundations. Every topic has questions at warm-up, steady, and stretch difficulty. The four card types are balanced across the bank. A selected pool may contain fewer than five cards; the app says so and uses the cards that exist.
+
+## Answer and feedback rules
+
+`predict-output`, `fill-blank`, and `fix-bug` use named options and one `correctOptionId`. The API returns choices without the answer key, then records the selected option and returns the explanation after submission. The bank checker rejects duplicate IDs, duplicate prompts within a topic, duplicate choice wording, invalid answer keys, missing hints, and missing topic/level coverage.
+
+`write-method` has no correct choice and never receives an automatic pass/fail result. It provides an editor, ordered hints, review criteria, a reference approach, and representative and edge reference cases. Submitted code is stored with the account's attempt history but is not executed. Only marking the comparison as reviewed updates that separate progress counter.
+
+## Offline templates and new batches
+
+`client/authoring/question-templates.v1.json` is a versioned example of a parameterized family. Its materializer computes the trusted reference transformation for each parameter set, checks the supplied expected output and answer choice, and writes ordinary static questions into the bank. It only runs when explicitly invoked; play reads the finished JSON and never calls an LLM.
+
+Preview and then materialize a template batch from the repository root:
+
+```sh
+npm run materialize:templates --prefix client
+npm run materialize:templates --prefix client -- --write
+```
+
+For an offline LLM-authored batch, ask for complete question objects or a new template batch in this schema, review the C# behavior and answer key, check the standard and edge examples, then run:
+
+```sh
+npm run validate:bank --prefix client
+npm test --prefix client
+dotnet test tests/DuoLINQo.Api.Tests.csproj
+```
+
+Shared `variantFamily` values let a learner retry a missed concept with an unseen card. `tags` support future review or filtering. The API avoids the last 30 distinct questions when enough alternatives exist; when the pool is smaller, it uses older questions and reports the shorter set. Runtime question selection is deterministic in shape and randomized only among authored cards—there is no runtime LLM call or template expansion.

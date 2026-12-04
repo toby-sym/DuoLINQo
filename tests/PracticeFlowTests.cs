@@ -1,0 +1,156 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using DuoLINQo.Api.Data;
+using DuoLINQo.Api.QuestionBank;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DuoLINQo.Api.Tests;
+
+public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
+{
+    private readonly PracticeApiFactory factory;
+
+    public PracticeFlowTests(PracticeApiFactory factory) => this.factory = factory;
+
+    [Fact]
+    public async Task AccountsCanResumeTheirOwnRoundButCannotReadAnotherAccountsProgress()
+    {
+        var adaEmail = $"ada-{Guid.NewGuid():N}@example.test";
+        var graceEmail = $"grace-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        var ada = factory.CreateClient();
+        var grace = factory.CreateClient();
+
+        try
+        {
+            var registration = await ada.PostAsJsonAsync("/api/auth/register", new { email = adaEmail, password });
+            Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+
+            var startResponse = await ada.PostAsJsonAsync("/api/sessions", new
+            {
+                topicIds = new[] { "linq" },
+                difficulty = "easy"
+            });
+            Assert.Equal(HttpStatusCode.Created, startResponse.StatusCode);
+            using var startedJson = JsonDocument.Parse(await startResponse.Content.ReadAsStringAsync());
+            var startedSession = startedJson.RootElement.GetProperty("session");
+            var sessionId = startedSession.GetProperty("id").GetString()!;
+            var currentQuestion = startedSession.GetProperty("currentQuestion");
+            Assert.False(currentQuestion.TryGetProperty("correctOptionId", out _));
+            var questionId = currentQuestion.GetProperty("id").GetString()!;
+
+            var hintResponse = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/hint", new { });
+            Assert.Equal(HttpStatusCode.OK, hintResponse.StatusCode);
+            using var hintJson = JsonDocument.Parse(await hintResponse.Content.ReadAsStringAsync());
+            Assert.False(string.IsNullOrWhiteSpace(hintJson.RootElement.GetProperty("hint").GetString()));
+
+            var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+            var correctOptionId = bank.Questions.Single(question => question.Id == questionId).CorrectOptionId;
+            var answerResponse = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new { optionId = correctOptionId });
+            Assert.Equal(HttpStatusCode.OK, answerResponse.StatusCode);
+            using var answerJson = JsonDocument.Parse(await answerResponse.Content.ReadAsStringAsync());
+            Assert.True(answerJson.RootElement.GetProperty("correct").GetBoolean());
+
+            var resumed = await ada.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+            Assert.Equal(sessionId, resumed.GetProperty("session").GetProperty("id").GetString());
+            Assert.True(resumed.GetProperty("session").GetProperty("currentQuestion")
+                .GetProperty("feedback").GetProperty("correct").GetBoolean());
+
+            var adaProgress = await ada.GetFromJsonAsync<JsonElement>("/api/progress");
+            Assert.Equal(1, adaProgress.GetProperty("solvedCards").GetInt32());
+            Assert.Equal(1, adaProgress.GetProperty("objectiveAttempts").GetInt32());
+
+            var graceRegistration = await grace.PostAsJsonAsync("/api/auth/register", new { email = graceEmail, password });
+            Assert.Equal(HttpStatusCode.OK, graceRegistration.StatusCode);
+            var crossAccountSession = await grace.GetAsync($"/api/sessions/{sessionId}");
+            Assert.Equal(HttpStatusCode.NotFound, crossAccountSession.StatusCode);
+            var graceProgress = await grace.GetFromJsonAsync<JsonElement>("/api/progress");
+            Assert.Equal(0, graceProgress.GetProperty("solvedCards").GetInt32());
+            Assert.Equal(0, graceProgress.GetProperty("objectiveAttempts").GetInt32());
+
+            var interfaceRound = await grace.PostAsJsonAsync("/api/sessions", new
+            {
+                topicIds = new[] { "interfaces" },
+                difficulty = "hard"
+            });
+            Assert.Equal(HttpStatusCode.Created, interfaceRound.StatusCode);
+            using var interfaceJson = JsonDocument.Parse(await interfaceRound.Content.ReadAsStringAsync());
+            var interfaceSession = interfaceJson.RootElement.GetProperty("session");
+            var interfaceSessionId = interfaceSession.GetProperty("id").GetString()!;
+            var interfaceTotal = interfaceSession.GetProperty("total").GetInt32();
+            var foundCodeCard = false;
+            var objectiveSolvedCount = 0;
+
+            for (var position = 0; position < interfaceTotal; position++)
+            {
+                var liveSession = await grace.GetFromJsonAsync<JsonElement>($"/api/sessions/{interfaceSessionId}");
+                var liveQuestion = liveSession.GetProperty("currentQuestion");
+                var liveQuestionId = liveQuestion.GetProperty("id").GetString()!;
+                var question = bank.Questions.Single(item => item.Id == liveQuestionId);
+
+                if (question.Type == "write-method")
+                {
+                    var codeResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/code", new
+                    {
+                        code = "public decimal Apply(decimal price, decimal discount) => Math.Max(0m, price - discount);"
+                    });
+                    Assert.Equal(HttpStatusCode.OK, codeResponse.StatusCode);
+                    using var codeJson = JsonDocument.Parse(await codeResponse.Content.ReadAsStringAsync());
+                    Assert.True(codeJson.RootElement.GetProperty("openResponse").GetBoolean());
+                    Assert.False(codeJson.RootElement.GetProperty("codingExecutionEnabled").GetBoolean());
+
+                    var beforeReview = await grace.GetFromJsonAsync<JsonElement>("/api/progress");
+                    Assert.Equal(objectiveSolvedCount, beforeReview.GetProperty("solvedCards").GetInt32());
+                    Assert.Equal(0, beforeReview.GetProperty("reviewedCodeCards").GetInt32());
+
+                    var reviewResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/review", new { });
+                    Assert.Equal(HttpStatusCode.OK, reviewResponse.StatusCode);
+                    var persistedReview = await grace.GetFromJsonAsync<JsonElement>($"/api/sessions/{interfaceSessionId}");
+                    Assert.True(persistedReview.GetProperty("currentQuestion").GetProperty("feedback")
+                        .GetProperty("reviewed").GetBoolean());
+                    var afterReview = await grace.GetFromJsonAsync<JsonElement>("/api/progress");
+                    Assert.Equal(1, afterReview.GetProperty("reviewedCodeCards").GetInt32());
+                    Assert.Equal(objectiveSolvedCount, afterReview.GetProperty("solvedCards").GetInt32());
+                    foundCodeCard = true;
+                    break;
+                }
+
+                var objectiveResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/answer", new
+                {
+                    optionId = question.CorrectOptionId
+                });
+                Assert.Equal(HttpStatusCode.OK, objectiveResponse.StatusCode);
+                objectiveSolvedCount++;
+                var advanceResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/advance", new { });
+                Assert.Equal(HttpStatusCode.OK, advanceResponse.StatusCode);
+            }
+
+            Assert.True(foundCodeCard, "The hard interface pool includes a self-reviewed code exercise.");
+        }
+        finally
+        {
+            await DeleteUser(adaEmail);
+            await DeleteUser(graceEmail);
+            ada.Dispose();
+            grace.Dispose();
+        }
+    }
+
+    private async Task DeleteUser(string email)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var user = await users.FindByEmailAsync(email);
+        if (user is not null)
+            await users.DeleteAsync(user);
+    }
+}
+
+public sealed class PracticeApiFactory : WebApplicationFactory<global::Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Development");
+}

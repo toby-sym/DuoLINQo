@@ -1,0 +1,50 @@
+{
+  "templateVersion": "1.0.0",
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "id": "linq-where-scale-v1",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "tags": ["linq", "where", "select", "strict-comparison"],
+      "operation": "strict-greater-than-then-scale",
+      "titleTemplate": "Filter and scale: {{values}}",
+      "promptTemplate": "For [{{values}}], what sequence does this query return?",
+      "codeTemplate": "var result = new[] { {{values}} }\n    .Where(value => value > {{minimum}})\n    .Select(value => value * {{factor}});",
+      "options": [
+        { "id": "a", "textTemplate": "{{distractorIncludeBoundary}}" },
+        { "id": "b", "textTemplate": "{{expectedOutput}}" },
+        { "id": "c", "textTemplate": "{{distractorNoScale}}" }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by {{factor}}."
+      ],
+      "explanationTemplate": "Where keeps only values strictly greater than {{minimum}}. Select multiplies each one by {{factor}}, so the output is {{expectedOutput}}.",
+      "referenceSolutionTemplate": "The result is {{expectedOutput}}.",
+      "variants": [
+        {
+          "idSuffix": "threshold-five",
+          "values": [2, 5, 8, 11],
+          "minimum": 5,
+          "factor": 2,
+          "expectedOutput": "16, 22",
+          "distractorIncludeBoundary": "10, 16, 22",
+          "distractorNoScale": "8, 11"
+        },
+        {
+          "idSuffix": "threshold-three",
+          "values": [3, 7, 9],
+          "minimum": 3,
+          "factor": 2,
+          "expectedOutput": "14, 18",
+          "distractorIncludeBoundary": "6, 14, 18",
+          "distractorNoScale": "7, 9"
+        }
+      ]
+    }
+  ]
+}

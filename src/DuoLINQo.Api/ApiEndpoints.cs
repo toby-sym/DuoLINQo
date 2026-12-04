@@ -1,0 +1,440 @@
+using System.Security.Claims;
+using System.Text.Json;
+using DuoLINQo.Api.Data;
+using DuoLINQo.Api.Models;
+using DuoLINQo.Api.QuestionBank;
+using DuoLINQo.Api.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace DuoLINQo.Api;
+
+public static class ApiEndpoints
+{
+    public static void Map(WebApplication app)
+    {
+        MapAccounts(app);
+        MapPractice(app);
+        MapHealth(app);
+    }
+
+    private static void MapAccounts(WebApplication app)
+    {
+        var accounts = app.MapGroup("/api/auth").WithTags("Accounts");
+        accounts.MapGet("/me", (ClaimsPrincipal user) =>
+        {
+            if (user.Identity?.IsAuthenticated != true)
+                return Results.Ok(new { authenticated = false });
+            return Results.Ok(new { authenticated = true, email = user.FindFirstValue(ClaimTypes.Email) });
+        });
+
+        accounts.MapPost("/register", async (RegisterRequest request,
+            UserManager<AppUser> users, SignInManager<AppUser> signIn, HttpContext context) =>
+        {
+            var email = request.Email?.Trim();
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains('@') ||
+                string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 10)
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["account"] = ["Use a valid email and a password with at least 10 characters."]
+                });
+
+            var user = new AppUser { UserName = email, Email = email };
+            var result = await users.CreateAsync(user, request.Password);
+            if (!result.Succeeded)
+            {
+                var errors = result.Errors.GroupBy(error => error.Code)
+                    .ToDictionary(group => group.Key, group => group.Select(error => error.Description).ToArray());
+                return Results.ValidationProblem(errors);
+            }
+
+            await signIn.SignInAsync(user, isPersistent: true);
+            context.Response.Headers.CacheControl = "no-store";
+            return Results.Ok(new { authenticated = true, email = user.Email });
+        });
+
+        accounts.MapPost("/login", async (LoginRequest request,
+            UserManager<AppUser> users, SignInManager<AppUser> signIn, HttpContext context) =>
+        {
+            var email = request.Email?.Trim();
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(request.Password))
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["account"] = ["Enter your email and password."]
+                });
+
+            var user = await users.FindByEmailAsync(email);
+            if (user is null)
+                return Results.Problem("Email or password did not match.", statusCode: StatusCodes.Status401Unauthorized);
+
+            var result = await signIn.PasswordSignInAsync(user, request.Password, isPersistent: true, lockoutOnFailure: true);
+            if (!result.Succeeded)
+                return Results.Problem("Email or password did not match.", statusCode: StatusCodes.Status401Unauthorized);
+
+            context.Response.Headers.CacheControl = "no-store";
+            return Results.Ok(new { authenticated = true, email = user.Email });
+        });
+
+        accounts.MapPost("/logout", async (SignInManager<AppUser> signIn) =>
+        {
+            await signIn.SignOutAsync();
+            return Results.Ok(new { authenticated = false });
+        });
+    }
+
+    private static void MapPractice(WebApplication app)
+    {
+        var practice = app.MapGroup("/api").RequireAuthorization();
+
+        practice.MapGet("/questions/topics", (QuestionBankDocument bank) => Results.Ok(bank.Topics));
+
+        practice.MapGet("/progress", async (ClaimsPrincipal user, AppDbContext db, CancellationToken cancellationToken) =>
+        {
+            var userId = UserId(user);
+            var summary = await ProgressReader.ReadAsync(db, userId, cancellationToken);
+            return Results.Ok(summary);
+        });
+
+        practice.MapGet("/sessions/current", async (ClaimsPrincipal user, AppDbContext db, QuestionBankDocument bank) =>
+        {
+            var userId = UserId(user);
+            var session = await LoadCurrentSession(db, userId);
+            return Results.Ok(new { session = session is null ? null : ToSessionView(session, bank) });
+        });
+
+        practice.MapPost("/sessions", async (StartSessionRequest request, ClaimsPrincipal user,
+            AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
+        {
+            var userId = UserId(user);
+            var existing = await LoadCurrentSession(db, userId);
+            if (existing is not null)
+                return Results.Ok(new { resumed = true, session = ToSessionView(existing, bank) });
+
+            var topicIds = (request.TopicIds ?? []).Distinct(StringComparer.Ordinal).ToArray();
+            if (topicIds.Length == 0 || topicIds.Any(id => bank.Topics.All(topic => topic.Id != id)))
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["topicIds"] = ["Choose one or more available topics."]
+                });
+            var difficulty = request.Difficulty?.ToLowerInvariant();
+            if (difficulty is not ("mixed" or "easy" or "medium" or "hard"))
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["difficulty"] = ["Choose mixed, easy, medium, or hard."]
+                });
+
+            var pool = bank.Questions.Where(question => topicIds.Contains(question.TopicId, StringComparer.Ordinal) &&
+                (difficulty == "mixed" || question.Difficulty == difficulty)).ToList();
+            if (pool.Count == 0)
+                return Results.Problem("No questions match that selection yet. Try another topic or level.", statusCode: StatusCodes.Status422UnprocessableEntity);
+
+            var recentIds = await db.PracticeAttempts.Where(attempt => attempt.UserId == userId)
+                .OrderByDescending(attempt => attempt.CreatedAt).Select(attempt => attempt.QuestionId)
+                .Distinct().Take(30).ToListAsync(cancellationToken);
+            var selected = SessionPlanner.Select(pool, recentIds, 5);
+            var session = new PracticeSession
+            {
+                UserId = userId,
+                BankVersion = bank.BankVersion,
+                Difficulty = difficulty!,
+                TopicIdsJson = JsonSerializer.Serialize(topicIds),
+                Questions = selected.Select((question, position) => new SessionQuestion
+                {
+                    QuestionId = question.Id,
+                    Position = position
+                }).ToList()
+            };
+            db.PracticeSessions.Add(session);
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.Created($"/api/sessions/{session.Id}", new
+            {
+                resumed = false,
+                sparse = selected.Count < 5,
+                session = ToSessionView(session, bank)
+            });
+        });
+
+        practice.MapGet("/sessions/{id:guid}", async (Guid id, ClaimsPrincipal user, AppDbContext db,
+            QuestionBankDocument bank) =>
+        {
+            var session = await LoadSession(db, id, UserId(user));
+            return session is null ? Results.NotFound() : Results.Ok(ToSessionView(session, bank));
+        });
+
+        practice.MapPost("/sessions/{id:guid}/hint", async (Guid id, ClaimsPrincipal user,
+            AppDbContext db, QuestionBankDocument bank) =>
+        {
+            var session = await LoadSession(db, id, UserId(user));
+            if (session is null || session.CompletedAt is not null) return Results.NotFound();
+            var row = CurrentQuestion(session);
+            var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            if (row.HintsUsed >= question.Hints.Count)
+                return Results.Ok(new { hint = (string?)null, remaining = 0 });
+            var hint = question.Hints[row.HintsUsed++];
+            await db.SaveChangesAsync();
+            return Results.Ok(new { hint, remaining = question.Hints.Count - row.HintsUsed });
+        });
+
+        practice.MapPost("/sessions/{id:guid}/answer", async (Guid id, AnswerRequest request,
+            ClaimsPrincipal user, AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
+        {
+            var session = await LoadSession(db, id, UserId(user));
+            if (session is null || session.CompletedAt is not null) return Results.NotFound();
+            var row = CurrentQuestion(session);
+            var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            if (question.Type == "write-method")
+                return Results.BadRequest(new { message = "Open-code practice is reviewed by you and is not automatically graded." });
+            if (string.IsNullOrWhiteSpace(request.OptionId) || question.Options.All(option => option.Id != request.OptionId))
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["optionId"] = ["Choose one of the listed options."]
+                });
+            if (session.Attempts.Any(attempt => attempt.QuestionId == question.Id))
+                return Results.Conflict(new { message = "This question already has an answer. Continue or try a fresh variation." });
+
+            var correct = question.CorrectOptionId == request.OptionId;
+            db.PracticeAttempts.Add(new PracticeAttempt
+            {
+                SessionId = session.Id,
+                Session = session,
+                UserId = session.UserId,
+                QuestionId = question.Id,
+                QuestionType = question.Type,
+                Outcome = correct ? "correct" : "incorrect",
+                IsCorrect = correct,
+                SubmittedOptionId = request.OptionId,
+                HintsUsed = row.HintsUsed
+            });
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.Ok(new
+            {
+                correct,
+                explanation = question.Explanation,
+                referenceSolution = question.ReferenceSolution,
+                canRetry = bank.Questions.Any(item => item.VariantFamily == question.VariantFamily && item.Id != question.Id),
+                session = ToSessionView(session, bank)
+            });
+        });
+
+        practice.MapPost("/sessions/{id:guid}/code", async (Guid id, CodePracticeRequest request,
+            ClaimsPrincipal user, AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
+        {
+            var session = await LoadSession(db, id, UserId(user));
+            if (session is null || session.CompletedAt is not null) return Results.NotFound();
+            var row = CurrentQuestion(session);
+            var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            if (question.Type != "write-method")
+                return Results.BadRequest(new { message = "This question expects a choice, not an open-code response." });
+            if (string.IsNullOrWhiteSpace(request.Code) || request.Code.Length > 20000)
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["code"] = ["Write a small attempt before opening the review. Keep it under 20,000 characters."]
+                });
+            if (session.Attempts.Any(attempt => attempt.QuestionId == question.Id))
+                return Results.Conflict(new { message = "This response is already saved. Review it or try a fresh variation." });
+
+            db.PracticeAttempts.Add(new PracticeAttempt
+            {
+                SessionId = session.Id,
+                Session = session,
+                UserId = session.UserId,
+                QuestionId = question.Id,
+                QuestionType = question.Type,
+                Outcome = "open-response",
+                IsCorrect = null,
+                Submission = request.Code,
+                HintsUsed = row.HintsUsed
+            });
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.Ok(new
+            {
+                openResponse = true,
+                codingExecutionEnabled = false,
+                explanation = question.Explanation,
+                referenceSolution = question.ReferenceSolution,
+                reviewCriteria = question.ReviewCriteria,
+                session = ToSessionView(session, bank)
+            });
+        });
+
+        practice.MapPost("/sessions/{id:guid}/review", async (Guid id, ClaimsPrincipal user,
+            AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
+        {
+            var session = await LoadSession(db, id, UserId(user));
+            if (session is null || session.CompletedAt is not null) return Results.NotFound();
+            var question = bank.Questions.Single(item => item.Id == CurrentQuestion(session).QuestionId);
+            if (question.Type != "write-method") return Results.BadRequest();
+            var attempt = session.Attempts.SingleOrDefault(item => item.QuestionId == question.Id && item.Outcome == "open-response");
+            if (attempt is null) return Results.Conflict(new { message = "Save a draft attempt before marking its review complete." });
+            attempt.ReviewedAt ??= DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.Ok(new { reviewed = true, session = ToSessionView(session, bank) });
+        });
+
+        practice.MapPost("/sessions/{id:guid}/retry", async (Guid id, ClaimsPrincipal user,
+            AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
+        {
+            var userId = UserId(user);
+            var session = await LoadSession(db, id, userId);
+            if (session is null || session.CompletedAt is not null) return Results.NotFound();
+            var currentRow = CurrentQuestion(session);
+            var current = bank.Questions.Single(item => item.Id == currentRow.QuestionId);
+            var previousAttempt = session.Attempts.Where(attempt => attempt.QuestionId == current.Id)
+                .OrderByDescending(attempt => attempt.CreatedAt).FirstOrDefault();
+            if (previousAttempt is null || (previousAttempt.Outcome == "open-response" && previousAttempt.ReviewedAt is null))
+                return Results.Conflict(new { message = "Answer the question or review your code before asking for a variation." });
+            if (previousAttempt.IsCorrect == true)
+                return Results.Conflict(new { message = "You already solved this one. Move on to the next question." });
+
+            var attemptedIds = session.Attempts.Select(attempt => attempt.QuestionId).ToHashSet(StringComparer.Ordinal);
+            var alternatives = bank.Questions.Where(item => item.Id != current.Id &&
+                item.VariantFamily == current.VariantFamily && !attemptedIds.Contains(item.Id)).ToList();
+            if (alternatives.Count == 0)
+                alternatives = bank.Questions.Where(item => item.Id != current.Id && item.TopicId == current.TopicId &&
+                    item.Tags.Intersect(current.Tags, StringComparer.Ordinal).Any() && !attemptedIds.Contains(item.Id)).ToList();
+            if (alternatives.Count == 0)
+                alternatives = bank.Questions.Where(item => item.Id != current.Id && item.TopicId == current.TopicId &&
+                    !attemptedIds.Contains(item.Id)).ToList();
+            if (alternatives.Count == 0)
+                return Results.Ok(new { available = false, message = "That topic has no unseen variant in this bank yet.", session = ToSessionView(session, bank) });
+
+            var recentIds = await db.PracticeAttempts.Where(attempt => attempt.UserId == userId)
+                .OrderByDescending(attempt => attempt.CreatedAt).Select(attempt => attempt.QuestionId)
+                .Distinct().Take(30).ToListAsync(cancellationToken);
+            var candidate = SessionPlanner.Select(alternatives, recentIds, 1).Single();
+            var plannedRow = session.Questions.SingleOrDefault(row => row.QuestionId == candidate.Id && row.Id != currentRow.Id);
+            if (plannedRow is not null)
+            {
+                db.SessionQuestions.Remove(plannedRow);
+                session.Questions.Remove(plannedRow);
+            }
+            currentRow.QuestionId = candidate.Id;
+            currentRow.HintsUsed = 0;
+            var orderedRows = session.Questions.OrderBy(row => row.Position).ToList();
+            for (var position = 0; position < orderedRows.Count; position++)
+                orderedRows[position].Position = position;
+            session.CurrentPosition = Math.Min(session.CurrentPosition, session.Questions.Count - 1);
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.Ok(new
+            {
+                available = true,
+                message = plannedRow is null ? "A fresh variation is ready." : "A fresh variation replaced a planned card because this topic has a small pool.",
+                session = ToSessionView(session, bank)
+            });
+        });
+
+        practice.MapPost("/sessions/{id:guid}/advance", async (Guid id, ClaimsPrincipal user,
+            AppDbContext db, CancellationToken cancellationToken) =>
+        {
+            var session = await LoadSession(db, id, UserId(user));
+            if (session is null) return Results.NotFound();
+            if (session.CompletedAt is not null) return Results.Ok(new { completed = true });
+            var question = CurrentQuestion(session);
+            var attempt = session.Attempts.Where(item => item.QuestionId == question.QuestionId)
+                .OrderByDescending(item => item.CreatedAt).FirstOrDefault();
+            if (attempt is null || (attempt.Outcome == "open-response" && attempt.ReviewedAt is null))
+                return Results.Conflict(new { message = "Finish the review before moving to the next card." });
+
+            session.CurrentPosition++;
+            if (session.CurrentPosition >= session.Questions.Count)
+                session.CompletedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.Ok(new { completed = session.CompletedAt is not null });
+        });
+    }
+
+    private static void MapHealth(WebApplication app)
+    {
+        app.MapGet("/api/health", async (AppDbContext db, CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                var reachable = await db.Database.CanConnectAsync(cancellationToken);
+                return reachable
+                    ? Results.Ok(new { status = "ok", database = "ok" })
+                    : Results.Problem("The database is unavailable.", statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+            catch
+            {
+                return Results.Problem("The database is unavailable.", statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+        }).AllowAnonymous().WithTags("Health");
+    }
+
+    private static string UserId(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? throw new InvalidOperationException("The signed-in user id is missing.");
+
+    private static SessionQuestion CurrentQuestion(PracticeSession session) =>
+        session.Questions.Single(question => question.Position == session.CurrentPosition);
+
+    private static Task<PracticeSession?> LoadCurrentSession(AppDbContext db, string userId) =>
+        db.PracticeSessions.Include(session => session.Questions).Include(session => session.Attempts)
+            .Where(session => session.UserId == userId && session.CompletedAt == null)
+            .OrderByDescending(session => session.StartedAt).FirstOrDefaultAsync();
+
+    private static Task<PracticeSession?> LoadSession(AppDbContext db, Guid id, string userId) =>
+        db.PracticeSessions.Include(session => session.Questions).Include(session => session.Attempts)
+            .SingleOrDefaultAsync(session => session.Id == id && session.UserId == userId);
+
+    private static object ToSessionView(PracticeSession session, QuestionBankDocument bank)
+    {
+        var topics = JsonSerializer.Deserialize<string[]>(session.TopicIdsJson) ?? [];
+        var active = session.CompletedAt is null
+            ? session.Questions.SingleOrDefault(question => question.Position == session.CurrentPosition)
+            : null;
+        object? currentQuestion = null;
+        if (active is not null)
+        {
+            var question = bank.Questions.Single(item => item.Id == active.QuestionId);
+            var topic = bank.Topics.Single(item => item.Id == question.TopicId);
+            var attempt = session.Attempts.Where(item => item.QuestionId == question.Id)
+                .OrderByDescending(item => item.CreatedAt).FirstOrDefault();
+            currentQuestion = new
+            {
+                question.Id,
+                question.TopicId,
+                topicName = topic.Name,
+                question.Difficulty,
+                question.Type,
+                question.Title,
+                question.Prompt,
+                question.Code,
+                options = question.Options.Select(option => new { option.Id, option.Text }),
+                hintsAvailable = question.Hints.Count,
+                hintsUsed = active.HintsUsed,
+                hintsRevealed = question.Hints.Take(active.HintsUsed).ToArray(),
+                hasResponse = attempt is not null,
+                feedback = attempt is null ? null : new
+                {
+                    correct = attempt.IsCorrect,
+                    openResponse = attempt.Outcome == "open-response",
+                    reviewed = attempt.ReviewedAt is not null,
+                    explanation = question.Explanation,
+                    referenceSolution = question.ReferenceSolution,
+                    reviewCriteria = question.ReviewCriteria,
+                    submittedOptionId = attempt.SubmittedOptionId,
+                    submittedCode = attempt.Submission
+                }
+            };
+        }
+        return new
+        {
+            id = session.Id,
+            bankVersion = session.BankVersion,
+            session.Difficulty,
+            topicIds = topics,
+            position = session.CompletedAt is null ? session.CurrentPosition + 1 : session.Questions.Count,
+            total = session.Questions.Count,
+            completed = session.CompletedAt is not null,
+            startedAt = session.StartedAt,
+            completedAt = session.CompletedAt,
+            currentQuestion
+        };
+    }
+
+    public sealed record RegisterRequest(string? Email, string? Password);
+    public sealed record LoginRequest(string? Email, string? Password);
+    public sealed record StartSessionRequest(string[]? TopicIds, string? Difficulty);
+    public sealed record AnswerRequest(string? OptionId);
+    public sealed record CodePracticeRequest(string? Code);
+}

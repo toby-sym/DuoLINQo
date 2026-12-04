@@ -1,0 +1,80 @@
+name: DuoLINQo CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/**
+      - story/**
+      - capability/**
+      - defect/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Validate, test, and build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: duolinqo
+          POSTGRES_USER: duolinqo
+          POSTGRES_PASSWORD: duolinqo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U duolinqo -d duolinqo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ConnectionStrings__Postgres: Host=localhost;Port=5432;Database=duolinqo;Username=duolinqo;Password=duolinqo_ci
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install frontend packages
+        run: npm ci --prefix client
+
+      - name: Validate and test the question bank
+        run: npm run validate:bank --prefix client
+
+      - name: Lint the frontend
+        run: npm run lint --prefix client
+
+      - name: Test frontend validation and template generation
+        run: npm test --prefix client
+
+      - name: Build the frontend
+        run: npm run build --prefix client
+
+      - name: Restore .NET tools and packages
+        run: |
+          dotnet tool restore
+          dotnet restore src/DuoLINQo.Api/DuoLINQo.Api.csproj
+          dotnet restore tests/DuoLINQo.Api.Tests.csproj
+
+      - name: Apply Postgres migrations
+        run: dotnet ef database update --project src/DuoLINQo.Api --startup-project src/DuoLINQo.Api
+
+      - name: Test the API and reference behavior
+        run: dotnet test tests/DuoLINQo.Api.Tests.csproj --no-restore --configuration Release
+
+      - name: Build the same-origin application image
+        run: docker build --tag duolinqo:ci .

@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { validateQuestionBank } from './question-bank-validation.js'
+import { materializeQuestionTemplates } from './question-template-generator.js'
+
+const bankPath = resolve(process.cwd(), '../src/DuoLINQo.Api/QuestionBank/question-bank.v1.json')
+const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
+
+describe('tagged question bank', () => {
+  it('matches its schema and covers four question styles at each topic and level', () => {
+    expect(validateQuestionBank(bank)).toEqual([])
+    expect(bank.questions).toHaveLength(26)
+    for (const topic of bank.topics) {
+      for (const difficulty of ['easy', 'medium', 'hard']) {
+        expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(2)
+      }
+    }
+  })
+
+  it('rejects duplicate ids and option wording that can make a choice ambiguous', () => {
+    const duplicate = structuredClone(bank)
+    duplicate.questions[1].id = duplicate.questions[0].id
+    duplicate.questions[1].options[1].text = duplicate.questions[1].options[0].text
+    const errors = validateQuestionBank(duplicate)
+    expect(errors.some((error) => error.includes('duplicate question id'))).toBe(true)
+    expect(errors.some((error) => error.includes('duplicate wording'))).toBe(true)
+  })
+
+  it('includes representative and edge reference cases for every open-code prompt', () => {
+    const openCode = bank.questions.filter((question) => question.type === 'write-method')
+    expect(openCode).toHaveLength(6)
+    expect(openCode.every((question) => question.reviewCriteria.length >= 2 && question.referenceCases.length >= 2)).toBe(true)
+    expect(new Set(openCode.map((question) => question.variantFamily)).size).toBeGreaterThan(0)
+  })
+
+  it('contains reusable variant families for retrying concepts', () => {
+    const counts = Object.groupBy(bank.questions, (question) => question.variantFamily)
+    expect(Object.values(counts).some((family) => family.length > 1)).toBe(true)
+  })
+
+  it('materializes offline parameterized variants and checks their answer keys against reference behavior', async () => {
+    const templates = JSON.parse(readFileSync(resolve(process.cwd(), 'authoring/question-templates.v1.json'), 'utf8'))
+    const generated = materializeQuestionTemplates(templates)
+    expect(generated).toHaveLength(2)
+    expect(generated.map((question) => question.referenceSolution)).toEqual([
+      'The result is 16, 22.',
+      'The result is 14, 18.',
+    ])
+    expect(generated.every((question) => question.sourceTemplate === 'linq-where-scale-v1')).toBe(true)
+  })
+})

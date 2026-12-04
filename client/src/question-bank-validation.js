@@ -1,0 +1,65 @@
+import Ajv2020 from 'ajv/dist/2020.js'
+import schema from './question-bank.schema.json' with { type: 'json' }
+
+const validator = new Ajv2020({ allErrors: true, strict: true, strictRequired: false }).compile(schema)
+
+function normalize(value) {
+  return value.toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '')
+}
+
+function normalizeChoice(value) {
+  return value.trim().replace(/\s+/g, '')
+}
+
+export function validateQuestionBank(bank) {
+  const errors = []
+  if (!validator(bank)) {
+    errors.push(...validator.errors.map((error) => `${error.instancePath || '/'} ${error.message}`))
+    return errors
+  }
+
+  if (new Set(bank.topics.map((topic) => topic.id)).size !== bank.topics.length) errors.push('Topic ids must be unique.')
+  const topicIds = new Set(bank.topics.map((topic) => topic.id))
+  const ids = new Set()
+  const prompts = new Set()
+  const families = new Map()
+  const types = new Map()
+  const coverage = new Map()
+
+  for (const question of bank.questions) {
+    if (ids.has(question.id)) errors.push(`${question.id}: duplicate question id.`)
+    ids.add(question.id)
+    if (!topicIds.has(question.topicId)) errors.push(`${question.id}: topic is missing from the topic catalog.`)
+
+    const promptKey = `${question.topicId}|${normalize(question.prompt)}`
+    if (prompts.has(promptKey)) errors.push(`${question.id}: duplicate prompt in the same topic.`)
+    prompts.add(promptKey)
+    families.set(question.variantFamily, (families.get(question.variantFamily) || 0) + 1)
+    types.set(question.type, (types.get(question.type) || 0) + 1)
+    coverage.set(`${question.topicId}|${question.difficulty}`, (coverage.get(`${question.topicId}|${question.difficulty}`) || 0) + 1)
+
+    if (question.type === 'write-method') {
+      const names = new Set(question.referenceCases.map((example) => normalize(example.name)))
+      if (names.size !== question.referenceCases.length) errors.push(`${question.id}: reference case names must be unique.`)
+      if (question.referenceCases.length < 2) errors.push(`${question.id}: add standard and edge reference cases.`)
+      continue
+    }
+
+    const optionIds = new Set(question.options.map((option) => option.id))
+    if (optionIds.size !== question.options.length) errors.push(`${question.id}: choice ids are duplicated.`)
+    const choiceText = question.options.map((option) => normalizeChoice(option.text))
+    if (new Set(choiceText).size !== choiceText.length) errors.push(`${question.id}: choices contain duplicate wording and may be ambiguous.`)
+    if (!optionIds.has(question.correctOptionId)) errors.push(`${question.id}: correctOptionId does not identify exactly one listed choice.`)
+  }
+
+  for (const topic of bank.topics) {
+    for (const difficulty of ['easy', 'medium', 'hard']) {
+      if (!coverage.has(`${topic.id}|${difficulty}`)) errors.push(`${topic.id}: no ${difficulty} question is available.`)
+    }
+  }
+  for (const type of ['predict-output', 'fill-blank', 'fix-bug', 'write-method']) {
+    if (!types.has(type)) errors.push(`The bank is missing ${type} questions.`)
+  }
+  if (![...families.values()].some((count) => count > 1)) errors.push('Add at least one shared variant family for fresh-concept retries.')
+  return errors
+}

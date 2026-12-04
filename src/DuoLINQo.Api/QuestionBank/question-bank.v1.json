@@ -1,0 +1,998 @@
+{
+  "bankVersion": "1.0.0",
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "linq",
+      "name": "LINQ",
+      "description": "Shape and query collections with intent.",
+      "color": "mint"
+    },
+    {
+      "id": "methods",
+      "name": "Methods & collections",
+      "description": "Write small methods that work on real inputs.",
+      "color": "coral"
+    },
+    {
+      "id": "interfaces",
+      "name": "Interfaces",
+      "description": "Read and implement clear contracts.",
+      "color": "violet"
+    },
+    {
+      "id": "foundations",
+      "name": "Foundations",
+      "description": "Build fluency with everyday C# behavior.",
+      "color": "sun"
+    }
+  ],
+  "questions": [
+    {
+      "id": "linq-easy-predict-over-five",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "filter-then-project",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "projection"
+      ],
+      "title": "Filter, then shape",
+      "prompt": "What values does this query produce, in order?",
+      "code": "var doubled = new[] { 2, 5, 8, 11 }\n    .Where(number => number > 5)\n    .Select(number => number * 2);",
+      "options": [
+        {
+          "id": "a",
+          "text": "10, 16, 22"
+        },
+        {
+          "id": "b",
+          "text": "16, 22"
+        },
+        {
+          "id": "c",
+          "text": "2, 5, 8, 11"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Read the operators from top to bottom.",
+        "Where keeps values greater than five before Select doubles them."
+      ],
+      "explanation": "Where removes 2 and 5. Select then doubles the remaining 8 and 11, preserving their order.",
+      "referenceSolution": "The result is 16, 22."
+    },
+    {
+      "id": "linq-easy-fill-even-filter",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "linq-where-select",
+      "tags": [
+        "linq",
+        "where",
+        "predicate"
+      ],
+      "title": "Keep only even values",
+      "prompt": "Choose the operator that keeps matching values without changing them.",
+      "code": "var even = numbers\n    ._____(number => number % 2 == 0);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Select"
+        },
+        {
+          "id": "b",
+          "text": "Where"
+        },
+        {
+          "id": "c",
+          "text": "OrderBy"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The lambda returns true or false for each number.",
+        "Use the operator whose job is to keep the items that pass a predicate."
+      ],
+      "explanation": "Where uses a predicate to decide which original values stay in the sequence.",
+      "referenceSolution": "Use Where(number => number % 2 == 0)."
+    },
+    {
+      "id": "linq-medium-fix-booleans",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "linq-where-select",
+      "tags": [
+        "linq",
+        "select",
+        "where",
+        "types"
+      ],
+      "title": "Keep the names",
+      "prompt": "The UI needs names longer than three characters, but the result is bool values. Which change fixes the query?",
+      "code": "var longNames = names\n    .Select(name => name.Length > 3);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace Select with Where."
+        },
+        {
+          "id": "b",
+          "text": "Replace Select with Count."
+        },
+        {
+          "id": "c",
+          "text": "Keep Select and add ToList."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Select transforms each item into a new value.",
+        "The result should still contain strings, so the query needs filtering."
+      ],
+      "explanation": "Select projects each name into the result of the expression, which is a bool. Where filters the original names and keeps their string type.",
+      "referenceSolution": "var longNames = names.Where(name => name.Length > 3);"
+    },
+    {
+      "id": "linq-medium-predict-first-largest",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "descending-first",
+      "tags": [
+        "linq",
+        "orderby",
+        "firstordefault"
+      ],
+      "title": "Read the first result",
+      "prompt": "What value is stored in largest?",
+      "code": "var largest = new[] { 3, 10, 6 }\n    .OrderByDescending(score => score)\n    .FirstOrDefault();",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "10"
+        }
+      ],
+      "correctOptionId": "c",
+      "hints": [
+        "OrderByDescending places the largest value first.",
+        "FirstOrDefault returns the first item when the sequence is not empty."
+      ],
+      "explanation": "The sorted sequence begins with 10, so FirstOrDefault returns 10.",
+      "referenceSolution": "largest is 10."
+    },
+    {
+      "id": "linq-hard-fix-lazy-filter",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "materialize-before-mutation",
+      "tags": [
+        "linq",
+        "deferred-execution",
+        "collections"
+      ],
+      "title": "Take a snapshot before removing",
+      "prompt": "This loop throws because it changes the list being enumerated. Pick the smallest safe correction.",
+      "code": "foreach (var stale in jobs.Where(job => job.IsStale))\n{\n    jobs.Remove(stale);\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Call ToList() after Where, then remove those snapshot items."
+        },
+        {
+          "id": "b",
+          "text": "Replace Where with Select."
+        },
+        {
+          "id": "c",
+          "text": "Wrap the loop body in Task.Run."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "LINQ queries are often evaluated while they are enumerated.",
+        "Materialize the matching jobs before changing the source list."
+      ],
+      "explanation": "Where is deferred. ToList takes a snapshot first, so removing source items does not invalidate that snapshot's enumeration.",
+      "referenceSolution": "foreach (var stale in jobs.Where(job => job.IsStale).ToList()) jobs.Remove(stale);"
+    },
+    {
+      "id": "linq-hard-write-total-over-threshold",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "sum-filtered-values",
+      "tags": [
+        "linq",
+        "where",
+        "sum",
+        "edge-case"
+      ],
+      "title": "Sum the qualifying values",
+      "prompt": "Write a method that returns the sum of values strictly greater than the supplied minimum. Keep the input unchanged.",
+      "code": "static int SumAbove(IEnumerable<int> values, int minimum)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "A value equal to minimum should not count.",
+        "Filter first, then aggregate with Sum; an empty sequence sums to zero."
+      ],
+      "explanation": "Compare with > rather than >=, and aggregate the matching values. This method should not mutate the source.",
+      "referenceSolution": "static int SumAbove(IEnumerable<int> values, int minimum) => values.Where(value => value > minimum).Sum();",
+      "reviewCriteria": [
+        "Uses a strict greater-than comparison.",
+        "Returns zero when no values match.",
+        "Does not mutate the input sequence."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "values=[2, 11, 14], minimum=10",
+          "expected": "25"
+        },
+        {
+          "name": "empty sequence",
+          "input": "values=[], minimum=10",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "methods-easy-write-first-match",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "find-first-match",
+      "tags": [
+        "methods",
+        "collections",
+        "nullable",
+        "edge-case"
+      ],
+      "title": "Find the first matching label",
+      "prompt": "Write a method that returns the first non-blank label from a list, or null if none exists.",
+      "code": "static string? FirstLabel(IReadOnlyList<string?> labels)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Walk through the list in order.",
+        "A null or whitespace-only label should be skipped; return null after the loop."
+      ],
+      "explanation": "The method returns as soon as it finds a usable label, preserving the original order.",
+      "referenceSolution": "static string? FirstLabel(IReadOnlyList<string?> labels)\n{\n    foreach (var label in labels)\n        if (!string.IsNullOrWhiteSpace(label)) return label;\n    return null;\n}",
+      "reviewCriteria": [
+        "Checks labels in their original order.",
+        "Skips null, empty, and whitespace-only values.",
+        "Returns null when no usable label exists."
+      ],
+      "referenceCases": [
+        {
+          "name": "first usable value",
+          "input": "[null, \" \", \"Maple\", \"Pine\"]",
+          "expected": "Maple"
+        },
+        {
+          "name": "no usable values",
+          "input": "[null, \"\", \"   \"]",
+          "expected": "null"
+        }
+      ]
+    },
+    {
+      "id": "methods-easy-fill-contains",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "methods-collection-lookup",
+      "tags": [
+        "methods",
+        "collections",
+        "contains"
+      ],
+      "title": "Check collection membership",
+      "prompt": "Choose the method that answers whether the collection already has the requested code.",
+      "code": "if (reservedCodes._____(code))\n{\n    return false;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Contains"
+        },
+        {
+          "id": "b",
+          "text": "Add"
+        },
+        {
+          "id": "c",
+          "text": "Clear"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The method should return a yes-or-no result.",
+        "Pick the method whose name asks whether an item is already present."
+      ],
+      "explanation": "Contains returns true when the collection has an item that compares equal to code.",
+      "referenceSolution": "Use reservedCodes.Contains(code)."
+    },
+    {
+      "id": "methods-medium-fix-early-return",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "loop-maximum",
+      "tags": [
+        "methods",
+        "loops",
+        "accumulator"
+      ],
+      "title": "Keep searching for the maximum",
+      "prompt": "This method returns the first value instead of the largest one. What is the bug?",
+      "code": "static int Largest(int[] values)\n{\n    var largest = int.MinValue;\n    foreach (var value in values)\n    {\n        largest = value;\n        return largest;\n    }\n    return largest;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move return largest after the loop and update only when value is greater."
+        },
+        {
+          "id": "b",
+          "text": "Replace foreach with a while loop that never changes value."
+        },
+        {
+          "id": "c",
+          "text": "Initialize largest to zero and keep the early return."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Trace what happens after the first array element.",
+        "An accumulator must compare each value, and the method returns after the loop."
+      ],
+      "explanation": "The return is inside the loop, so later values are never visited. Assigning every value also loses the previous maximum.",
+      "referenceSolution": "static int Largest(int[] values)\n{\n    var largest = int.MinValue;\n    foreach (var value in values)\n        if (value > largest) largest = value;\n    return largest;\n}"
+    },
+    {
+      "id": "methods-medium-fill-safe-lookup",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "methods-collection-lookup",
+      "tags": [
+        "methods",
+        "dictionary",
+        "out-parameter"
+      ],
+      "title": "Look up without an exception",
+      "prompt": "Choose the dictionary method that reports whether a key exists and returns its value when found.",
+      "code": "if (prices._____(sku, out var price))\n{\n    return price;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "GetValueOrDefault"
+        },
+        {
+          "id": "b",
+          "text": "TryGetValue"
+        },
+        {
+          "id": "c",
+          "text": "Add"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The method needs to tell you whether the key was present.",
+        "Look for the method that uses an out parameter for the value."
+      ],
+      "explanation": "TryGetValue returns a bool and writes the found value to the out variable, without throwing for a missing key.",
+      "referenceSolution": "Use prices.TryGetValue(sku, out var price)."
+    },
+    {
+      "id": "methods-hard-predict-refill",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "out-parameter-count",
+      "tags": [
+        "methods",
+        "out",
+        "control-flow"
+      ],
+      "title": "Follow the out value",
+      "prompt": "What does the call print?",
+      "code": "static bool TryFind(int[] values, int target, out int index)\n{\n    for (var i = 0; i < values.Length; i++)\n        if (values[i] == target) { index = i; return true; }\n    index = -1;\n    return false;\n}\n\nTryFind(new[] { 4, 7, 4 }, 7, out var found);\nConsole.WriteLine(found);",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "-1"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The loop checks indexes from zero upward.",
+        "The value 7 is at index 1, and index is assigned before returning true."
+      ],
+      "explanation": "TryFind reaches the second item, stores index 1, then returns. The call prints the out value.",
+      "referenceSolution": "The output is 1."
+    },
+    {
+      "id": "methods-hard-write-count-words",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "count-normalized-values",
+      "tags": [
+        "methods",
+        "dictionary",
+        "strings",
+        "edge-case"
+      ],
+      "title": "Count labels without case",
+      "prompt": "Write a method that counts non-empty labels by their trimmed, case-insensitive value. Ignore null and whitespace-only labels.",
+      "code": "static Dictionary<string, int> CountLabels(IEnumerable<string?> labels)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Normalize each usable label with Trim before using it as a key.",
+        "A dictionary created with StringComparer.OrdinalIgnoreCase handles case-only differences."
+      ],
+      "explanation": "Normalize surrounding whitespace and use a case-insensitive dictionary so Maple, maple, and \" Maple \" share one count.",
+      "referenceSolution": "static Dictionary<string, int> CountLabels(IEnumerable<string?> labels)\n{\n    var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n    foreach (var value in labels)\n    {\n        if (string.IsNullOrWhiteSpace(value)) continue;\n        var key = value.Trim();\n        counts[key] = counts.GetValueOrDefault(key) + 1;\n    }\n    return counts;\n}",
+      "reviewCriteria": [
+        "Skips null and whitespace-only labels.",
+        "Trims whitespace before using a key.",
+        "Counts without case sensitivity."
+      ],
+      "referenceCases": [
+        {
+          "name": "normalized duplicates",
+          "input": "[\"Maple\", \" maple \", \"Pine\"]",
+          "expected": "Maple=2, Pine=1"
+        },
+        {
+          "name": "only blank values",
+          "input": "[null, \"  \"]",
+          "expected": "empty dictionary"
+        }
+      ]
+    },
+    {
+      "id": "interfaces-easy-predict-dispatch",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "interface-dispatch",
+      "tags": [
+        "interfaces",
+        "polymorphism",
+        "method-call"
+      ],
+      "title": "Call through the contract",
+      "prompt": "What text is printed?",
+      "code": "interface IMessageFormatter { string Format(string name); }\nsealed class FriendlyFormatter : IMessageFormatter\n{\n    public string Format(string name) => $\"Hello, {name}!\";\n}\nIMessageFormatter formatter = new FriendlyFormatter();\nConsole.WriteLine(formatter.Format(\"LinQ\"));",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hello, LinQ!"
+        },
+        {
+          "id": "b",
+          "text": "FriendlyFormatter"
+        },
+        {
+          "id": "c",
+          "text": "The interface cannot be called."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The variable's declared type is an interface, but it refers to an object.",
+        "The object's implementation of Format runs."
+      ],
+      "explanation": "The interface defines the callable contract. The FriendlyFormatter instance supplies the method body.",
+      "referenceSolution": "The output is Hello, LinQ!."
+    },
+    {
+      "id": "interfaces-easy-fill-contract",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "interfaces-exact-signature",
+      "tags": [
+        "interfaces",
+        "contract",
+        "implementation"
+      ],
+      "title": "Match the interface method",
+      "prompt": "Choose the member declaration that implements the interface contract.",
+      "code": "interface IPrintable { void Print(); }\nsealed class Receipt : IPrintable\n{\n    public _____\n    {\n        Console.WriteLine(\"Receipt\");\n    }\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "void Print()"
+        },
+        {
+          "id": "b",
+          "text": "string Print(string text)"
+        },
+        {
+          "id": "c",
+          "text": "void Print(string text)"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Compare the return type, method name, and parameters.",
+        "An implementation must use the same signature as the interface member."
+      ],
+      "explanation": "IPrintable requires a public method named Print with no parameters and no return value.",
+      "referenceSolution": "Declare public void Print()."
+    },
+    {
+      "id": "interfaces-medium-fix-signature",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "interfaces-exact-signature",
+      "tags": [
+        "interfaces",
+        "method-signature",
+        "compiler-error"
+      ],
+      "title": "Implement the declared member",
+      "prompt": "FileWriter does not implement IWriter. Which edit matches the contract?",
+      "code": "interface IWriter { void Save(string text); }\nsealed class FileWriter : IWriter\n{\n    public void Save() { /* write text */ }\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the class method to public void Save(string text)."
+        },
+        {
+          "id": "b",
+          "text": "Change the interface to void Save()."
+        },
+        {
+          "id": "c",
+          "text": "Make Save static."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The implementation is missing a parameter.",
+        "The method name, return type, and parameter list all need to match."
+      ],
+      "explanation": "The interface declares Save(string text). A parameterless method is a different signature and cannot satisfy it.",
+      "referenceSolution": "public void Save(string text) { /* write text */ }"
+    },
+    {
+      "id": "interfaces-medium-fill-output",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "interface-polymorphic-call",
+      "tags": [
+        "interfaces",
+        "polymorphism",
+        "dispatch"
+      ],
+      "title": "Choose the implementation",
+      "prompt": "A formatter variable points to UpperFormatter. Choose the output for Format(\"practice\").",
+      "code": "interface IFormatter { string Format(string value); }\nsealed class UpperFormatter : IFormatter\n{\n    public string Format(string value) => value.ToUpperInvariant();\n}\nIFormatter formatter = new UpperFormatter();\nvar output = formatter.Format(\"practice\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "practice"
+        },
+        {
+          "id": "b",
+          "text": "PRACTICE"
+        },
+        {
+          "id": "c",
+          "text": "IFormatter"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The variable's interface type does not erase the object's method behavior.",
+        "UpperFormatter converts the supplied string to invariant uppercase."
+      ],
+      "explanation": "Calls made through the interface dispatch to the object's UpperFormatter implementation.",
+      "referenceSolution": "output is PRACTICE."
+    },
+    {
+      "id": "interfaces-hard-fix-default-method",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "explicit-contract-access",
+      "tags": [
+        "interfaces",
+        "explicit-implementation",
+        "accessibility"
+      ],
+      "title": "Use the interface view",
+      "prompt": "The compiler rejects writer.Save(\"ready\"). Which explanation and fix are correct?",
+      "code": "interface IWriter { void Save(string text); }\nsealed class MemoryWriter : IWriter\n{\n    void IWriter.Save(string text) { /* store text */ }\n}\nvar writer = new MemoryWriter();\nwriter.Save(\"ready\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "The implementation is explicit; call Save through an IWriter variable."
+        },
+        {
+          "id": "b",
+          "text": "Interfaces cannot be implemented by classes."
+        },
+        {
+          "id": "c",
+          "text": "Add the static keyword to the call."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The method is qualified with IWriter inside the class.",
+        "An explicit implementation is accessed through the interface, not the concrete class."
+      ],
+      "explanation": "Explicit implementations are not public members of the concrete class. Assign the instance to IWriter, then call Save.",
+      "referenceSolution": "IWriter writer = new MemoryWriter();\nwriter.Save(\"ready\");"
+    },
+    {
+      "id": "interfaces-hard-write-price-rule",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "interface-rule-contract",
+      "tags": [
+        "interfaces",
+        "methods",
+        "edge-case"
+      ],
+      "title": "Apply a safe price rule",
+      "prompt": "Implement Apply so negative prices and discounts count as zero, and the result stays between zero and the non-negative price.",
+      "code": "interface IPriceRule { decimal Apply(decimal price, decimal discount); }\nsealed class ClearanceRule : IPriceRule\n{\n    public decimal Apply(decimal price, decimal discount)\n    {\n        // Write the method body.\n    }\n}",
+      "hints": [
+        "A negative price should not produce a negative result.",
+        "Clamp the discount to zero or greater, then clamp the result to zero."
+      ],
+      "explanation": "Keep the implementation public with the exact interface signature, then clamp the calculated amount to the allowed range.",
+      "referenceSolution": "public decimal Apply(decimal price, decimal discount)\n{\n    var safePrice = Math.Max(0m, price);\n    var safeDiscount = Math.Max(0m, discount);\n    return Math.Max(0m, safePrice - safeDiscount);\n}",
+      "reviewCriteria": [
+        "Keeps the public signature required by IPriceRule.",
+        "Treats a negative price or discount as zero.",
+        "Never returns a value below zero or above the original non-negative price."
+      ],
+      "referenceCases": [
+        {
+          "name": "normal discount",
+          "input": "price=20, discount=5",
+          "expected": "15"
+        },
+        {
+          "name": "oversized discount",
+          "input": "price=5, discount=12",
+          "expected": "0"
+        },
+        {
+          "name": "negative price",
+          "input": "price=-7, discount=3",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "foundations-easy-predict-interpolation",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "string-interpolation",
+      "tags": [
+        "foundations",
+        "strings",
+        "interpolation"
+      ],
+      "title": "Read the interpolated value",
+      "prompt": "What does this line print?",
+      "code": "var language = \"C#\";\nvar minutes = 5;\nConsole.WriteLine($\"{language}: {minutes + 1} minute rounds\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "{language}: {minutes + 1} minute rounds"
+        },
+        {
+          "id": "b",
+          "text": "C#: 6 minute rounds"
+        },
+        {
+          "id": "c",
+          "text": "C#: 5 minute rounds"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The dollar sign enables interpolation in the string.",
+        "Expressions inside braces are evaluated before the line is printed."
+      ],
+      "explanation": "The language variable contributes C#, and minutes + 1 evaluates to 6.",
+      "referenceSolution": "The output is C#: 6 minute rounds."
+    },
+    {
+      "id": "foundations-easy-fill-index",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "zero-based-index",
+      "tags": [
+        "foundations",
+        "arrays",
+        "indexing"
+      ],
+      "title": "Read the second item",
+      "prompt": "Choose the index that reads the second item from this array.",
+      "code": "var colors = new[] { \"blue\", \"gold\", \"mint\" };\nvar accent = colors[_____];",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "C# collection indexes start at zero.",
+        "The first item is at 0, so the second item is at 1."
+      ],
+      "explanation": "The array has a zero-based index: 0 is blue, 1 is gold, and 2 is mint.",
+      "referenceSolution": "Use colors[1]."
+    },
+    {
+      "id": "foundations-medium-fix-remove-while-foreach",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "safe-list-removal",
+      "tags": [
+        "foundations",
+        "lists",
+        "mutation",
+        "edge-case"
+      ],
+      "title": "Remove items safely",
+      "prompt": "This code fails while enumerating the list. Choose the safe change that keeps its removal condition.",
+      "code": "foreach (var task in tasks)\n{\n    if (task.IsDone) tasks.Remove(task);\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use tasks.RemoveAll(task => task.IsDone)."
+        },
+        {
+          "id": "b",
+          "text": "Use tasks.Add(task) after Remove."
+        },
+        {
+          "id": "c",
+          "text": "Make task a nullable local variable."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The loop's enumerator notices that the list changed.",
+        "List<T> already has a method for removing items that match a predicate."
+      ],
+      "explanation": "RemoveAll applies the predicate as one collection operation and avoids mutating the list through an active foreach enumerator.",
+      "referenceSolution": "tasks.RemoveAll(task => task.IsDone);"
+    },
+    {
+      "id": "foundations-medium-write-safe-average",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "safe-average",
+      "tags": [
+        "foundations",
+        "methods",
+        "edge-case",
+        "division"
+      ],
+      "title": "Average values safely",
+      "prompt": "Write a method that returns the average of the values, or null when the collection is empty.",
+      "code": "static double? AverageOrNull(IReadOnlyCollection<int> values)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Check Count before dividing.",
+        "Cast the sum or an item to double so integer division does not truncate the result."
+      ],
+      "explanation": "An empty collection has no average. Convert to double before division so values such as 1 and 2 average to 1.5.",
+      "referenceSolution": "static double? AverageOrNull(IReadOnlyCollection<int> values)\n{\n    if (values.Count == 0) return null;\n    return values.Sum(value => (double)value) / values.Count;\n}",
+      "reviewCriteria": [
+        "Returns null for an empty collection.",
+        "Divides by the number of values only when it is non-zero.",
+        "Uses floating-point division."
+      ],
+      "referenceCases": [
+        {
+          "name": "fractional average",
+          "input": "[1, 2]",
+          "expected": "1.5"
+        },
+        {
+          "name": "empty collection",
+          "input": "[]",
+          "expected": "null"
+        }
+      ]
+    },
+    {
+      "id": "foundations-hard-predict-short-circuit",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "short-circuit-tryparse",
+      "tags": [
+        "foundations",
+        "boolean-logic",
+        "tryparse",
+        "short-circuit"
+      ],
+      "title": "Follow the short circuit",
+      "prompt": "What values are printed, in order?",
+      "code": "var raw = \"12x\";\nvar valid = int.TryParse(raw, out var number) && number > 0;\nConsole.WriteLine(valid);\nConsole.WriteLine(number);",
+      "options": [
+        {
+          "id": "a",
+          "text": "true, 12"
+        },
+        {
+          "id": "b",
+          "text": "false, 0"
+        },
+        {
+          "id": "c",
+          "text": "An exception, then no output."
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "TryParse returns false when the full text is not a valid integer.",
+        "TryParse assigns its out value even when it returns false; the && expression then stops."
+      ],
+      "explanation": "The parse fails, so valid is false and number receives the default value 0. The right side of && is not evaluated.",
+      "referenceSolution": "The lines print false, then 0."
+    },
+    {
+      "id": "foundations-hard-write-safe-ratio",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "safe-ratio",
+      "tags": [
+        "foundations",
+        "methods",
+        "decimal",
+        "edge-case"
+      ],
+      "title": "Return a ratio only when defined",
+      "prompt": "Write a method that returns completed / total as a decimal value, or null when total is zero. Values are always non-negative.",
+      "code": "static decimal? CompletionRatio(int completed, int total)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Handle total == 0 before dividing.",
+        "Convert one operand to decimal so the division keeps its fractional part."
+      ],
+      "explanation": "A zero denominator has no defined ratio. Decimal division avoids integer truncation for values such as 1 out of 4.",
+      "referenceSolution": "static decimal? CompletionRatio(int completed, int total)\n{\n    if (total == 0) return null;\n    return (decimal)completed / total;\n}",
+      "reviewCriteria": [
+        "Returns null when total is zero.",
+        "Converts to decimal before division.",
+        "Returns the fractional ratio for non-whole results."
+      ],
+      "referenceCases": [
+        {
+          "name": "fractional ratio",
+          "input": "completed=1, total=4",
+          "expected": "0.25"
+        },
+        {
+          "name": "zero total",
+          "input": "completed=0, total=0",
+          "expected": "null"
+        }
+      ]
+    },
+    {
+      "id": "linq-where-scale-v1-threshold-five",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "sourceTemplate": "linq-where-scale-v1",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "strict-comparison"
+      ],
+      "title": "Filter and scale: 2, 5, 8, 11",
+      "prompt": "For [2, 5, 8, 11], what sequence does this query return?",
+      "code": "var result = new[] { 2, 5, 8, 11 }\n    .Where(value => value > 5)\n    .Select(value => value * 2);",
+      "options": [
+        {
+          "id": "a",
+          "text": "10, 16, 22"
+        },
+        {
+          "id": "b",
+          "text": "16, 22"
+        },
+        {
+          "id": "c",
+          "text": "8, 11"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by 2."
+      ],
+      "explanation": "Where keeps only values strictly greater than 5. Select multiplies each one by 2, so the output is 16, 22.",
+      "referenceSolution": "The result is 16, 22."
+    },
+    {
+      "id": "linq-where-scale-v1-threshold-three",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "sourceTemplate": "linq-where-scale-v1",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "strict-comparison"
+      ],
+      "title": "Filter and scale: 3, 7, 9",
+      "prompt": "For [3, 7, 9], what sequence does this query return?",
+      "code": "var result = new[] { 3, 7, 9 }\n    .Where(value => value > 3)\n    .Select(value => value * 2);",
+      "options": [
+        {
+          "id": "a",
+          "text": "6, 14, 18"
+        },
+        {
+          "id": "b",
+          "text": "14, 18"
+        },
+        {
+          "id": "c",
+          "text": "7, 9"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by 2."
+      ],
+      "explanation": "Where keeps only values strictly greater than 3. Select multiplies each one by 2, so the output is 14, 18.",
+      "referenceSolution": "The result is 14, 18."
+    }
+  ]
+}

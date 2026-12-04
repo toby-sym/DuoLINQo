@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duolinqo.local/schema/question-template-v1.json",
+  "title": "DuoLINQo offline question template batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["templateVersion", "schemaVersion", "templates"],
+  "properties": {
+    "templateVersion": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "schemaVersion": { "const": 1 },
+    "templates": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/template" } }
+  },
+  "$defs": {
+    "templateOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "textTemplate"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "textTemplate": { "type": "string", "minLength": 1 }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idSuffix", "values", "minimum", "factor", "expectedOutput", "distractorIncludeBoundary", "distractorNoScale"],
+      "properties": {
+        "idSuffix": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "values": { "type": "array", "minItems": 1, "items": { "type": "integer" } },
+        "minimum": { "type": "integer" },
+        "factor": { "type": "integer", "minimum": 1 },
+        "expectedOutput": { "type": "string", "minLength": 1 },
+        "distractorIncludeBoundary": { "type": "string", "minLength": 1 },
+        "distractorNoScale": { "type": "string", "minLength": 1 }
+      }
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "topicId", "difficulty", "type", "variantFamily", "tags", "operation", "titleTemplate", "promptTemplate", "codeTemplate", "options", "correctOptionId", "hints", "explanationTemplate", "referenceSolutionTemplate", "variants"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)+$" },
+        "topicId": { "type": "string", "enum": ["linq", "methods", "interfaces", "foundations"] },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "type": { "const": "predict-output" },
+        "variantFamily": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)+$" },
+        "tags": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 2 } },
+        "operation": { "const": "strict-greater-than-then-scale" },
+        "titleTemplate": { "type": "string", "minLength": 3 },
+        "promptTemplate": { "type": "string", "minLength": 12 },
+        "codeTemplate": { "type": "string", "minLength": 1 },
+        "options": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/templateOption" } },
+        "correctOptionId": { "type": "string", "minLength": 1 },
+        "hints": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 8 } },
+        "explanationTemplate": { "type": "string", "minLength": 16 },
+        "referenceSolutionTemplate": { "type": "string", "minLength": 3 },
+        "variants": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/variant" } }
+      }
+    }
+  }
+}

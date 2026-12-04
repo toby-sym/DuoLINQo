@@ -1,0 +1,168 @@
+using System.Globalization;
+using DuoLINQo.Api.QuestionBank;
+using DuoLINQo.Api.Services;
+using Microsoft.EntityFrameworkCore;
+
+namespace DuoLINQo.Api.Tests;
+
+public sealed class QuestionBankTests
+{
+    private static QuestionBankDocument LoadBank() => QuestionBankLoader.Load(
+        Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+
+    [Fact]
+    public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
+    {
+        var bank = LoadBank();
+        Assert.Equal(26, bank.Questions.Count);
+        Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(6, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(8, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(6, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(6, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(4, bank.Topics.Count);
+        foreach (var topic in bank.Topics)
+            foreach (var difficulty in new[] { "easy", "medium", "hard" })
+                Assert.True(bank.Questions.Count(question => question.TopicId == topic.Id && question.Difficulty == difficulty) >= 2);
+    }
+
+    [Fact]
+    public void PlannerAvoidsRecentQuestionsAndVariesQuestionTypes()
+    {
+        var bank = LoadBank();
+        var recent = bank.Questions.Take(4).Select(question => question.Id).ToArray();
+        var selected = SessionPlanner.Select(bank.Questions, recent, 5, new Random(9));
+        Assert.Equal(5, selected.Count);
+        Assert.DoesNotContain(selected, question => recent.Contains(question.Id));
+        Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+    }
+
+    [Fact]
+    public void PlannerUsesTheAvailablePoolWhenItIsSmallerThanFive()
+    {
+        var bank = LoadBank();
+        var narrowPool = bank.Questions.Where(question => question.TopicId == "interfaces" && question.Difficulty == "easy");
+        var selected = SessionPlanner.Select(narrowPool, [], 5, new Random(4));
+        Assert.Equal(2, selected.Count);
+    }
+
+    [Fact]
+    public void EveryOpenCodePromptHasAReferenceAndReviewCases()
+    {
+        var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
+        Assert.Equal(6, questions.Count);
+        Assert.All(questions, question =>
+        {
+            Assert.NotEmpty(question.ReferenceSolution);
+            Assert.True(question.ReviewCriteria.Count >= 2);
+            Assert.True(question.ReferenceCases.Count >= 2);
+        });
+    }
+
+    [Fact]
+    public async Task ProgressIsScopedToTheSignedInAccount()
+    {
+        var options = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<DuoLINQo.Api.Data.AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using var db = new DuoLINQo.Api.Data.AppDbContext(options);
+        var ada = new DuoLINQo.Api.Models.PracticeSession { UserId = "ada", CompletedAt = DateTimeOffset.UtcNow };
+        var grace = new DuoLINQo.Api.Models.PracticeSession { UserId = "grace", CompletedAt = DateTimeOffset.UtcNow };
+        db.Users.AddRange(
+            new DuoLINQo.Api.Data.AppUser { Id = "ada", UserName = "ada@example.test", Email = "ada@example.test" },
+            new DuoLINQo.Api.Data.AppUser { Id = "grace", UserName = "grace@example.test", Email = "grace@example.test" });
+        db.PracticeSessions.AddRange(ada, grace);
+        db.PracticeAttempts.AddRange(
+            new DuoLINQo.Api.Models.PracticeAttempt
+            {
+                SessionId = ada.Id, Session = ada, UserId = "ada", QuestionId = "q-1", QuestionType = "predict-output",
+                Outcome = "correct", IsCorrect = true
+            },
+            new DuoLINQo.Api.Models.PracticeAttempt
+            {
+                SessionId = ada.Id, Session = ada, UserId = "ada", QuestionId = "q-2", QuestionType = "write-method",
+                Outcome = "open-response", IsCorrect = null, ReviewedAt = DateTimeOffset.UtcNow
+            },
+            new DuoLINQo.Api.Models.PracticeAttempt
+            {
+                SessionId = grace.Id, Session = grace, UserId = "grace", QuestionId = "q-3", QuestionType = "predict-output",
+                Outcome = "correct", IsCorrect = true
+            });
+        await db.SaveChangesAsync();
+
+        var adaProgress = await ProgressReader.ReadAsync(db, "ada");
+        var graceProgress = await ProgressReader.ReadAsync(db, "grace");
+
+        Assert.Equal(new ProgressSummary(1, 1, 1, 1), adaProgress);
+        Assert.Equal(new ProgressSummary(1, 0, 1, 1), graceProgress);
+    }
+
+    [Fact]
+    public void ReferenceBehaviorsMatchRepresentativeAndEdgeCases()
+    {
+        var bank = LoadBank();
+
+        var sumQuestion = bank.Questions.Single(question => question.Id == "linq-hard-write-total-over-threshold");
+        Assert.Equal("25", sumQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(25, new[] { 2, 11, 14 }.Where(value => value > 10).Sum());
+        Assert.Equal("0", sumQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(0, Array.Empty<int>().Where(value => value > 10).Sum());
+
+        var firstLabelQuestion = bank.Questions.Single(question => question.Id == "methods-easy-write-first-match");
+        Assert.Equal("Maple", firstLabelQuestion.ReferenceCases[0].Expected);
+        Assert.Equal("Maple", FirstLabel([null, " ", "Maple", "Pine"]));
+        Assert.Equal("null", firstLabelQuestion.ReferenceCases[1].Expected);
+        Assert.Null(FirstLabel([null, "", "   "]));
+
+        var countLabelsQuestion = bank.Questions.Single(question => question.Id == "methods-hard-write-count-words");
+        var counts = CountLabels(["Maple", " maple ", "Pine"]);
+        Assert.Equal("Maple=2, Pine=1", countLabelsQuestion.ReferenceCases[0].Expected);
+        Assert.Equal("Maple=2, Pine=1", string.Join(", ", counts.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key}={pair.Value}")));
+        Assert.Equal("empty dictionary", countLabelsQuestion.ReferenceCases[1].Expected);
+        Assert.Empty(CountLabels([null, "  "]));
+
+        var averageQuestion = bank.Questions.Single(question => question.Id == "foundations-medium-write-safe-average");
+        Assert.Equal("1.5", averageQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(1.5d, Average([1, 2]));
+        Assert.Equal("null", averageQuestion.ReferenceCases[1].Expected);
+        Assert.Null(Average([]));
+
+        var ruleQuestion = bank.Questions.Single(question => question.Id == "interfaces-hard-write-price-rule");
+        Assert.Equal("15", ruleQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(15m, ApplyPriceRule(20m, 5m));
+        Assert.Equal("0", ruleQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(0m, ApplyPriceRule(5m, 12m));
+        Assert.Equal("0", ruleQuestion.ReferenceCases[2].Expected);
+        Assert.Equal(0m, ApplyPriceRule(-7m, 3m));
+
+        var ratioQuestion = bank.Questions.Single(question => question.Id == "foundations-hard-write-safe-ratio");
+        Assert.Equal("0.25", ratioQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(0.25m, CompletionRatio(1, 4));
+        Assert.Equal("null", ratioQuestion.ReferenceCases[1].Expected);
+        Assert.Null(CompletionRatio(0, 0));
+    }
+
+    private static string? FirstLabel(IEnumerable<string?> labels) =>
+        labels.FirstOrDefault(label => !string.IsNullOrWhiteSpace(label));
+
+    private static Dictionary<string, int> CountLabels(IEnumerable<string?> labels)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var value in labels)
+        {
+            if (string.IsNullOrWhiteSpace(value)) continue;
+            var key = value.Trim();
+            counts[key] = counts.GetValueOrDefault(key) + 1;
+        }
+        return counts;
+    }
+
+    private static double? Average(IReadOnlyCollection<int> values) =>
+        values.Count == 0 ? null : values.Average(value => (double)value);
+
+    private static decimal ApplyPriceRule(decimal price, decimal discount) =>
+        Math.Max(0m, Math.Max(0m, price) - Math.Max(0m, discount));
+
+    private static decimal? CompletionRatio(int completed, int total) =>
+        total == 0 ? null : (decimal)completed / total;
+}

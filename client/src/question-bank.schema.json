@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duolinqo.local/schema/question-bank-v1.json",
+  "title": "DuoLINQo tagged question bank",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bankVersion", "schemaVersion", "topics", "questions"],
+  "properties": {
+    "bankVersion": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "schemaVersion": { "const": 1 },
+    "topics": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/topic" }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 8,
+      "items": { "$ref": "#/$defs/question" }
+    }
+  },
+  "$defs": {
+    "topic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "color"],
+      "properties": {
+        "id": { "type": "string", "enum": ["linq", "methods", "interfaces", "foundations"] },
+        "name": { "type": "string", "minLength": 2 },
+        "description": { "type": "string", "minLength": 8 },
+        "color": { "type": "string", "enum": ["mint", "coral", "violet", "sun"] }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "referenceCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "input", "expected"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2 },
+        "input": { "type": "string", "minLength": 1 },
+        "expected": { "type": "string", "minLength": 1 }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "topicId", "difficulty", "type", "variantFamily", "tags", "title", "prompt", "code", "hints", "explanation", "referenceSolution"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)+$" },
+        "topicId": { "type": "string", "enum": ["linq", "methods", "interfaces", "foundations"] },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "type": { "type": "string", "enum": ["predict-output", "fill-blank", "fix-bug", "write-method"] },
+        "variantFamily": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)+$" },
+        "sourceTemplate": { "type": "string", "minLength": 3 },
+        "tags": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 2 } },
+        "title": { "type": "string", "minLength": 3 },
+        "prompt": { "type": "string", "minLength": 12 },
+        "code": { "type": "string", "minLength": 1 },
+        "options": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/option" } },
+        "correctOptionId": { "type": "string", "minLength": 1 },
+        "hints": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 8 } },
+        "explanation": { "type": "string", "minLength": 16 },
+        "referenceSolution": { "type": "string", "minLength": 3 },
+        "reviewCriteria": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 8 } },
+        "referenceCases": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/referenceCase" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "write-method" } }, "required": ["type"] },
+          "then": {
+            "required": ["reviewCriteria", "referenceCases"],
+            "properties": { "options": false, "correctOptionId": false }
+          },
+          "else": { "required": ["options", "correctOptionId"] }
+        }
+      ]
+    }
+  }
+}

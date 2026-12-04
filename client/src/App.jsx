@@ -1,0 +1,465 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
+const TOPICS = [
+  { id: 'linq', name: 'LINQ', icon: '↗', tone: 'mint', description: 'Query and shape sequences' },
+  { id: 'methods', name: 'Methods & collections', icon: '⌘', tone: 'coral', description: 'Small methods, useful data' },
+  { id: 'interfaces', name: 'Interfaces', icon: '◌', tone: 'violet', description: 'Contracts and implementations' },
+  { id: 'foundations', name: 'Foundations', icon: '✳', tone: 'sun', description: 'Everyday C# fluency' },
+]
+
+const LEVELS = [
+  { id: 'easy', label: 'Warm-up', note: 'One clear idea' },
+  { id: 'medium', label: 'Steady', note: 'Connect the dots' },
+  { id: 'hard', label: 'Stretch', note: 'Think through the edge' },
+]
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    credentials: 'same-origin',
+    ...options,
+    headers: {
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...options.headers,
+    },
+  })
+  const data = response.status === 204 ? null : await response.json().catch(() => null)
+  if (!response.ok) {
+    const errors = data?.errors ? Object.values(data.errors).flat().join(' ') : ''
+    throw new Error(data?.detail || data?.message || errors || 'That did not go through. Please try again.')
+  }
+  return data
+}
+
+function Logo({ compact = false }) {
+  return (
+    <a className={`brand ${compact ? 'brand-compact' : ''}`} href="#top" aria-label="DuoLINQo home">
+      <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+      <span className="brand-word">Duo<span>LINQ</span>o</span>
+    </a>
+  )
+}
+
+function App() {
+  const [identity, setIdentity] = useState(null)
+  const [progress, setProgress] = useState(null)
+  const [session, setSession] = useState(null)
+  const [screen, setScreen] = useState('home')
+  const [authMode, setAuthMode] = useState('register')
+  const [showPicker, setShowPicker] = useState(false)
+  const [selectedTopics, setSelectedTopics] = useState(TOPICS.map((topic) => topic.id))
+  const [difficulty, setDifficulty] = useState('mixed')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [toast, setToast] = useState('')
+  const [hints, setHints] = useState([])
+  const [selectedOption, setSelectedOption] = useState('')
+  const [codeDraft, setCodeDraft] = useState('')
+
+  const current = session?.currentQuestion
+  const roundPercent = session?.total ? Math.round((session.position - (current ? 1 : 0)) / session.total * 100) : 0
+
+  const loadAccount = useCallback(async () => {
+    try {
+      const who = await api('/api/auth/me')
+      if (!who.authenticated) {
+        setIdentity(null)
+        return
+      }
+      setIdentity(who)
+      const [stats, active] = await Promise.all([
+        api('/api/progress'),
+        api('/api/sessions/current'),
+      ])
+      setProgress(stats)
+      setSession(active.session)
+      if (active.session) setScreen(active.session.completed ? 'complete' : 'session')
+    } catch (problem) {
+      setError(problem.message)
+    }
+  }, [])
+
+  useEffect(() => { loadAccount() }, [loadAccount])
+
+  useEffect(() => {
+    setHints(current?.hintsRevealed || [])
+    setSelectedOption(current?.feedback?.submittedOptionId || '')
+    setCodeDraft(current?.feedback?.submittedCode || '')
+  }, [current?.id, current?.hintsUsed, current?.feedback?.submittedCode, current?.feedback?.submittedOptionId])
+
+  useEffect(() => {
+    if (!toast) return undefined
+    const timer = window.setTimeout(() => setToast(''), 2800)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  const displayName = useMemo(() => identity?.email?.split('@')[0] || 'there', [identity])
+
+  async function submitAuth(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    const form = new FormData(event.currentTarget)
+    try {
+      const route = authMode === 'register' ? '/api/auth/register' : '/api/auth/login'
+      const who = await api(route, {
+        method: 'POST',
+        body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
+      })
+      setIdentity(who)
+      const [stats, active] = await Promise.all([api('/api/progress'), api('/api/sessions/current')])
+      setProgress(stats)
+      setSession(active.session)
+      setScreen(active.session ? (active.session.completed ? 'complete' : 'session') : 'home')
+      setError('')
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function signOut() {
+    setBusy(true)
+    try {
+      await api('/api/auth/logout', { method: 'POST', body: '{}' })
+      setIdentity(null)
+      setSession(null)
+      setProgress(null)
+      setScreen('home')
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function startSet(topics = selectedTopics, level = difficulty) {
+    if (!identity) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await api('/api/sessions', {
+        method: 'POST',
+        body: JSON.stringify({ topicIds: topics, difficulty: level }),
+      })
+      setSession(result.session)
+      setScreen(result.session.completed ? 'complete' : 'session')
+      setShowPicker(false)
+      if (result.sparse) setToast(`A small set this time: ${result.session.total} curated cards match.`)
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function surpriseMe() {
+    const shuffled = [...TOPICS].sort(() => Math.random() - 0.5)
+    const choice = shuffled.slice(0, 2).map((topic) => topic.id)
+    const level = LEVELS[Math.floor(Math.random() * LEVELS.length)].id
+    await startSet(choice, level)
+  }
+
+  async function revealHint() {
+    if (!session || busy || current?.hasResponse) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await api(`/api/sessions/${session.id}/hint`, { method: 'POST', body: '{}' })
+      if (result.hint) setHints((previous) => [...previous, result.hint])
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitChoice() {
+    if (!selectedOption || !session) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await api(`/api/sessions/${session.id}/answer`, {
+        method: 'POST',
+        body: JSON.stringify({ optionId: selectedOption }),
+      })
+      setSession(result.session)
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitCode() {
+    if (!session || !codeDraft.trim()) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await api(`/api/sessions/${session.id}/code`, {
+        method: 'POST',
+        body: JSON.stringify({ code: codeDraft }),
+      })
+      setSession(result.session)
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function markReviewed() {
+    if (!session) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await api(`/api/sessions/${session.id}/review`, { method: 'POST', body: '{}' })
+      setSession(result.session)
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function tryFreshVariation() {
+    if (!session) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await api(`/api/sessions/${session.id}/retry`, { method: 'POST', body: '{}' })
+      if (!result.available) {
+        setToast(result.message)
+        return
+      }
+      setSession(result.session)
+      setToast(result.message)
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function advance() {
+    if (!session) return
+    setBusy(true)
+    setError('')
+    try {
+      await api(`/api/sessions/${session.id}/advance`, { method: 'POST', body: '{}' })
+      const [updated, stats] = await Promise.all([api(`/api/sessions/${session.id}`), api('/api/progress')])
+      setSession(updated)
+      setProgress(stats)
+      setScreen(updated.completed ? 'complete' : 'session')
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function toggleTopic(id) {
+    setSelectedTopics((topics) => topics.includes(id)
+      ? topics.filter((topic) => topic !== id)
+      : [...topics, id])
+  }
+
+  if (!identity) {
+    return (
+      <div className="page-shell auth-shell" id="top">
+        <Header />
+        <main className="auth-layout">
+          <section className="hero-copy">
+            <div className="eyebrow"><span className="eyebrow-dot" /> A practice arcade for C#</div>
+            <h1>Small rounds.<br /><em>Real progress.</em></h1>
+            <p className="hero-lead">Five thoughtful questions at a time. Learn a pattern, try it out, and leave with one more thing that makes sense.</p>
+            <div className="hero-notes">
+              <div><span className="note-icon mint-note">↗</span><span><b>Choose your route</b><small>Jump into LINQ, methods, interfaces, or the essentials.</small></span></div>
+              <div><span className="note-icon coral-note">✳</span><span><b>Try, then understand</b><small>Hints come first. Clear explanations follow every answer.</small></span></div>
+              <div><span className="note-icon violet-note">⌘</span><span><b>Keep your place</b><small>Your rounds and progress stay saved to your account.</small></span></div>
+            </div>
+            <div className="hero-footnote"><span className="tiny-spark">✦</span> No hearts. No leaderboards. Just practice that adds up.</div>
+          </section>
+          <section className="auth-card" aria-labelledby="auth-title">
+            <div className="auth-card-top"><span className="mini-label">YOUR PRACTICE SPACE</span><span className="csharp-badge">C# <i>01</i></span></div>
+            <h2 id="auth-title">{authMode === 'register' ? 'Start with a small win.' : 'Good to see you again.'}</h2>
+            <p>{authMode === 'register' ? 'Create an account to save your rounds and pick up where you left off.' : 'Sign in to continue your C# practice.'}</p>
+            <div className="auth-tabs" role="tablist" aria-label="Account access">
+              <button className={authMode === 'register' ? 'active' : ''} onClick={() => { setAuthMode('register'); setError('') }} role="tab" aria-selected={authMode === 'register'}>Create account</button>
+              <button className={authMode === 'login' ? 'active' : ''} onClick={() => { setAuthMode('login'); setError('') }} role="tab" aria-selected={authMode === 'login'}>Sign in</button>
+            </div>
+            <form onSubmit={submitAuth} className="auth-form">
+              <label htmlFor="email">Email</label>
+              <input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
+              <div className="password-label"><label htmlFor="password">Password</label>{authMode === 'register' && <span>10+ characters</span>}</div>
+              <input id="password" name="password" type="password" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} minLength={authMode === 'register' ? 10 : undefined} required placeholder="••••••••••" />
+              {error && <p className="form-error" role="alert">{error}</p>}
+              <button className="primary-button auth-submit" type="submit" disabled={busy}>{busy ? 'One moment…' : authMode === 'register' ? 'Create my account' : 'Sign in'} <span>→</span></button>
+            </form>
+            <div className="account-foot">Your account keeps your attempts private to you.</div>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  return (
+    <div className="page-shell app-shell" id="top">
+      <Header identity={identity} onSignOut={signOut} busy={busy} />
+      {screen === 'session' && current ? (
+        <main className="session-layout">
+          <div className="session-topline">
+            <button className="back-button" onClick={() => setScreen('home')}><span>←</span> Leave round</button>
+            <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>QUESTIONS</small></div>
+          </div>
+          <div className="progress-track"><span style={{ width: `${roundPercent}%` }} /></div>
+          {session.total < 5 && <p className="sparse-note">A small curated pool: this set has {session.total} cards. Add topics next time for a fuller round.</p>}
+          <section className="question-card">
+            <div className="question-meta">
+              <span className={`topic-chip tone-${TOPICS.find((topic) => topic.id === current.topicId)?.tone || 'mint'}`}>{current.topicName}</span>
+              <span className="difficulty-chip">{LEVELS.find((level) => level.id === current.difficulty)?.label || 'Mixed'}</span>
+              <span className="kind-label">{formatType(current.type)}</span>
+            </div>
+            <h1>{current.title}</h1>
+            <p className="question-prompt">{current.prompt}</p>
+            {current.code && <pre className="code-block"><code>{current.code}</code><span className="code-language">C#</span></pre>}
+
+            {current.type === 'write-method' ? (
+              <div className="code-workspace">
+                <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>WRITE A FIRST DRAFT</span></div>
+                <textarea aria-label="Your C# method attempt" value={codeDraft} onChange={(event) => setCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
+                <div className="editor-note"><span>↳</span> Your code stays in your practice history. It is never executed here.</div>
+              </div>
+            ) : (
+              <div className="answer-options" role="radiogroup" aria-label="Choose an answer">
+                {current.options.map((option, index) => (
+                  <button
+                    className={`option-card ${selectedOption === option.id ? 'selected' : ''} ${current.feedback && option.id === current.feedback.submittedOptionId ? (current.feedback.correct ? 'option-correct' : 'option-wrong') : ''}`}
+                    key={option.id}
+                    onClick={() => !current.hasResponse && setSelectedOption(option.id)}
+                    role="radio"
+                    aria-checked={selectedOption === option.id}
+                    disabled={current.hasResponse}
+                  >
+                    <span className="option-key">{String.fromCharCode(65 + index)}</span>
+                    <span>{option.text}</span>
+                    {current.feedback && option.id === current.feedback.submittedOptionId && <b className="option-mark">{current.feedback.correct ? '✓' : '↺'}</b>}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="hint-area">
+              {hints.length > 0 && <div className="hint-list">{hints.map((hint, index) => <p key={`${current.id}-${index}`}><span>HINT {index + 1}</span>{hint}</p>)}</div>}
+              {!current.hasResponse && current.hintsUsed < current.hintsAvailable && (
+                <button className="hint-button" onClick={revealHint} disabled={busy}><span>✧</span> {hints.length ? 'Another hint' : 'Get a hint'} <small>{current.hintsAvailable - current.hintsUsed} left</small></button>
+              )}
+            </div>
+
+            {current.feedback && (
+              <div className={`feedback-card ${current.feedback.openResponse ? 'feedback-open' : current.feedback.correct ? 'feedback-good' : 'feedback-learn'}`} aria-live="polite">
+                <div className="feedback-heading"><span className="feedback-icon">{current.feedback.openResponse ? '↳' : current.feedback.correct ? '✓' : '↺'}</span><div><b>{current.feedback.openResponse ? 'Compare, then make it yours.' : current.feedback.correct ? 'That’s it.' : 'A useful thing to notice.'}</b><small>{current.feedback.openResponse ? 'This response is for practice, not a score.' : current.feedback.correct ? 'You solved this question.' : 'The answer was recorded as a miss; your progress is not reduced.'}</small></div></div>
+                <p>{current.feedback.explanation}</p>
+                {current.feedback.openResponse && current.feedback.reviewCriteria?.length > 0 && (
+                  <div className="review-checklist"><span>WHEN YOU COMPARE, LOOK FOR</span>{current.feedback.reviewCriteria.map((criterion) => <div key={criterion}><i>□</i>{criterion}</div>)}</div>
+                )}
+                <div className="reference-label">REFERENCE APPROACH</div>
+                <pre className="reference-code"><code>{current.feedback.referenceSolution}</code></pre>
+                {current.feedback.openResponse && !current.feedback.reviewed && <button className="review-button" onClick={markReviewed} disabled={busy}>I reviewed the approach <span>→</span></button>}
+              </div>
+            )}
+
+            <div className="question-actions">
+              {!current.hasResponse ? (
+                current.type === 'write-method' ? (
+                  <button className="primary-button" onClick={submitCode} disabled={busy || !codeDraft.trim()}>Save my attempt &amp; compare <span>→</span></button>
+                ) : (
+                  <button className="primary-button" onClick={submitChoice} disabled={busy || !selectedOption}>Check this answer <span>→</span></button>
+                )
+              ) : (
+                <div className="after-answer-actions">
+                  {!current.feedback?.correct && (!current.feedback?.openResponse || current.feedback?.reviewed) && <button className="secondary-button" onClick={tryFreshVariation} disabled={busy}>Try a fresh variation <span>↻</span></button>}
+                  {(!current.feedback?.openResponse || current.feedback?.reviewed) && <button className="primary-button" onClick={advance} disabled={busy}>{session.position >= session.total ? 'Finish this round' : 'Next question'} <span>→</span></button>}
+                  {current.feedback?.openResponse && !current.feedback?.reviewed && <span className="next-note">Compare the reference, then mark it reviewed to continue.</span>}
+                </div>
+              )}
+            </div>
+          </section>
+          <div className="session-footer-note"><span>✦</span> Each question is a little practice, not a test of your worth.</div>
+        </main>
+      ) : screen === 'complete' ? (
+        <main className="complete-layout">
+          <div className="complete-orbit" aria-hidden="true"><span>✦</span><i /><b /></div>
+          <div className="eyebrow"><span className="eyebrow-dot" /> ROUND COMPLETE</div>
+          <h1>One more thing<br /><em>makes sense.</em></h1>
+          <p className="complete-lead">You made space to practice. That is how the pieces start to stick.</p>
+          <div className="complete-summary">
+            <div><b>{session?.total || 0}</b><span>cards explored</span></div>
+            <div><b>{progress?.solvedCards || 0}</b><span>questions solved</span></div>
+            <div><b>{progress?.reviewedCodeCards || 0}</b><span>code approaches reviewed</span></div>
+          </div>
+          <button className="primary-button" onClick={() => { setScreen('home'); setSession(null) }}>Back to your space <span>→</span></button>
+        </main>
+      ) : (
+        <main className="dashboard-layout">
+          <section className="welcome-row">
+            <div><div className="eyebrow"><span className="eyebrow-dot" /> YOUR PRACTICE SPACE</div><h1>Hi {displayName}, <em>ready?</em></h1><p>Five questions can make a surprising difference.</p></div>
+            <div className="welcome-stamp"><span className="stamp-star">✳</span><span>ONE SMALL<br />WIN AT A TIME</span></div>
+          </section>
+          <section className="dashboard-grid">
+            <div className="play-panel">
+              <div className="play-panel-top"><span className="mini-label">PICK UP A NEW THREAD</span><span className="session-size">5 <i>×</i> SMALL CHALLENGES</span></div>
+              <h2>Where should we<br />start today?</h2>
+              <p>Skip the course map. Choose what feels useful right now.</p>
+              <div className="topic-grid">
+                {TOPICS.map((topic) => <button key={topic.id} className={`topic-tile tone-${topic.tone}`} onClick={() => { setSelectedTopics([topic.id]); setShowPicker(true) }}><span className="topic-icon">{topic.icon}</span><b>{topic.name}</b><small>{topic.description}</small><i>↗</i></button>)}
+              </div>
+              <div className="play-actions">
+                <button className="primary-button" onClick={() => startSet(TOPICS.map((topic) => topic.id), 'mixed')} disabled={busy}>Quick play <span>→</span></button>
+                <button className="text-button" onClick={surpriseMe} disabled={busy}>Surprise me <span>✦</span></button>
+                <button className="text-button custom-link" onClick={() => { setSelectedTopics(TOPICS.map((topic) => topic.id)); setShowPicker((open) => !open) }}>Make my own <span>⌄</span></button>
+              </div>
+              {showPicker && <div className="picker-panel">
+                <div className="picker-title"><b>Make a small set</b><button aria-label="Close session picker" onClick={() => setShowPicker(false)}>×</button></div>
+                <p>Pick one or more topics and a level. Narrow filters may return fewer than five questions; the set will say when the pool is small.</p>
+                <div className="picker-topics">{TOPICS.map((topic) => <label key={topic.id} className={selectedTopics.includes(topic.id) ? 'checked' : ''}><input type="checkbox" checked={selectedTopics.includes(topic.id)} onChange={() => toggleTopic(topic.id)} /><span className={`topic-icon tone-${topic.tone}`}>{topic.icon}</span>{topic.name}</label>)}</div>
+                <fieldset className="level-picker"><legend>CHALLENGE LEVEL</legend>{LEVELS.map((level) => <label key={level.id} className={difficulty === level.id ? 'chosen' : ''}><input type="radio" name="difficulty" checked={difficulty === level.id} onChange={() => setDifficulty(level.id)} /><b>{level.label}</b><small>{level.note}</small></label>)}</fieldset>
+                <button className="primary-button picker-submit" onClick={() => startSet()} disabled={busy || selectedTopics.length === 0}>Build my set <span>→</span></button>
+              </div>}
+            </div>
+            <aside className="progress-panel">
+              <div className="progress-panel-head"><span className="mini-label">YOUR PRACTICE, OVER TIME</span><span className="progress-orbit">✦</span></div>
+              <h2>A little adds up.</h2>
+              <p>Progress counts solved questions and code reviews separately. No points for guesses.</p>
+              <div className="stats-list">
+                <div><span className="stat-number">{progress?.solvedCards || 0}</span><span className="stat-description"><b>Questions solved</b><small>Correct answers, counted once per card</small></span><i>↗</i></div>
+                <div><span className="stat-number">{progress?.reviewedCodeCards || 0}</span><span className="stat-description"><b>Code approaches reviewed</b><small>Your own comparison, never auto-graded</small></span><i>⌘</i></div>
+                <div><span className="stat-number">{progress?.completedSessions || 0}</span><span className="stat-description"><b>Rounds finished</b><small>Pick up a round any time</small></span><i>✓</i></div>
+              </div>
+              <div className="progress-panel-foot"><span className="shield-icon">◈</span> Your practice history is private to your account.</div>
+            </aside>
+          </section>
+          <section className="bottom-strip"><span className="strip-mark">D.</span><p><b>How DuoLINQo works</b><span>Try a question → ask for a hint → learn from the explanation → try a new variation.</span></p><span className="strip-arrow">↗</span></section>
+        </main>
+      )}
+      {error && <div className="toast toast-error" role="alert">{error}<button onClick={() => setError('')}>×</button></div>}
+      {toast && <div className="toast" role="status">{toast}<button onClick={() => setToast('')}>×</button></div>}
+      <Footer />
+    </div>
+  )
+}
+
+function Header({ identity, onSignOut, busy }) {
+  return <header className="site-header"><Logo /><div className="header-right"><span className="language-chip"><i /> C# FIRST</span>{identity && <><span className="header-email">{identity.email}</span><button className="signout-button" onClick={onSignOut} disabled={busy}>Sign out</button></>}</div></header>
+}
+
+function Footer() {
+  return <footer className="site-footer"><span>© DuoLINQo <i>·</i> a little practice goes a long way</span><span>BUILT FOR THE CURIOUS</span></footer>
+}
+
+function formatType(type) {
+  return ({ 'predict-output': 'PREDICT THE OUTPUT', 'fill-blank': 'FILL A BLANK', 'fix-bug': 'FIX A BUG', 'write-method': 'WRITE A METHOD' })[type] || type?.toUpperCase()
+}
+
+export default App
