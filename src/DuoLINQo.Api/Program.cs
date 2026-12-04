@@ -67,6 +67,12 @@ var bankPath = Path.Combine(builder.Environment.ContentRootPath, "QuestionBank",
 builder.Services.AddSingleton(QuestionBankLoader.Load(bankPath));
 
 var app = builder.Build();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+        context.Response.Headers.CacheControl = "no-store";
+    await next();
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAuthentication();

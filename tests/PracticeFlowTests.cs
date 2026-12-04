@@ -60,7 +60,10 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.True(resumed.GetProperty("session").GetProperty("currentQuestion")
                 .GetProperty("feedback").GetProperty("correct").GetBoolean());
 
-            var adaProgress = await ada.GetFromJsonAsync<JsonElement>("/api/progress");
+            var progressResponse = await ada.GetAsync("/api/progress");
+            Assert.Equal("no-store", progressResponse.Headers.CacheControl?.ToString());
+            using var progressJson = JsonDocument.Parse(await progressResponse.Content.ReadAsStringAsync());
+            var adaProgress = progressJson.RootElement;
             Assert.Equal(1, adaProgress.GetProperty("solvedCards").GetInt32());
             Assert.Equal(1, adaProgress.GetProperty("objectiveAttempts").GetInt32());
 
