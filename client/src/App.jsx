@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { nextOptionIndex } from './option-keyboard.js'
 
 const TOPICS = [
   { id: 'linq', name: 'LINQ', icon: '↗', tone: 'mint', description: 'Query and shape sequences' },
@@ -264,6 +265,18 @@ function App() {
       : [...topics, id])
   }
 
+  function navigateOptions(event) {
+    const options = [...event.currentTarget.querySelectorAll('[role="radio"]:not(:disabled)')]
+    const focusedIndex = options.indexOf(document.activeElement)
+    const nextIndex = nextOptionIndex(event.key, focusedIndex, options.length)
+    if (nextIndex < 0) return
+
+    event.preventDefault()
+    const next = options[nextIndex]
+    setSelectedOption(next.dataset.optionId)
+    next.focus()
+  }
+
   if (!identity) {
     return (
       <div className="page-shell auth-shell" id="top">
@@ -332,7 +345,7 @@ function App() {
                 <div className="editor-note"><span>↳</span> Your code stays in your practice history. It is never executed here.</div>
               </div>
             ) : (
-              <div className="answer-options" role="radiogroup" aria-label="Choose an answer">
+              <div className="answer-options" role="radiogroup" aria-label="Choose an answer" onKeyDown={navigateOptions}>
                 {current.options.map((option, index) => (
                   <button
                     className={`option-card ${selectedOption === option.id ? 'selected' : ''} ${current.feedback && option.id === current.feedback.submittedOptionId ? (current.feedback.correct ? 'option-correct' : 'option-wrong') : ''}`}
@@ -340,6 +353,8 @@ function App() {
                     onClick={() => !current.hasResponse && setSelectedOption(option.id)}
                     role="radio"
                     aria-checked={selectedOption === option.id}
+                    data-option-id={option.id}
+                    tabIndex={selectedOption === option.id || (!selectedOption && index === 0) ? 0 : -1}
                     disabled={current.hasResponse}
                   >
                     <span className="option-key">{String.fromCharCode(65 + index)}</span>

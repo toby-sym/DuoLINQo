@@ -6,3 +6,4 @@
 - Added a versioned 26-question bank with offline templates and validation; open-code responses are self-reviewed and never executed.
 - Added local Docker Compose development, root-built same-origin production Docker configuration, deployment guidance, and unit plus API flow coverage.
 - Fixed the root Docker build context so it validates the same question bank used by the API before publishing the UI.
+- Added roving focus and arrow, Home, and End keyboard navigation for answer choices.
