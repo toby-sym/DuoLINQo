@@ -3,6 +3,7 @@ WORKDIR /src/client
 COPY client/package*.json ./
 RUN npm ci
 COPY client/ ./
+COPY src/DuoLINQo.Api/QuestionBank/question-bank.v1.json /src/src/DuoLINQo.Api/QuestionBank/question-bank.v1.json
 RUN npm run validate:bank && npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-build
