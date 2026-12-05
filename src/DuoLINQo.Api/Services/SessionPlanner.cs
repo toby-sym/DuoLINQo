@@ -35,7 +35,16 @@ public static class SessionPlanner
             if (freshAvailable.Count > 0) available = freshAvailable;
 
             var unusedTypes = available.Where(question => !usedTypes.Contains(question.Type)).ToList();
-            if (unusedTypes.Count > 0) available = unusedTypes;
+            if (unusedTypes.Count > 0)
+            {
+                var typeFrequencies = unusedTypes
+                    .GroupBy(question => question.Type, StringComparer.Ordinal)
+                    .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+                var rarestTypeFrequency = typeFrequencies.Values.Min();
+                available = unusedTypes
+                    .Where(question => typeFrequencies[question.Type] == rarestTypeFrequency)
+                    .ToList();
+            }
 
             var newConcepts = available.Where(question => !usedConcepts.Contains((question.TopicId, question.VariantFamily))).ToList();
             if (newConcepts.Count > 0) available = newConcepts;
