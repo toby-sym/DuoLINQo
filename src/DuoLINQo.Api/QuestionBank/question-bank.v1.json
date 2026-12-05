@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.29",
+  "bankVersion": "1.14.30",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4228,6 +4228,88 @@
       ],
       "explanation": "A second OrderBy starts a new primary sort and can move Beta ahead of Alpha. Use the secondary ordering operation in descending form to keep Team as the primary key.",
       "referenceSolution": "var ordered = entries.OrderBy(entry => entry.Team).ThenByDescending(entry => entry.Score);"
+    },
+    {
+      "id": "methods-hard-write-first-maximum-index",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "first-maximum-index",
+      "tags": [
+        "methods",
+        "collections",
+        "loops",
+        "tie-breaking",
+        "edge-case"
+      ],
+      "title": "Return the earliest highest index",
+      "prompt": "Write a method that returns the index of the highest score in the list. Return -1 when the list is empty. When multiple entries share the maximum, return the earliest index.",
+      "code": "static int FirstMaximumIndex(IReadOnlyList<int> scores)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Handle the empty list before trying to read a score.",
+        "Keep the winning position as well as its score. For ties, follow the prompt's earliest-index rule."
+      ],
+      "explanation": "Return before reading an empty list. For a non-empty list, keep the earliest winning index and replace it only when a larger score appears.",
+      "referenceSolution": "static int FirstMaximumIndex(IReadOnlyList<int> scores)\n{\n    if (scores.Count == 0) return -1;\n    var bestIndex = 0;\n    for (var i = 1; i < scores.Count; i++)\n        if (scores[i] > scores[bestIndex]) bestIndex = i;\n    return bestIndex;\n}",
+      "reviewCriteria": [
+        "Returns -1 for an empty list.",
+        "Tracks the index of the highest score.",
+        "Keeps the earliest index when the highest score is tied."
+      ],
+      "referenceCases": [
+        {
+          "name": "first tied maximum",
+          "input": "[4, 9, 9, 2]",
+          "expected": "1"
+        },
+        {
+          "name": "negative tied maximum",
+          "input": "[-8, -3, -3]",
+          "expected": "1"
+        },
+        {
+          "name": "empty list",
+          "input": "[]",
+          "expected": "-1"
+        }
+      ]
+    },
+    {
+      "id": "methods-hard-fix-maximum-tie",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "first-maximum-index",
+      "tags": [
+        "methods",
+        "collections",
+        "loops",
+        "tie-breaking"
+      ],
+      "title": "Keep the earlier tied maximum",
+      "prompt": "For scores [8, 12, 12, 5], this method returns index 2. Which change makes it return index 1, the first position with the highest score?",
+      "code": "static int HighestScoreIndex(IReadOnlyList<int> scores)\n{\n    if (scores.Count == 0) return -1;\n    var bestIndex = 0;\n    for (var i = 1; i < scores.Count; i++)\n        if (scores[i] >= scores[bestIndex]) bestIndex = i;\n    return bestIndex;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace >= with >."
+        },
+        {
+          "id": "b",
+          "text": "Replace >= with <."
+        },
+        {
+          "id": "c",
+          "text": "Remove the condition so every visited position is stored."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Both matching maximum scores update the saved position right now.",
+        "An equal score should leave the position already recorded unchanged."
+      ],
+      "explanation": "The current comparison replaces the saved position when scores are equal. Requiring a strictly larger score keeps the first index with the maximum.",
+      "referenceSolution": "Use scores[i] > scores[bestIndex]. The equality case then leaves the earlier index in place."
     }
   ]
 }

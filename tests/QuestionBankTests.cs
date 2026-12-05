@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.29", bank.BankVersion);
-        Assert.Equal(110, bank.Questions.Count);
+        Assert.Equal("1.14.30", bank.BankVersion);
+        Assert.Equal(112, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(24, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(25, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(40, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(21, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(25, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(26, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -446,11 +446,12 @@ public sealed class QuestionBankTests
             .Select(seed => SessionPlanner.Select(methodsStretch, [], 5, new Random(seed)))
             .ToList();
 
+        Assert.Equal(4, methodsStretch.Select(question => question.VariantFamily).Distinct().Count());
         Assert.All(selections, selected =>
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }
@@ -1390,6 +1391,35 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void MethodsHardFirstMaximumIndexPreservesEarliestTieAndHandlesEmptyInput()
+    {
+        var bank = LoadBank();
+        var write = bank.Questions.Single(item => item.Id == "methods-hard-write-first-maximum-index");
+        var fix = bank.Questions.Single(item => item.Id == "methods-hard-fix-maximum-tie");
+
+        Assert.Equal("first-maximum-index", write.VariantFamily);
+        Assert.Equal(write.VariantFamily, fix.VariantFamily);
+        Assert.Equal("write-method", write.Type);
+        Assert.Equal("fix-bug", fix.Type);
+        Assert.Equal("Replace >= with >.", CorrectOptionText(fix));
+
+        Assert.Equal("1", write.ReferenceCases[0].Expected);
+        Assert.Equal(1, FirstMaximumIndex([4, 9, 9, 2]));
+        Assert.Equal("1", write.ReferenceCases[1].Expected);
+        Assert.Equal(1, FirstMaximumIndex([-8, -3, -3]));
+        Assert.Equal("-1", write.ReferenceCases[2].Expected);
+        Assert.Equal(-1, FirstMaximumIndex([]));
+
+        var tiedScores = new[] { 8, 12, 12, 5 };
+        var buggyIndex = 0;
+        for (var i = 1; i < tiedScores.Length; i++)
+            if (tiedScores[i] >= tiedScores[buggyIndex]) buggyIndex = i;
+
+        Assert.Equal(2, buggyIndex);
+        Assert.Equal(1, FirstMaximumIndex(tiedScores));
+    }
+
+    [Fact]
     public void CappedPricePromptStatesHowNegativeInputsAreHandled()
     {
         var bank = LoadBank();
@@ -1398,6 +1428,15 @@ public sealed class QuestionBankTests
         Assert.True(question.Prompt.Contains("negative prices", StringComparison.OrdinalIgnoreCase));
         Assert.True(question.Prompt.Contains("negative discounts", StringComparison.OrdinalIgnoreCase));
         Assert.True(question.Prompt.Contains("one quarter", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static int FirstMaximumIndex(IReadOnlyList<int> scores)
+    {
+        if (scores.Count == 0) return -1;
+        var bestIndex = 0;
+        for (var i = 1; i < scores.Count; i++)
+            if (scores[i] > scores[bestIndex]) bestIndex = i;
+        return bestIndex;
     }
 
     private static bool IsPositiveInteger(string raw) =>

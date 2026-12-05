@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added hard methods practice for preserving the first index of a tied maximum, with negative-score and empty-list references.
+
 - Added hard LINQ ordering practice that distinguishes a secondary key from replacing the primary sort.
 
 - Restore focus to the answer control after the learner reveals the final hint.

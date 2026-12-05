@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.29')
-    expect(bank.questions).toHaveLength(110)
+    expect(bank.bankVersion).toBe('1.14.30')
+    expect(bank.questions).toHaveLength(112)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -148,6 +148,22 @@ describe('tagged question bank', () => {
     expect(threshold.type).toBe('fix-bug')
     expect(threshold.variantFamily).toBe(price.variantFamily)
     expect(threshold.options.find((option) => option.id === threshold.correctOptionId).text).toContain('&&')
+  })
+
+  it('covers first-maximum index behavior and tie handling in hard methods', () => {
+    const write = bank.questions.find((item) => item.id === 'methods-hard-write-first-maximum-index')
+    const fix = bank.questions.find((item) => item.id === 'methods-hard-fix-maximum-tie')
+
+    expect(write.type).toBe('write-method')
+    expect(write.variantFamily).toBe('first-maximum-index')
+    expect(write.referenceCases.map((item) => item.expected)).toEqual(['1', '1', '-1'])
+    expect(write.referenceSolution).toContain('scores[i] > scores[bestIndex]')
+
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(write.variantFamily)
+    expect(fix.code).toContain('scores[i] >= scores[bestIndex]')
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toBe('Replace >= with >.')
+    expect(fix.hints.join(' ')).not.toMatch(/>=|>/)
   })
 
   it('distinguishes a secondary LINQ sort from a new primary sort', () => {
