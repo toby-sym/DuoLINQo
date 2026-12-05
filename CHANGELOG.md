@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a paired hard interfaces family for generic `IComparable<T>` constraints and comparisons, expanding the stretch pool beyond five fixed cards.
+
 - Reworded three interface hints to guide learners without naming the answer property, access modifier, or contract.
 
 - Reworded the hard LINQ snapshot hint so it teaches the separate-collection idea without naming the answer APIs.

@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.19')
-    expect(bank.questions).toHaveLength(94)
+    expect(bank.bankVersion).toBe('1.14.20')
+    expect(bank.questions).toHaveLength(96)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -215,6 +215,19 @@ describe('tagged question bank', () => {
     expect(property.hints[0]).toContain('interface-typed variable')
     expect(reset.hints[1]).toContain('visible to callers')
     expect(explicit.hints[1]).toContain('compile-time type')
+  })
+
+  it('covers hard generic comparison constraints with a pair of styles', () => {
+    const fill = bank.questions.find((item) => item.id === 'interfaces-hard-fill-generic-comparison')
+    const fix = bank.questions.find((item) => item.id === 'interfaces-hard-fix-generic-comparison-constraint')
+    expect(fill.variantFamily).toBe('generic-comparable-constraint')
+    expect(fill.type).toBe('fill-blank')
+    expect(fill.options.find((option) => option.id === fill.correctOptionId).text).toBe('second')
+    expect(fill.hints.join(' ')).not.toMatch(/\\bsecond\\b/i)
+    expect(fix.variantFamily).toBe(fill.variantFamily)
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('IComparable<T>')
+    expect(fix.hints.join(' ')).not.toMatch(/\\bIComparable\\b/i)
   })
 
   it('keeps audited hints from revealing the correct choice before submission', () => {

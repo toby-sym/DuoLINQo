@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.19", bank.BankVersion);
-        Assert.Equal(94, bank.Questions.Count);
+        Assert.Equal("1.14.20", bank.BankVersion);
+        Assert.Equal(96, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(15, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(21, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(16, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(22, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -447,6 +447,42 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void InterfacesStretchHasComparableConstraintsAndVariedFiveCardRounds()
+    {
+        var bank = LoadBank();
+        var fill = bank.Questions.Single(question => question.Id == "interfaces-hard-fill-generic-comparison");
+        var fix = bank.Questions.Single(question => question.Id == "interfaces-hard-fix-generic-comparison-constraint");
+        Assert.Equal("generic-comparable-constraint", fill.VariantFamily);
+        Assert.Equal("generic-comparable-constraint", fix.VariantFamily);
+        Assert.Equal("second", CorrectOptionText(fill));
+        Assert.Contains("IComparable<T>", CorrectOptionText(fix));
+
+        static T Larger<T>(T first, T second) where T : IComparable<T> =>
+            first.CompareTo(second) >= 0 ? first : second;
+
+        Assert.Equal(9, Larger(9, 4));
+        Assert.Equal(9, Larger(4, 9));
+        Assert.Equal(5, Larger(5, 5));
+        Assert.Equal(-2, Larger(-2, -7));
+
+        var stretch = bank.Questions
+            .Where(question => question.TopicId == "interfaces" && question.Difficulty == "hard")
+            .ToList();
+        Assert.Equal(7, stretch.Count);
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(stretch, [], 5, new Random(seed)))
+            .ToList();
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
+        Assert.True(selections.SelectMany(selected => selected).Select(question => question.Id).Distinct().Count() > 5);
     }
 
     [Fact]

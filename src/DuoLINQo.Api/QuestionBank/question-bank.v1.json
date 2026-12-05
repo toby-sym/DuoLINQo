@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.19",
+  "bankVersion": "1.14.20",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1499,6 +1499,80 @@
       ],
       "explanation": "The explicit Read implementation is selected through ILabelReader, while the concrete LabelReader variable calls the public Read method.",
       "referenceSolution": "The output is contract, class."
+    },
+    {
+      "id": "interfaces-hard-fill-generic-comparison",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "generic-comparable-constraint",
+      "tags": [
+        "interfaces",
+        "generics",
+        "comparison",
+        "constraints"
+      ],
+      "title": "Complete a constrained comparison",
+      "prompt": "The method keeps the first item when the comparison ties. Which expression returns the larger item when the second parameter wins?",
+      "code": "static T Larger<T>(T first, T second) where T : IComparable<T> =>\n    first.CompareTo(second) >= 0 ? first : ___;",
+      "options": [
+        {
+          "id": "a",
+          "text": "second"
+        },
+        {
+          "id": "b",
+          "text": "first"
+        },
+        {
+          "id": "c",
+          "text": "default(T)"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "CompareTo reports whether the receiver sorts before, equal to, or after its argument.",
+        "The branch for a nonnegative result keeps the first parameter; return the other parameter in the remaining case."
+      ],
+      "explanation": "When the first item compares greater than or equal to the second, keep the first. Otherwise, return the second item.",
+      "referenceSolution": "second"
+    },
+    {
+      "id": "interfaces-hard-fix-generic-comparison-constraint",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "generic-comparable-constraint",
+      "tags": [
+        "interfaces",
+        "generics",
+        "comparison",
+        "constraints"
+      ],
+      "title": "Declare the generic comparison contract",
+      "prompt": "The body calls CompareTo, but T has no declared members. Which correction tells the compiler which operation T supplies?",
+      "code": "static T Greater<T>(T first, T second) => first.CompareTo(second) > 0 ? first : second;",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add `where T : IComparable<T>` to the method declaration."
+        },
+        {
+          "id": "b",
+          "text": "Add `where T : class` to the method declaration."
+        },
+        {
+          "id": "c",
+          "text": "Make the method `static virtual`."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "An unconstrained type parameter exposes only members guaranteed by its declaration.",
+        "State the required member contract on T before calling the comparison method."
+      ],
+      "explanation": "T does not guarantee a CompareTo member by default. A generic constraint can require the comparable interface before the body calls that member.",
+      "referenceSolution": "Add the constraint `where T : IComparable<T>` to the method declaration."
     },
     {
       "id": "foundations-easy-predict-interpolated-plural",
