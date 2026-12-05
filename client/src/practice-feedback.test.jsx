@@ -40,6 +40,54 @@ describe('the practice feedback loop', () => {
     }
   })
 
+  it('opens recent attempts with their answer, hints, explanation, and safe code review label', async () => {
+    const recentAttempts = [
+      {
+        id: 'recent-miss', questionTitle: 'Keep matching values', topicName: 'LINQ', difficulty: 'easy',
+        questionType: 'fill-blank', outcome: 'incorrect', correct: false, reviewed: false,
+        yourAnswer: 'Select', explanation: 'Where keeps values that pass the condition.',
+        referenceSolution: 'values.Where(value => value.IsReady)', hintsUsed: 1,
+      },
+      {
+        id: 'recent-code', questionTitle: 'Write a safe total', topicName: 'Methods & collections', difficulty: 'medium',
+        questionType: 'write-method', outcome: 'open-response', correct: null, reviewed: true,
+        yourAnswer: 'static int Sum() => 0;', explanation: 'Filter first, then add the matching values.',
+        referenceSolution: 'values.Where(IsReady).Sum()', hintsUsed: 2,
+      },
+    ]
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 1, reviewedCodeCards: 1, completedSessions: 0, recentAttempts }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      expect(await screen.findByRole('heading', { name: 'Come back to what you tried.' })).toBeTruthy()
+      const missTitle = screen.getByText('Keep matching values')
+      const missDetails = missTitle.closest('details')
+      expect(missDetails.open).toBe(false)
+      expect(missDetails.textContent).toContain('Review answer')
+      expect(missDetails.textContent).toContain('1 hint used')
+      const user = userEvent.setup()
+      await user.click(missDetails.querySelector('summary'))
+      expect(await within(missDetails).findByText('Where keeps values that pass the condition.')).toBeTruthy()
+      expect(within(missDetails).getByText('Select')).toBeTruthy()
+      expect(within(missDetails).getByText('values.Where(value => value.IsReady)')).toBeTruthy()
+
+      const codeTitle = screen.getByText('Write a safe total')
+      const codeDetails = codeTitle.closest('details')
+      expect(codeDetails.textContent).toContain('Approach reviewed')
+      await user.click(codeDetails.querySelector('summary'))
+      expect(await within(codeDetails).findByText('This response was not run or automatically graded.')).toBeTruthy()
+      expect(within(codeDetails).getByText('static int Sum() => 0;')).toBeTruthy()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('shows a paused round and resumes the saved question without starting a new set', async () => {
     const question = {
       id: 'paused-card',

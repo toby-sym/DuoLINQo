@@ -89,11 +89,18 @@ public static class ApiEndpoints
 
         practice.MapGet("/questions/topics", (QuestionBankDocument bank) => Results.Ok(bank.Topics));
 
-        practice.MapGet("/progress", async (ClaimsPrincipal user, AppDbContext db, CancellationToken cancellationToken) =>
+        practice.MapGet("/progress", async (ClaimsPrincipal user, AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
         {
             var userId = UserId(user);
             var summary = await ProgressReader.ReadAsync(db, userId, cancellationToken);
-            return Results.Ok(summary);
+            var recentAttempts = await ProgressReader.ReadRecentAsync(db, userId, bank, cancellationToken);
+            return Results.Ok(new
+            {
+                summary.CardsAttempted,
+                summary.ReviewedCodeCards,
+                summary.CompletedSessions,
+                recentAttempts
+            });
         });
 
         practice.MapGet("/sessions/current", async (ClaimsPrincipal user, AppDbContext db, QuestionBankDocument bank) =>

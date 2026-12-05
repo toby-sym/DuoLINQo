@@ -43,10 +43,58 @@ function Logo({ compact = false }) {
   )
 }
 
+function RecentPractice({ attempts }) {
+  return (
+    <section className="recent-practice" aria-labelledby="recent-practice-title">
+      <div className="recent-practice-heading">
+        <div><span className="mini-label">A SHORT PRACTICE TRAIL</span><h2 id="recent-practice-title">Come back to what you tried.</h2></div>
+        <span className="recent-count">{attempts.length} {attempts.length === 1 ? 'recent attempt' : 'recent attempts'}</span>
+      </div>
+      {attempts.length === 0 ? (
+        <p className="recent-empty">Answer a question and its explanation will show up here.</p>
+      ) : (
+        <ol className="recent-attempts">
+          {attempts.map((attempt) => {
+            const status = attempt.questionType === 'write-method'
+              ? attempt.reviewed ? 'Approach reviewed' : 'Compare approach'
+              : attempt.correct ? 'Right answer' : 'Review answer'
+            const statusClass = attempt.questionType === 'write-method'
+              ? attempt.reviewed ? 'reviewed' : 'unreviewed'
+              : attempt.correct ? 'correct' : 'incorrect'
+            const difficulty = LEVELS.find((level) => level.id === attempt.difficulty)?.label || 'Mixed'
+            const hintLabel = attempt.hintsUsed === 0
+              ? 'No hints'
+              : `${attempt.hintsUsed} ${attempt.hintsUsed === 1 ? 'hint' : 'hints'} used`
+
+            return (
+              <li key={attempt.id}>
+                <details className="recent-attempt">
+                  <summary>
+                    <span className={`attempt-status ${statusClass}`}>{status}</span>
+                    <span className="attempt-summary"><b>{attempt.questionTitle}</b><small>{attempt.topicName} · {difficulty}</small></span>
+                    <span className="attempt-hints">{hintLabel}</span>
+                  </summary>
+                  <div className="attempt-review">
+                    <p>{attempt.explanation}</p>
+                    {attempt.yourAnswer != null && <div className="attempt-answer"><b>Your answer</b>{attempt.questionType === 'write-method' ? <pre><code>{attempt.yourAnswer}</code></pre> : <p>{attempt.yourAnswer}</p>}</div>}
+                    {attempt.questionType === 'write-method' && <p className="ungraded-note">This response was not run or automatically graded.</p>}
+                    {attempt.referenceSolution && <div className="attempt-answer"><b>Reference answer</b><pre><code>{attempt.referenceSolution}</code></pre></div>}
+                  </div>
+                </details>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </section>
+  )
+}
+
 function App() {
   const [identity, setIdentity] = useState(null)
   const [accountLoading, setAccountLoading] = useState(true)
   const [progress, setProgress] = useState(null)
+  const [recentAttempts, setRecentAttempts] = useState([])
   const [session, setSession] = useState(null)
   const [screen, setScreen] = useState('home')
   const [authMode, setAuthMode] = useState('register')
@@ -81,6 +129,7 @@ function App() {
       const who = await api('/api/auth/me')
       if (!who.authenticated) {
         setIdentity(null)
+        setRecentAttempts([])
         return
       }
       setIdentity(who)
@@ -89,6 +138,7 @@ function App() {
         api('/api/sessions/current'),
       ])
       setProgress(stats)
+      setRecentAttempts(stats.recentAttempts || [])
       setSession(active.session)
       if (active.session) setScreen(active.session.completed ? 'complete' : 'session')
     } catch (problem) {
@@ -165,6 +215,7 @@ function App() {
       setIdentity(who)
       const [stats, active] = await Promise.all([api('/api/progress'), api('/api/sessions/current')])
       setProgress(stats)
+      setRecentAttempts(stats.recentAttempts || [])
       setSession(active.session)
       setScreen(active.session ? (active.session.completed ? 'complete' : 'session') : 'home')
       setError('')
@@ -191,6 +242,7 @@ function App() {
       setIdentity(null)
       setSession(null)
       setProgress(null)
+      setRecentAttempts([])
       setScreen('home')
     } catch (problem) {
       if (shouldSaveDraft) setDraftSaveState('error')
@@ -316,11 +368,23 @@ function App() {
       const [updated, stats] = await Promise.all([api(`/api/sessions/${session.id}`), api('/api/progress')])
       setSession(updated)
       setProgress(stats)
+      setRecentAttempts(stats.recentAttempts || [])
       setScreen(updated.completed ? 'complete' : 'session')
     } catch (problem) {
       setError(problem.message)
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function pauseRound() {
+    setScreen('home')
+    try {
+      const stats = await api('/api/progress')
+      setProgress(stats)
+      setRecentAttempts(stats.recentAttempts || [])
+    } catch (problem) {
+      setError(problem.message)
     }
   }
 
@@ -413,7 +477,7 @@ function App() {
       {screen === 'session' && current ? (
         <main className="session-layout">
           <div className="session-topline">
-            <button className="back-button" onClick={() => setScreen('home')}><span>←</span> Pause this round</button>
+            <button className="back-button" onClick={pauseRound}><span>←</span> Pause this round</button>
             <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>QUESTIONS</small></div>
           </div>
           <div
@@ -568,6 +632,7 @@ function App() {
               <div className="progress-panel-foot"><span className="shield-icon">◈</span> Your practice history is private to your account.</div>
             </aside>
           </section>
+          <RecentPractice attempts={recentAttempts} />
           <section className="bottom-strip"><span className="strip-mark">D.</span><p><b>How DuoLINQo works</b><span>Try a question → ask for a hint → learn from the explanation → try a new variation.</span></p><span className="strip-arrow">↗</span></section>
         </main>
       )}

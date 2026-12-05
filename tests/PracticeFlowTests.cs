@@ -100,6 +100,16 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(originalQuestion.ReferenceSolution, restoredFeedback.GetProperty("referenceSolution").GetString());
             var missedProgress = await ada.GetFromJsonAsync<JsonElement>("/api/progress");
             Assert.Equal(1, missedProgress.GetProperty("cardsAttempted").GetInt32());
+            var missedHistory = missedProgress.GetProperty("recentAttempts");
+            Assert.Equal(1, missedHistory.GetArrayLength());
+            var missedAttempt = missedHistory[0];
+            Assert.Equal(originalQuestion.Title, missedAttempt.GetProperty("questionTitle").GetString());
+            Assert.Equal("incorrect", missedAttempt.GetProperty("outcome").GetString());
+            Assert.False(missedAttempt.GetProperty("correct").GetBoolean());
+            Assert.Equal(1, missedAttempt.GetProperty("hintsUsed").GetInt32());
+            Assert.Equal(originalQuestion.Options.Single(option => option.Id == wrongOptionId).Text,
+                missedAttempt.GetProperty("yourAnswer").GetString());
+            Assert.Equal(originalQuestion.Explanation, missedAttempt.GetProperty("explanation").GetString());
 
             var secondChoice = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new
             {
@@ -135,6 +145,10 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             using var progressJson = JsonDocument.Parse(await progressResponse.Content.ReadAsStringAsync());
             var adaProgress = progressJson.RootElement;
             Assert.Equal(2, adaProgress.GetProperty("cardsAttempted").GetInt32());
+            var adaHistory = adaProgress.GetProperty("recentAttempts");
+            Assert.Equal(2, adaHistory.GetArrayLength());
+            Assert.True(adaHistory.EnumerateArray().Any(attempt =>
+                attempt.GetProperty("questionTitle").GetString() == retryQuestion.Title && attempt.GetProperty("correct").GetBoolean()));
 
             var graceRegistration = await grace.PostAsJsonAsync("/api/auth/register", new { email = graceEmail, password });
             Assert.Equal(HttpStatusCode.OK, graceRegistration.StatusCode);
@@ -142,6 +156,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(HttpStatusCode.NotFound, crossAccountSession.StatusCode);
             var graceProgress = await grace.GetFromJsonAsync<JsonElement>("/api/progress");
             Assert.Equal(0, graceProgress.GetProperty("cardsAttempted").GetInt32());
+            Assert.Equal(0, graceProgress.GetProperty("recentAttempts").GetArrayLength());
 
             var interfaceRound = await grace.PostAsJsonAsync("/api/sessions", new
             {
@@ -187,6 +202,12 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
                     var beforeReview = await grace.GetFromJsonAsync<JsonElement>("/api/progress");
                     Assert.Equal(objectiveSolvedCount, beforeReview.GetProperty("cardsAttempted").GetInt32());
                     Assert.Equal(0, beforeReview.GetProperty("reviewedCodeCards").GetInt32());
+                    var codeHistoryBeforeReview = beforeReview.GetProperty("recentAttempts").EnumerateArray()
+                        .Single(attempt => attempt.GetProperty("questionTitle").GetString() == question.Title);
+                    Assert.Equal("open-response", codeHistoryBeforeReview.GetProperty("outcome").GetString());
+                    Assert.Equal(JsonValueKind.Null, codeHistoryBeforeReview.GetProperty("correct").ValueKind);
+                    Assert.False(codeHistoryBeforeReview.GetProperty("reviewed").GetBoolean());
+                    Assert.Equal(codeDraft, codeHistoryBeforeReview.GetProperty("yourAnswer").GetString());
 
                     var reviewResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/review", new { });
                     Assert.Equal(HttpStatusCode.OK, reviewResponse.StatusCode);
@@ -198,6 +219,9 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
                     var afterReview = await grace.GetFromJsonAsync<JsonElement>("/api/progress");
                     Assert.Equal(1, afterReview.GetProperty("reviewedCodeCards").GetInt32());
                     Assert.Equal(objectiveSolvedCount, afterReview.GetProperty("cardsAttempted").GetInt32());
+                    var codeHistoryAfterReview = afterReview.GetProperty("recentAttempts").EnumerateArray()
+                        .Single(attempt => attempt.GetProperty("questionTitle").GetString() == question.Title);
+                    Assert.True(codeHistoryAfterReview.GetProperty("reviewed").GetBoolean());
 
                     var codeRetryResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/retry", new { });
                     Assert.Equal(HttpStatusCode.OK, codeRetryResponse.StatusCode);
