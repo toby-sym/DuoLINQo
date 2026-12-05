@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- Added paired foundations questions about null-coalescing fallbacks, with null and non-null reference checks.
+- Linked answer groups to their question title and prompt for screen readers.
 
 - Extended question-bank validation to reject objective hints that repeat the correct answer.
+
 
 - Reworded the LINQ predicate fill-in to keep the correct operator name out of its title, prompt, and hints.
 

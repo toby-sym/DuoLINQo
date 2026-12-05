@@ -520,8 +520,8 @@ function App() {
               <span className="difficulty-chip">{LEVELS.find((level) => level.id === current.difficulty)?.label || 'Mixed'}</span>
               <span className="kind-label">{formatType(current.type)}</span>
             </div>
-            <h1 ref={questionHeadingRef} tabIndex="-1">{current.title}</h1>
-            <p className="question-prompt">{current.prompt}</p>
+            <h1 id="current-question-title" ref={questionHeadingRef} tabIndex="-1">{current.title}</h1>
+            <p id="current-question-prompt" className="question-prompt">{current.prompt}</p>
             {current.code && <pre className="code-block"><code>{current.code}</code><span className="code-language">C#</span></pre>}
 
             {current.type === 'write-method' ? (
@@ -531,7 +531,7 @@ function App() {
                 <div className="editor-note"><span aria-hidden="true">↳</span><span>Drafts save as you work. Your code is never executed here.</span><span className={`draft-save-status ${draftSaveState}`} role="status" aria-live="polite">{draftSaveMessage(draftSaveState)}</span></div>
               </div>
             ) : (
-              <div className="answer-options" role="radiogroup" aria-label="Choose an answer" onKeyDown={navigateOptions}>
+              <div className="answer-options" role="radiogroup" aria-labelledby="current-question-title" aria-describedby="current-question-prompt" onKeyDown={navigateOptions}>
                 {current.options.map((option, index) => (
                   <button
                     className={`option-card ${selectedOption === option.id ? 'selected' : ''} ${current.feedback && option.id === current.feedback.submittedOptionId ? (current.feedback.correct ? 'option-correct' : 'option-wrong') : ''}`}
