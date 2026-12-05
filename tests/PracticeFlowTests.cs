@@ -44,6 +44,8 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             var sessionId = startedSession.GetProperty("id").GetString()!;
             var currentQuestion = startedSession.GetProperty("currentQuestion");
             Assert.False(currentQuestion.TryGetProperty("correctOptionId", out _));
+            Assert.False(currentQuestion.TryGetProperty("explanation", out _));
+            Assert.False(currentQuestion.TryGetProperty("referenceSolution", out _));
             var questionId = currentQuestion.GetProperty("id").GetString()!;
 
             var wrongQuestionDraft = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/draft", new { code = "var draft = true;" });
@@ -59,6 +61,8 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(questionId, restoredQuestion.GetProperty("id").GetString());
             Assert.Equal(1, restoredQuestion.GetProperty("hintsUsed").GetInt32());
             Assert.Equal(revealedHint, restoredQuestion.GetProperty("hintsRevealed")[0].GetString());
+            Assert.False(restoredQuestion.TryGetProperty("explanation", out _));
+            Assert.False(restoredQuestion.TryGetProperty("referenceSolution", out _));
 
             var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
             var originalQuestion = bank.Questions.Single(question => question.Id == questionId);
