@@ -155,21 +155,21 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
                     Assert.Equal(1, afterReview.GetProperty("reviewedCodeCards").GetInt32());
                     Assert.Equal(objectiveSolvedCount, afterReview.GetProperty("solvedCards").GetInt32());
 
-                    var retryResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/retry", new { });
-                    Assert.Equal(HttpStatusCode.OK, retryResponse.StatusCode);
-                    using var retryJson = JsonDocument.Parse(await retryResponse.Content.ReadAsStringAsync());
-                    Assert.True(retryJson.RootElement.GetProperty("available").GetBoolean());
-                    var retryQuestionId = retryJson.RootElement.GetProperty("session").GetProperty("currentQuestion").GetProperty("id").GetString()!;
-                    var retryQuestion = bank.Questions.Single(item => item.Id == retryQuestionId);
-                    Assert.NotEqual(question.Id, retryQuestion.Id);
-                    Assert.Equal(question.VariantFamily, retryQuestion.VariantFamily);
-                    Assert.Equal("write-method", retryQuestion.Type);
-                    Assert.Equal(question.Difficulty, retryQuestion.Difficulty);
-                    Assert.True(retryJson.RootElement.GetProperty("session").GetProperty("currentQuestion").GetProperty("draft").ValueKind == JsonValueKind.Null);
+                    var codeRetryResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/retry", new { });
+                    Assert.Equal(HttpStatusCode.OK, codeRetryResponse.StatusCode);
+                    using var codeRetryJson = JsonDocument.Parse(await codeRetryResponse.Content.ReadAsStringAsync());
+                    Assert.True(codeRetryJson.RootElement.GetProperty("available").GetBoolean());
+                    var codeRetryQuestionId = codeRetryJson.RootElement.GetProperty("session").GetProperty("currentQuestion").GetProperty("id").GetString()!;
+                    var codeRetryQuestion = bank.Questions.Single(item => item.Id == codeRetryQuestionId);
+                    Assert.NotEqual(question.Id, codeRetryQuestion.Id);
+                    Assert.Equal(question.VariantFamily, codeRetryQuestion.VariantFamily);
+                    Assert.Equal("write-method", codeRetryQuestion.Type);
+                    Assert.Equal(question.Difficulty, codeRetryQuestion.Difficulty);
+                    Assert.True(codeRetryJson.RootElement.GetProperty("session").GetProperty("currentQuestion").GetProperty("draft").ValueKind == JsonValueKind.Null);
 
                     var secondCodeResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/code", new
                     {
-                        code = retryQuestion.ReferenceSolution
+                        code = codeRetryQuestion.ReferenceSolution
                     });
                     Assert.Equal(HttpStatusCode.OK, secondCodeResponse.StatusCode);
                     var secondReviewResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/review", new { });
@@ -179,7 +179,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
                     using var exhaustedRetryJson = JsonDocument.Parse(await exhaustedRetryResponse.Content.ReadAsStringAsync());
                     Assert.False(exhaustedRetryJson.RootElement.GetProperty("available").GetBoolean());
                     Assert.Contains("concept", exhaustedRetryJson.RootElement.GetProperty("message").GetString()!);
-                    Assert.Equal(retryQuestionId, exhaustedRetryJson.RootElement.GetProperty("session").GetProperty("currentQuestion")
+                    Assert.Equal(codeRetryQuestionId, exhaustedRetryJson.RootElement.GetProperty("session").GetProperty("currentQuestion")
                         .GetProperty("id").GetString());
                     Assert.False(exhaustedRetryJson.RootElement.GetProperty("session").GetProperty("currentQuestion")
                         .GetProperty("feedback").GetProperty("canRetry").GetBoolean());
