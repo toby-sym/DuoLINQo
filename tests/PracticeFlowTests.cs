@@ -240,6 +240,55 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     }
 
     [Fact]
+    public async Task LearnerCanSignOutAndLogBackInToResumeTheirRound()
+    {
+        var email = $"login-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        var client = factory.CreateClient();
+
+        try
+        {
+            var registration = await client.PostAsJsonAsync("/api/auth/register", new { email, password });
+            Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+            var start = await client.PostAsJsonAsync("/api/sessions", new
+            {
+                topicIds = new[] { "linq" },
+                difficulty = "easy"
+            });
+            Assert.Equal(HttpStatusCode.Created, start.StatusCode);
+            using var startJson = JsonDocument.Parse(await start.Content.ReadAsStringAsync());
+            var sessionId = startJson.RootElement.GetProperty("session").GetProperty("id").GetString();
+
+            var logout = await client.PostAsJsonAsync("/api/auth/logout", new { });
+            Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
+            var anonymousIdentity = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
+            Assert.False(anonymousIdentity.GetProperty("authenticated").GetBoolean());
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/progress")).StatusCode);
+
+            var wrongPassword = await client.PostAsJsonAsync("/api/auth/login", new
+            {
+                email,
+                password = "IncorrectPracticePass2026"
+            });
+            Assert.Equal(HttpStatusCode.Unauthorized, wrongPassword.StatusCode);
+
+            var login = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
+            Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+            var signedInIdentity = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
+            Assert.True(signedInIdentity.GetProperty("authenticated").GetBoolean());
+            Assert.Equal(email, signedInIdentity.GetProperty("email").GetString());
+
+            var resumed = await client.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+            Assert.Equal(sessionId, resumed.GetProperty("session").GetProperty("id").GetString());
+        }
+        finally
+        {
+            await DeleteUser(email);
+            client.Dispose();
+        }
+    }
+
+    [Fact]
     public async Task ConcurrentStartsForOneAccountShareOneInFlightSession()
     {
         var email = $"concurrent-{Guid.NewGuid():N}@example.test";

@@ -50,3 +50,4 @@
 - Covered the least-recently-seen fallback when an eligible pool has no fresh questions left.
 - Confirmed session and hint-resume responses hide solutions until the learner submits an attempt.
 - Verified a second answer on the same card is rejected and does not turn a miss into a solved question.
+- Exercised Identity sign-out and password login while confirming the learner's in-flight round resumes.
