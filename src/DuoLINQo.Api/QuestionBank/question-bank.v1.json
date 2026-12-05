@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.6.0",
+  "bankVersion": "1.7.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1946,6 +1946,124 @@
           "name": "single value",
           "input": "[7]",
           "expected": "7"
+        }
+      ]
+    },
+    {
+      "id": "interfaces-medium-predict-combined-level",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "interface-dispatch",
+      "tags": [
+        "interfaces",
+        "polymorphism",
+        "properties",
+        "addition"
+      ],
+      "title": "Combine values through the contract",
+      "prompt": "What number is printed by the expression using both ILevel values?",
+      "code": "interface ILevel { int Value { get; } }\nsealed class StarterLevel : ILevel { public int Value => 2; }\nsealed class FocusLevel : ILevel { public int Value => 5; }\nILevel selected = new FocusLevel();\nConsole.WriteLine(selected.Value + new StarterLevel().Value);",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "7"
+        },
+        {
+          "id": "c",
+          "text": "10"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "selected refers to FocusLevel, whose Value is 5.",
+        "The expression adds that value to StarterLevel.Value, which is 2."
+      ],
+      "explanation": "Both objects expose Value through ILevel. The expression adds 5 and 2, so it prints 7.",
+      "referenceSolution": "The output is 7."
+    },
+    {
+      "id": "interfaces-medium-fix-return-type",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "interfaces-exact-signature",
+      "tags": [
+        "interfaces",
+        "method-signature",
+        "return-type",
+        "compiler-error"
+      ],
+      "title": "Match the required return type",
+      "prompt": "FixedScoreReader does not implement IScoreReader. Which edit matches the declared member?",
+      "code": "interface IScoreReader { int Read(); }\nsealed class FixedScoreReader : IScoreReader\n{\n    public string Read() => \"7\";\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the method to public int Read() => 7."
+        },
+        {
+          "id": "b",
+          "text": "Change the interface method to string Read()."
+        },
+        {
+          "id": "c",
+          "text": "Make Read static."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The method name and parameter list match, but its return type does not.",
+        "An implementation must return the int required by IScoreReader, including an integer value."
+      ],
+      "explanation": "The interface requires int Read(). Returning the integer 7 satisfies the same member signature; a string result is a different contract.",
+      "referenceSolution": "public int Read() => 7;"
+    },
+    {
+      "id": "interfaces-medium-write-tax-total",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "interface-rule-contract",
+      "tags": [
+        "interfaces",
+        "methods",
+        "decimal",
+        "arithmetic"
+      ],
+      "title": "Calculate a taxed total",
+      "prompt": "Implement Total. Assume price is non-negative and taxRate is from 0 to 1, where 0.1 means 10%. Return the price with tax added.",
+      "code": "interface IPriceRule { decimal Total(decimal price, decimal taxRate); }\nsealed class TaxRule : IPriceRule\n{\n    public decimal Total(decimal price, decimal taxRate)\n    {\n        // Write the method body.\n    }\n}",
+      "hints": [
+        "The tax amount is the price multiplied by the fractional tax rate.",
+        "Add that tax amount to the original price; at a zero rate, the total stays the same."
+      ],
+      "explanation": "Multiply price by taxRate, then add that amount to price. A rate of 0.1 adds ten percent, so 100 becomes 110.",
+      "referenceSolution": "public decimal Total(decimal price, decimal taxRate)\n{\n    return price + price * taxRate;\n}",
+      "reviewCriteria": [
+        "Keeps the public decimal Total(decimal price, decimal taxRate) interface signature.",
+        "Calculates the tax as price multiplied by taxRate.",
+        "Adds the tax amount to the original price."
+      ],
+      "referenceCases": [
+        {
+          "name": "ten percent tax",
+          "input": "price=100, taxRate=0.1",
+          "expected": "110"
+        },
+        {
+          "name": "zero tax",
+          "input": "price=80, taxRate=0",
+          "expected": "80"
+        },
+        {
+          "name": "twenty percent tax",
+          "input": "price=25, taxRate=0.2",
+          "expected": "30"
         }
       ]
     }

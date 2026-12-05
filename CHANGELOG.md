@@ -27,3 +27,4 @@
 - Added three foundational interface cards, bringing that topic's warm-up pool to a full five-card round with output prediction, filling, and bug fixing.
 - Added two methods-and-collections warm-up cards, completing its five-card pool while retaining prediction, filling, bug fixing, and code-writing practice.
 - Added a nonempty-average code prompt for Foundations warm-up; all four topic warm-up pools now support full five-question rounds.
+- Added three medium interface questions across prediction, bug fixing, and code writing; Interfaces steady can now fill a full five-card round.

@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.6.0", bank.BankVersion);
-        Assert.Equal(51, bank.Questions.Count);
+        Assert.Equal("1.7.0", bank.BankVersion);
+        Assert.Equal(54, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(13, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(19, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(20, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(7, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(12, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(13, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
@@ -51,6 +51,20 @@ public sealed class QuestionBankTests
             .ToList();
 
         var selected = SessionPlanner.Select(interfacesWarmup, [], 5, new Random(12));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void InterfacesSteadyHasEnoughDistinctCardsForAFocusedRound()
+    {
+        var bank = LoadBank();
+        var interfacesSteady = bank.Questions
+            .Where(question => question.TopicId == "interfaces" && question.Difficulty == "medium")
+            .ToList();
+
+        var selected = SessionPlanner.Select(interfacesSteady, [], 5, new Random(12));
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
@@ -224,6 +238,16 @@ public sealed class QuestionBankTests
         IResettable counter = new ResettableCounter();
         counter.Reset();
         Assert.Equal(0, ((ResettableCounter)counter).Value);
+
+        var combinedLevel = Question(bank, "interfaces-medium-predict-combined-level");
+        Assert.Equal("7", CorrectOptionText(combinedLevel));
+        ILevel selectedLevel = new FocusLevel();
+        Assert.Equal(7, selectedLevel.Value + new StarterLevel().Value);
+
+        var returnTypeFix = Question(bank, "interfaces-medium-fix-return-type");
+        Assert.Contains("public int Read()", CorrectOptionText(returnTypeFix));
+        IScoreReader score = new FixedScoreReader();
+        Assert.Equal(7, score.Read());
     }
 
     private static PracticeQuestion Question(QuestionBankDocument bank, string id) =>
@@ -294,11 +318,46 @@ public sealed class QuestionBankTests
         public void Reset() => Value = 0;
     }
 
+    private interface ILevel
+    {
+        int Value { get; }
+    }
+
+    private sealed class FocusLevel : ILevel
+    {
+        public int Value => 5;
+    }
+
+    private sealed class StarterLevel : ILevel
+    {
+        public int Value => 2;
+    }
+
+    private interface IScoreReader
+    {
+        int Read();
+    }
+
+    private sealed class FixedScoreReader : IScoreReader
+    {
+        public int Read() => 7;
+    }
+
+    private interface IPriceRule
+    {
+        decimal Total(decimal price, decimal taxRate);
+    }
+
+    private sealed class TaxRule : IPriceRule
+    {
+        public decimal Total(decimal price, decimal taxRate) => price + price * taxRate;
+    }
+
     [Fact]
     public void EveryOpenCodePromptHasAReferenceAndReviewCases()
     {
         var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
-        Assert.Equal(13, questions.Count);
+        Assert.Equal(14, questions.Count);
         Assert.Equal(6, questions.GroupBy(question => question.VariantFamily).Count());
         Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
         Assert.All(questions, question =>
@@ -425,6 +484,15 @@ public sealed class QuestionBankTests
         Assert.Equal(100m, ApplyCappedPriceRule(100m, -2m));
         Assert.Equal("0", cappedRuleQuestion.ReferenceCases[2].Expected);
         Assert.Equal(0m, ApplyCappedPriceRule(-5m, 2m));
+
+        var taxTotalQuestion = bank.Questions.Single(question => question.Id == "interfaces-medium-write-tax-total");
+        IPriceRule taxRule = new TaxRule();
+        Assert.Equal("110", taxTotalQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(110m, taxRule.Total(100m, 0.1m));
+        Assert.Equal("80", taxTotalQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(80m, taxRule.Total(80m, 0m));
+        Assert.Equal("30", taxTotalQuestion.ReferenceCases[2].Expected);
+        Assert.Equal(30m, taxRule.Total(25m, 0.2m));
 
         var ratioQuestion = bank.Questions.Single(question => question.Id == "foundations-hard-write-safe-ratio");
         Assert.Equal("0.25", ratioQuestion.ReferenceCases[0].Expected);
