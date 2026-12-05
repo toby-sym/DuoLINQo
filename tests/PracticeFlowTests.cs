@@ -210,6 +210,92 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
         }
     }
 
+    [Fact]
+    public async Task LearnerCanPlayAndCompleteAFiveCardMixedRound()
+    {
+        var email = $"round-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        var client = factory.CreateClient();
+        var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+
+        try
+        {
+            var registration = await client.PostAsJsonAsync("/api/auth/register", new { email, password });
+            Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+
+            var start = await client.PostAsJsonAsync("/api/sessions", new
+            {
+                topicIds = new[] { "linq", "methods", "interfaces", "foundations" },
+                difficulty = "mixed"
+            });
+            Assert.Equal(HttpStatusCode.Created, start.StatusCode);
+            using var startJson = JsonDocument.Parse(await start.Content.ReadAsStringAsync());
+            var startedSession = startJson.RootElement.GetProperty("session");
+            var sessionId = startedSession.GetProperty("id").GetString()!;
+            var total = startedSession.GetProperty("total").GetInt32();
+            Assert.Equal(5, total);
+
+            var types = new List<string>();
+            var topics = new List<string>();
+            for (var position = 0; position < total; position++)
+            {
+                var liveSession = await client.GetFromJsonAsync<JsonElement>($"/api/sessions/{sessionId}");
+                var currentQuestion = liveSession.GetProperty("currentQuestion");
+                var question = bank.Questions.Single(item => item.Id == currentQuestion.GetProperty("id").GetString());
+                types.Add(question.Type);
+                topics.Add(question.TopicId);
+
+                if (question.Type == "write-method")
+                {
+                    var code = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/code", new { code = question.ReferenceSolution });
+                    Assert.Equal(HttpStatusCode.OK, code.StatusCode);
+                    using var codeJson = JsonDocument.Parse(await code.Content.ReadAsStringAsync());
+                    Assert.True(codeJson.RootElement.GetProperty("openResponse").GetBoolean());
+                    Assert.False(codeJson.RootElement.GetProperty("codingExecutionEnabled").GetBoolean());
+
+                    var review = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/review", new { });
+                    Assert.Equal(HttpStatusCode.OK, review.StatusCode);
+                    using var reviewJson = JsonDocument.Parse(await review.Content.ReadAsStringAsync());
+                    Assert.True(reviewJson.RootElement.GetProperty("reviewed").GetBoolean());
+                }
+                else
+                {
+                    var answer = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new { optionId = question.CorrectOptionId });
+                    Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+                    using var answerJson = JsonDocument.Parse(await answer.Content.ReadAsStringAsync());
+                    Assert.True(answerJson.RootElement.GetProperty("correct").GetBoolean());
+                }
+
+                var advance = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/advance", new { });
+                Assert.Equal(HttpStatusCode.OK, advance.StatusCode);
+                using var advanceJson = JsonDocument.Parse(await advance.Content.ReadAsStringAsync());
+                Assert.Equal(position == total - 1, advanceJson.RootElement.GetProperty("completed").GetBoolean());
+            }
+
+            Assert.Equal(4, types.Take(4).Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(4, topics.Take(4).Distinct(StringComparer.Ordinal).Count());
+            var completed = await client.GetFromJsonAsync<JsonElement>($"/api/sessions/{sessionId}");
+            Assert.True(completed.GetProperty("completed").GetBoolean());
+            Assert.Equal(total, completed.GetProperty("position").GetInt32());
+            Assert.Equal(JsonValueKind.Null, completed.GetProperty("currentQuestion").ValueKind);
+
+            var resumed = await client.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+            Assert.Equal(JsonValueKind.Null, resumed.GetProperty("session").ValueKind);
+            var progress = await client.GetFromJsonAsync<JsonElement>("/api/progress");
+            var objectiveCount = types.Count(type => type != "write-method");
+            var codeCount = types.Count(type => type == "write-method");
+            Assert.Equal(objectiveCount, progress.GetProperty("solvedCards").GetInt32());
+            Assert.Equal(objectiveCount, progress.GetProperty("objectiveAttempts").GetInt32());
+            Assert.Equal(codeCount, progress.GetProperty("reviewedCodeCards").GetInt32());
+            Assert.Equal(1, progress.GetProperty("completedSessions").GetInt32());
+        }
+        finally
+        {
+            await DeleteUser(email);
+            client.Dispose();
+        }
+    }
+
     private async Task DeleteUser(string email)
     {
         await using var scope = factory.Services.CreateAsyncScope();
