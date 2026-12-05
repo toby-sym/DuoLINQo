@@ -34,11 +34,11 @@ public static class SessionPlanner
             var freshAvailable = available.Where(question => !recentRank.ContainsKey(question.Id)).ToList();
             if (freshAvailable.Count > 0) available = freshAvailable;
 
-            var newConcepts = available.Where(question => !usedConcepts.Contains((question.TopicId, question.VariantFamily))).ToList();
-            if (newConcepts.Count > 0) available = newConcepts;
-
             var unusedTypes = available.Where(question => !usedTypes.Contains(question.Type)).ToList();
             if (unusedTypes.Count > 0) available = unusedTypes;
+
+            var newConcepts = available.Where(question => !usedConcepts.Contains((question.TopicId, question.VariantFamily))).ToList();
+            if (newConcepts.Count > 0) available = newConcepts;
 
             var fewestFromTopic = available.Min(question => topicCounts.GetValueOrDefault(question.TopicId));
             available = available.Where(question => topicCounts.GetValueOrDefault(question.TopicId) == fewestFromTopic).ToList();

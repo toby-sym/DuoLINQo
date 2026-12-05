@@ -124,12 +124,17 @@ public sealed class QuestionBankTests
             .Where(question => question.TopicId == "linq" && question.Difficulty == "easy")
             .ToList();
 
-        var selected = SessionPlanner.Select(linqWarmup, [], 5, new Random(12));
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(linqWarmup, [], 5, new Random(seed)))
+            .ToList();
 
-        Assert.Equal(5, selected.Count);
-        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
-        Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
     }
 
     [Fact]
@@ -631,8 +636,8 @@ public sealed class QuestionBankTests
     public void EveryOpenCodePromptHasAReferenceAndReviewCases()
     {
         var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
-        Assert.Equal(14, questions.Count);
-        Assert.Equal(6, questions.GroupBy(question => question.VariantFamily).Count());
+        Assert.Equal(16, questions.Count);
+        Assert.Equal(7, questions.GroupBy(question => question.VariantFamily).Count());
         Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
         Assert.All(questions, question =>
         {
