@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Extended question-bank validation to reject objective hints that repeat the correct answer.
+
+
 - Reworded the LINQ predicate fill-in to keep the correct operator name out of its title, prompt, and hints.
 
 

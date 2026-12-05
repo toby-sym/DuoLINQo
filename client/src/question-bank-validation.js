@@ -11,6 +11,16 @@ function normalizeChoice(value) {
   return value.trim().replace(/\s+/g, ' ')
 }
 
+function repeatsAnswerWords(hint, answer) {
+  const answerWords = answer.toLocaleLowerCase('en').match(/[a-z0-9]+/g) || []
+  const hintWords = hint.toLocaleLowerCase('en').match(/[a-z0-9]+/g) || []
+  if (answerWords.length === 0 || (answerWords.length === 1 && answerWords[0].length === 1 && !/^\d+$/.test(answerWords[0]))) return false
+  for (let index = 0; index <= hintWords.length - answerWords.length; index++) {
+    if (answerWords.every((word, wordIndex) => hintWords[index + wordIndex] === word)) return true
+  }
+  return false
+}
+
 function questionContentFingerprint(question) {
   const correctAnswer = question.type === 'write-method'
     ? question.referenceSolution.trim()
@@ -78,6 +88,10 @@ export function validateQuestionBank(bank) {
     const choiceText = question.options.map((option) => normalizeChoice(option.text))
     if (new Set(choiceText).size !== choiceText.length) errors.push(`${question.id}: choices contain duplicate wording and may be ambiguous.`)
     if (!optionIds.has(question.correctOptionId)) errors.push(`${question.id}: correctOptionId does not identify exactly one listed choice.`)
+    const correctAnswer = question.options.find((option) => option.id === question.correctOptionId)?.text
+    if (correctAnswer && question.hints.some((hint) => repeatsAnswerWords(hint, correctAnswer))) {
+      errors.push(`${question.id}: a hint repeats the correct choice.`)
+    }
   }
 
   for (const topic of bank.topics) {

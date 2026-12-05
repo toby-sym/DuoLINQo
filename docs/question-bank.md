@@ -6,7 +6,7 @@ Bank version 1.14.10 contains 78 cards across LINQ, methods and collections, int
 
 ## Answer and feedback rules
 
-`predict-output`, `fill-blank`, and `fix-bug` use named options and one `correctOptionId`. Every `fill-blank` code snippet uses a visible `___` marker at the gap. The API returns choices without the answer key, then records the selected option and returns the explanation after submission. The bank checkers reject missing blank markers, duplicate IDs, repeated prompts, duplicate code-and-answer content, duplicate choice wording, invalid answer keys, missing hints, short or blank reference-case details, duplicate case names, and missing topic/level coverage.
+`predict-output`, `fill-blank`, and `fix-bug` use named options and one `correctOptionId`. Every `fill-blank` code snippet uses a visible `___` marker at the gap. The API returns choices without the answer key, then records the selected option and returns the explanation after submission. The bank checkers reject missing blank markers, duplicate IDs, repeated prompts, duplicate code-and-answer content, duplicate choice wording, invalid answer keys, missing hints, hints that repeat the correct choice, short or blank reference-case details, duplicate case names, and missing topic/level coverage.
 
 `write-method` has no correct choice and never receives an automatic pass/fail result. It provides an editor, ordered hints, review criteria, a reference approach, and representative and edge reference cases. Submitted code is stored with the account's attempt history but is not executed. Only marking the comparison as reviewed updates that separate progress counter.
 

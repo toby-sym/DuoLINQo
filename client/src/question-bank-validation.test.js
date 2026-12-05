@@ -87,6 +87,13 @@ describe('tagged question bank', () => {
     expect(overwrite.options.find((option) => option.id === overwrite.correctOptionId).text).toContain('TryAdd')
   })
 
+  it('rejects a hint that repeats the correct option case-insensitively', () => {
+    const answerLeak = JSON.parse(JSON.stringify(bank))
+    const question = answerLeak.questions.find((item) => item.id === 'linq-easy-fill-count-predicate')
+    question.hints[1] = 'Choose COUNT for this result.'
+    expect(validateQuestionBank(answerLeak).some((error) => error.includes('a hint repeats the correct choice'))).toBe(true)
+  })
+
   it('keeps the LINQ predicate hint from repeating its answer word', () => {
     const question = bank.questions.find((item) => item.id === 'linq-easy-fill-count-predicate')
     expect(question.title).not.toMatch(/\bCount\b/i)
