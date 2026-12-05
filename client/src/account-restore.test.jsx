@@ -152,6 +152,51 @@ describe('account restoration', () => {
     }
   })
 
+  it('saves the latest method draft before completing sign-out', async () => {
+    let finishDraftSave
+    const events = []
+    const fetchMock = vi.fn((path, options) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
+        id: 'signout-session', difficulty: 'easy', topicIds: ['methods'], position: 1, total: 1,
+        completed: false,
+        currentQuestion: {
+          id: 'signout-question', topicId: 'methods', topicName: 'Methods & collections', difficulty: 'easy',
+          type: 'write-method', title: 'Save before sign-out', prompt: 'Write a method.', code: '',
+          options: [], hintsAvailable: 0, hintsUsed: 0, hintsRevealed: [], hasResponse: false, feedback: null,
+        },
+      } }))
+      if (path === '/api/sessions/signout-session/draft') {
+        events.push({ type: 'draft', body: options.body })
+        return new Promise((resolve) => { finishDraftSave = resolve })
+      }
+      if (path === '/api/auth/logout') {
+        events.push({ type: 'logout' })
+        return Promise.resolve(response({ authenticated: false }))
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const editor = await screen.findByLabelText('Your C# method attempt')
+      const user = userEvent.setup()
+      await user.type(editor, 'public int Count() => 3;')
+      await user.click(screen.getByRole('button', { name: 'Sign out' }))
+
+      await waitFor(() => expect(events.map((event) => event.type)).toEqual(['draft']))
+      expect(events[0].body).toBe(JSON.stringify({ code: 'public int Count() => 3;' }))
+      expect(fetchMock.mock.calls.some(([path]) => path === '/api/auth/logout')).toBe(false)
+
+      await act(async () => { finishDraftSave(response(null)) })
+      await waitFor(() => expect(events.map((event) => event.type)).toEqual(['draft', 'logout']))
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('updates the hint count, announces each hint, and stops when hints run out', async () => {
     let hintCalls = 0
     const fetchMock = vi.fn((path) => {
