@@ -51,7 +51,13 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             var hintResponse = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/hint", new { });
             Assert.Equal(HttpStatusCode.OK, hintResponse.StatusCode);
             using var hintJson = JsonDocument.Parse(await hintResponse.Content.ReadAsStringAsync());
-            Assert.False(string.IsNullOrWhiteSpace(hintJson.RootElement.GetProperty("hint").GetString()));
+            var revealedHint = hintJson.RootElement.GetProperty("hint").GetString();
+            Assert.False(string.IsNullOrWhiteSpace(revealedHint));
+            var resumedAfterHint = await ada.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+            var restoredQuestion = resumedAfterHint.GetProperty("session").GetProperty("currentQuestion");
+            Assert.Equal(questionId, restoredQuestion.GetProperty("id").GetString());
+            Assert.Equal(1, restoredQuestion.GetProperty("hintsUsed").GetInt32());
+            Assert.Equal(revealedHint, restoredQuestion.GetProperty("hintsRevealed")[0].GetString());
 
             var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
             var originalQuestion = bank.Questions.Single(question => question.Id == questionId);
@@ -61,6 +67,13 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             using var missedJson = JsonDocument.Parse(await missedResponse.Content.ReadAsStringAsync());
             Assert.False(missedJson.RootElement.GetProperty("correct").GetBoolean());
             Assert.True(missedJson.RootElement.GetProperty("canRetry").GetBoolean());
+            Assert.Equal(originalQuestion.Explanation, missedJson.RootElement.GetProperty("explanation").GetString());
+            Assert.Equal(originalQuestion.ReferenceSolution, missedJson.RootElement.GetProperty("referenceSolution").GetString());
+            var resumedAfterMiss = await ada.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+            var restoredFeedback = resumedAfterMiss.GetProperty("session").GetProperty("currentQuestion").GetProperty("feedback");
+            Assert.False(restoredFeedback.GetProperty("correct").GetBoolean());
+            Assert.Equal(originalQuestion.Explanation, restoredFeedback.GetProperty("explanation").GetString());
+            Assert.Equal(originalQuestion.ReferenceSolution, restoredFeedback.GetProperty("referenceSolution").GetString());
             var missedProgress = await ada.GetFromJsonAsync<JsonElement>("/api/progress");
             Assert.Equal(0, missedProgress.GetProperty("solvedCards").GetInt32());
             Assert.Equal(1, missedProgress.GetProperty("objectiveAttempts").GetInt32());
