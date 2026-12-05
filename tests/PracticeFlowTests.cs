@@ -229,7 +229,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     [Fact]
     public async Task ConcurrentStartsForOneAccountShareOneInFlightSession()
     {
-        var email = $"concurrent-\${Guid.NewGuid():N}@example.test";
+        var email = $"concurrent-{Guid.NewGuid():N}@example.test";
         const string password = "PracticePass2026";
         var client = factory.CreateClient();
         HttpResponseMessage[]? responses = null;
