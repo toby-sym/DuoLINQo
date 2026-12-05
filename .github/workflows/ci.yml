@@ -131,6 +131,108 @@ jobs:
           fi
           curl --silent --show-error --fail http://127.0.0.1:8080/ >/dev/null
 
+      - name: Verify persisted sessions and account isolation after restart
+        run: |
+          base_url="http://127.0.0.1:8080"
+          first_cookies="$RUNNER_TEMP/duolinqo-first-cookies.txt"
+          second_cookies="$RUNNER_TEMP/duolinqo-second-cookies.txt"
+          test_password="PracticePass2026"
+          first_email="first-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}@example.test"
+          second_email="second-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}@example.test"
+
+          first_registration="$(jq -cn --arg email "$first_email" --arg password "$test_password" '{email:$email,password:$password}')"
+          curl --silent --show-error --fail --cookie-jar "$first_cookies" \
+            --header 'Content-Type: application/json' --data "$first_registration" \
+            "$base_url/api/auth/register" >/dev/null
+
+          session_response="$(curl --silent --show-error --fail --cookie "$first_cookies" \
+            --header 'Content-Type: application/json' \
+            --data '{"topicIds":["linq","methods","interfaces","foundations"],"difficulty":"mixed"}' \
+            "$base_url/api/sessions")"
+          session_id="$(printf '%s' "$session_response" | jq -r '.session.id // empty')"
+          if [ -z "$session_id" ]; then
+            printf '%s\n' 'The production API did not create a practice session.'
+            exit 1
+          fi
+
+          hint_response="$(curl --silent --show-error --fail --cookie "$first_cookies" \
+            --header 'Content-Type: application/json' --data '{}' \
+            "$base_url/api/sessions/$session_id/hint")"
+          revealed_hint="$(printf '%s' "$hint_response" | jq -r '.hint // empty')"
+          if [ -z "$revealed_hint" ]; then
+            printf '%s\n' 'The production API did not reveal the expected hint.'
+            exit 1
+          fi
+
+          docker restart duolinqo-app-smoke >/dev/null
+          restart_health_response=""
+          for attempt in {1..30}; do
+            restart_health_response="$(curl --silent --show-error --fail --max-time 3 "$base_url/api/health" || true)"
+            if [ -n "$restart_health_response" ] && printf '%s' "$restart_health_response" | jq --exit-status '.status == "ok" and .database == "ok"' >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          if [ -z "$restart_health_response" ] || ! printf '%s' "$restart_health_response" | jq --exit-status '.status == "ok" and .database == "ok"' >/dev/null; then
+            docker logs duolinqo-app-smoke
+            exit 1
+          fi
+
+          identity_response="$(curl --silent --show-error --fail --cookie "$first_cookies" "$base_url/api/auth/me")"
+          if ! printf '%s' "$identity_response" | jq --exit-status --arg email "$first_email" '.authenticated == true and .email == $email' >/dev/null; then
+            printf '%s\n' 'The first account cookie did not survive the app restart.'
+            exit 1
+          fi
+
+          resumed_response="$(curl --silent --show-error --fail --cookie "$first_cookies" "$base_url/api/sessions/current")"
+          if ! printf '%s' "$resumed_response" | jq --exit-status --arg id "$session_id" --arg hint "$revealed_hint" '.session.id == $id and (.session.currentQuestion.hintsRevealed | index($hint) != null)' >/dev/null; then
+            printf '%s\n' 'The in-flight session or its revealed hint did not survive the app restart.'
+            exit 1
+          fi
+
+          question_response="$(curl --silent --show-error --fail --cookie "$first_cookies" "$base_url/api/sessions/$session_id")"
+          question_type="$(printf '%s' "$question_response" | jq -r '.currentQuestion.type')"
+          if [ "$question_type" = "write-method" ]; then
+            curl --silent --show-error --fail --cookie "$first_cookies" \
+              --header 'Content-Type: application/json' --data '{"code":"// smoke practice"}' \
+              "$base_url/api/sessions/$session_id/code" >/dev/null
+            curl --silent --show-error --fail --cookie "$first_cookies" \
+              --header 'Content-Type: application/json' --data '{}' \
+              "$base_url/api/sessions/$session_id/review" >/dev/null
+            first_progress="$(curl --silent --show-error --fail --cookie "$first_cookies" "$base_url/api/progress")"
+            if ! printf '%s' "$first_progress" | jq --exit-status '.reviewedCodeCards > 0' >/dev/null; then
+              printf '%s\n' 'The first account review was not included in its progress.'
+              exit 1
+            fi
+          else
+            option_id="$(printf '%s' "$question_response" | jq -r '.currentQuestion.options[0].id')"
+            answer_payload="$(jq -cn --arg optionId "$option_id" '{optionId:$optionId}')"
+            curl --silent --show-error --fail --cookie "$first_cookies" \
+              --header 'Content-Type: application/json' --data "$answer_payload" \
+              "$base_url/api/sessions/$session_id/answer" >/dev/null
+            first_progress="$(curl --silent --show-error --fail --cookie "$first_cookies" "$base_url/api/progress")"
+            if ! printf '%s' "$first_progress" | jq --exit-status '.objectiveAttempts > 0' >/dev/null; then
+              printf '%s\n' 'The first account attempt was not included in its progress.'
+              exit 1
+            fi
+          fi
+
+          second_registration="$(jq -cn --arg email "$second_email" --arg password "$test_password" '{email:$email,password:$password}')"
+          curl --silent --show-error --fail --cookie-jar "$second_cookies" \
+            --header 'Content-Type: application/json' --data "$second_registration" \
+            "$base_url/api/auth/register" >/dev/null
+          private_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --cookie "$second_cookies" "$base_url/api/sessions/$session_id")"
+          if [ "$private_status" != "404" ]; then
+            printf 'A different account received HTTP %s when reading a private session.\n' "$private_status"
+            exit 1
+          fi
+          second_progress="$(curl --silent --show-error --fail --cookie "$second_cookies" "$base_url/api/progress")"
+          if ! printf '%s' "$second_progress" | jq --exit-status '.solvedCards == 0 and .reviewedCodeCards == 0 and .objectiveAttempts == 0 and .completedSessions == 0' >/dev/null; then
+            printf '%s\n' 'The second account received another learner’s progress.'
+            exit 1
+          fi
+
       - name: Stop production smoke containers
         if: always()
         run: docker rm --force duolinqo-app-smoke duolinqo-smoke-postgres 2>/dev/null || true
