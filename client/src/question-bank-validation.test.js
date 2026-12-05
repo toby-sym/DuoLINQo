@@ -68,12 +68,20 @@ describe('tagged question bank', () => {
     expect(question.options.find((option) => option.id === question.correctOptionId).text).toBe('Format')
   })
 
-  it('guides the interface fill-in without revealing its correct method name', () => {
-    const question = bank.questions.find((item) => item.id === 'interfaces-medium-fill-output')
-    const correctAnswer = question.options.find((option) => option.id === question.correctOptionId).text
-    const answerWord = new RegExp(`\\b${correctAnswer}\\b`, 'i')
-    expect(question.hints.every((hint) => !answerWord.test(hint))).toBe(true)
-    expect(question.hints[1]).toContain('capitalization')
+  it('keeps audited hints from revealing the correct choice before submission', () => {
+    const questionIds = [
+      'interfaces-medium-fill-output',
+      'methods-hard-predict-refill',
+      'foundations-easy-fill-index',
+      'interfaces-hard-predict-explicit-contract',
+    ]
+    for (const id of questionIds) {
+      const question = bank.questions.find((item) => item.id === id)
+      const correctAnswer = question.options.find((option) => option.id === question.correctOptionId).text
+      const answerWord = new RegExp(`\\b${correctAnswer}\\b`, 'i')
+      expect(question.hints.every((hint) => !answerWord.test(hint))).toBe(true)
+    }
+    expect(bank.questions.find((item) => item.id === 'interfaces-medium-fill-output').hints[1]).toContain('capitalization')
   })
 
   it('rejects fill-in-the-blank questions without a visible code marker', () => {

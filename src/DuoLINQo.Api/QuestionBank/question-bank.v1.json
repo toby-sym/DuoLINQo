@@ -503,7 +503,7 @@
       "correctOptionId": "b",
       "hints": [
         "The loop checks indexes from zero upward.",
-        "The value 7 is at index 1, and index is assigned before returning true."
+        "When the target is found, the method stores the current loop position in its out parameter before returning."
       ],
       "explanation": "TryFind reaches the second item, stores index 1, then returns. The call prints the out value.",
       "referenceSolution": "The output is 1."
@@ -837,7 +837,7 @@
       "correctOptionId": "b",
       "hints": [
         "C# collection indexes start at zero.",
-        "The first item is at 0, so the second item is at 1."
+        "Count positions from the first item, starting with zero, until you reach the second."
       ],
       "explanation": "The array has a zero-based index: 0 is blue, 1 is gold, and 2 is mint.",
       "referenceSolution": "Use colors[1]."
@@ -1454,7 +1454,7 @@
       "correctOptionId": "a",
       "hints": [
         "An explicit interface member is available through an interface-typed reference.",
-        "The implementation returns the string gold."
+        "Follow the string literal in the explicit member's return expression; the caller prints that value."
       ],
       "explanation": "The variable is typed as IKey, so it can call the explicit IKey.Read implementation. That implementation returns gold.",
       "referenceSolution": "The call prints gold."
