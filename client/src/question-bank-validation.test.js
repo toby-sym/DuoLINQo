@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.20')
-    expect(bank.questions).toHaveLength(96)
+    expect(bank.bankVersion).toBe('1.14.21')
+    expect(bank.questions).toHaveLength(98)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -228,6 +228,19 @@ describe('tagged question bank', () => {
     expect(fix.type).toBe('fix-bug')
     expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('IComparable<T>')
     expect(fix.hints.join(' ')).not.toMatch(/\bIComparable\b/i)
+  })
+
+  it('covers hard integer-widening reference cases with two styles', () => {
+    const fill = bank.questions.find((item) => item.id === 'foundations-hard-fill-widen-before-add')
+    const fix = bank.questions.find((item) => item.id === 'foundations-hard-fix-widen-before-add')
+    expect(fill.variantFamily).toBe('widen-before-addition')
+    expect(fill.type).toBe('fill-blank')
+    expect(fill.options.find((option) => option.id === fill.correctOptionId).text).toBe('long')
+    expect(fill.hints.join(' ').toLowerCase()).not.toContain('long')
+    expect(fix.variantFamily).toBe(fill.variantFamily)
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('(long)left + right')
+    expect(fix.hints.join(' ').toLowerCase()).not.toContain('long')
   })
 
   it('keeps audited hints from revealing the correct choice before submission', () => {

@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.20", bank.BankVersion);
-        Assert.Equal(96, bank.Questions.Count);
+        Assert.Equal("1.14.21", bank.BankVersion);
+        Assert.Equal(98, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(16, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(22, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(17, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(23, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -431,22 +431,48 @@ public sealed class QuestionBankTests
         Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
     }
 
+    [Fact]
+    public void HardFoundationsAdditionWidensBeforeTheOperation()
+    {
+        var bank = LoadBank();
+        var fill = bank.Questions.Single(question => question.Id == "foundations-hard-fill-widen-before-add");
+        var fix = bank.Questions.Single(question => question.Id == "foundations-hard-fix-widen-before-add");
+        Assert.Equal("widen-before-addition", fill.VariantFamily);
+        Assert.Equal("widen-before-addition", fix.VariantFamily);
+        Assert.Equal("long", CorrectOptionText(fill));
+        Assert.Contains("(long)left + right", fix.ReferenceSolution);
+
+        static long Add(int left, int right) => (long)left + right;
+        Assert.Equal(2147483648L, Add(int.MaxValue, 1));
+        Assert.Equal(-2147483649L, Add(int.MinValue, -1));
+        Assert.Equal(0L, Add(-12, 12));
+    }
+
     [Theory]
     [InlineData("linq")]
     [InlineData("methods")]
     [InlineData("interfaces")]
     [InlineData("foundations")]
-    public void EveryStretchPoolHasEnoughDistinctCardsForAFocusedRound(string topicId)
+    public void EveryStretchPoolVariesFiveCardRoundsAcrossFamiliesAndStyles(string topicId)
     {
         var bank = LoadBank();
         var stretch = bank.Questions
             .Where(question => question.TopicId == topicId && question.Difficulty == "hard")
             .ToList();
 
-        var selected = SessionPlanner.Select(stretch, [], 5, new Random(12));
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(stretch, [], 5, new Random(seed)))
+            .ToList();
 
-        Assert.Equal(5, selected.Count);
-        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(7, stretch.Count);
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
+        Assert.True(selections.SelectMany(selected => selected).Select(question => question.Id).Distinct().Count() > 5);
     }
 
     [Fact]

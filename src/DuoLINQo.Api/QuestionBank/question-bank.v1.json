@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.20",
+  "bankVersion": "1.14.21",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1794,6 +1794,80 @@
       ],
       "explanation": "TryParse must succeed and the value must be greater than zero. Short-circuit && expresses both requirements; || accepts zero as positive.",
       "referenceSolution": "return int.TryParse(raw, out var value) && value > 0;"
+    },
+    {
+      "id": "foundations-hard-fill-widen-before-add",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "widen-before-addition",
+      "tags": [
+        "foundations",
+        "arithmetic",
+        "overflow",
+        "numeric-types"
+      ],
+      "title": "Widen before adding",
+      "prompt": "The addition may exceed the int range. Which type makes the addition itself use a wider integer type?",
+      "code": "static long Add(int left, int right) => (___)left + right;",
+      "options": [
+        {
+          "id": "a",
+          "text": "long"
+        },
+        {
+          "id": "b",
+          "text": "double"
+        },
+        {
+          "id": "c",
+          "text": "int"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The method's return type does not change the type used by the addition.",
+        "Choose an integral type wider than int before the operation is evaluated."
+      ],
+      "explanation": "Both operands are ints, so their addition is evaluated as int before the result is returned. Casting one operand to long makes the addition use the wider type.",
+      "referenceSolution": "long"
+    },
+    {
+      "id": "foundations-hard-fix-widen-before-add",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "widen-before-addition",
+      "tags": [
+        "foundations",
+        "arithmetic",
+        "overflow",
+        "numeric-types"
+      ],
+      "title": "Prevent overflow during addition",
+      "prompt": "The result for int.MaxValue and 1 wraps before it reaches the long return type. Which edit prevents overflow during the addition?",
+      "code": "static long Add(int left, int right) => left + right;",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cast left to long before adding right."
+        },
+        {
+          "id": "b",
+          "text": "Cast the completed sum to long."
+        },
+        {
+          "id": "c",
+          "text": "Change the return type to decimal but keep the int addition."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The expression is evaluated before its result is returned.",
+        "Change the type of an operand before the addition takes place."
+      ],
+      "explanation": "The two int operands are added as int, so overflow can occur before a long result is returned. Widen an operand first so the addition itself uses long.",
+      "referenceSolution": "static long Add(int left, int right) => (long)left + right;"
     },
     {
       "id": "linq-hard-fix-materialized-snapshot",
