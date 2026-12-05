@@ -194,8 +194,11 @@ a { color: inherit; }
 .code-workspace textarea { display: block; width: 100%; min-height: 120px; resize: vertical; padding: 15px; border: 0; outline: 0; background: transparent; color: #34433f; font: 11px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .code-workspace textarea:focus-visible { outline: 2px solid #80b99d; outline-offset: -3px; }
 .code-workspace textarea::placeholder { color: #aeb9b0; }
-.editor-note { display: flex; gap: 7px; padding: 9px 13px; border-top: 1px solid #e6ebe4; color: #8d9a92; font-size: 9px; }
-.editor-note span { color: #71a88d; font-weight: 800; }
+.editor-note { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 13px; border-top: 1px solid #e6ebe4; color: #8d9a92; font-size: 9px; }
+.editor-note > span:first-child { color: #71a88d; font-weight: 800; }
+.draft-save-status { margin-left: auto; color: #718279; font-size: 8px; white-space: nowrap; }
+.draft-save-status.pending, .draft-save-status.saving { color: #9a7a35; }
+.draft-save-status.error { color: #a84935; }
 .hint-area { margin-top: 13px; }
 .hint-button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: transparent; color: #668576; font-size: 10px; font-weight: 700; cursor: pointer; }
 .hint-button > span { font-size: 15px; color: #bc9e47; }

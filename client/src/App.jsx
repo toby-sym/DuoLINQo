@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nextOptionIndex } from './option-keyboard.js'
 
 const TOPICS = [
@@ -56,6 +56,8 @@ function App() {
   const [hints, setHints] = useState([])
   const [selectedOption, setSelectedOption] = useState('')
   const [codeDraft, setCodeDraft] = useState('')
+  const [draftSaveState, setDraftSaveState] = useState('idle')
+  const draftRevision = useRef(0)
 
   const current = session?.currentQuestion
   const roundPercent = session?.total ? Math.round((session.position - (current ? 1 : 0)) / session.total * 100) : 0
@@ -87,19 +89,34 @@ function App() {
   useEffect(() => {
     setHints(current?.hintsRevealed || [])
     setSelectedOption(current?.feedback?.submittedOptionId || '')
-    setCodeDraft(current?.feedback?.submittedCode || current?.draft || '')
-  }, [current?.id, current?.hintsUsed, current?.draft, current?.feedback?.submittedCode, current?.feedback?.submittedOptionId])
+  }, [current?.id, current?.hintsUsed, current?.feedback?.submittedOptionId])
 
   useEffect(() => {
-    if (!session?.id || current?.type !== 'write-method' || current.hasResponse) return undefined
+    draftRevision.current += 1
+    setCodeDraft(current?.feedback?.submittedCode || current?.draft || '')
+    setDraftSaveState(current?.draft != null || current?.feedback?.submittedCode ? 'saved' : 'idle')
+  }, [current?.id, current?.draft, current?.feedback?.submittedCode])
+
+  useEffect(() => {
+    if (!session?.id || current?.type !== 'write-method' || current.hasResponse || draftSaveState !== 'pending') return undefined
+    const revision = draftRevision.current
     const timer = window.setTimeout(() => {
+      if (draftRevision.current !== revision) return
+      setDraftSaveState('saving')
       api(`/api/sessions/${session.id}/draft`, {
         method: 'POST',
         body: JSON.stringify({ code: codeDraft }),
-      }).catch((problem) => setError(problem.message))
+      }).then(() => {
+        if (draftRevision.current === revision) setDraftSaveState('saved')
+      }).catch((problem) => {
+        if (draftRevision.current === revision) {
+          setDraftSaveState('error')
+          setError(problem.message)
+        }
+      })
     }, 700)
     return () => window.clearTimeout(timer)
-  }, [session?.id, current?.id, current?.type, current?.hasResponse, codeDraft])
+  }, [session?.id, current?.id, current?.type, current?.hasResponse, codeDraft, draftSaveState])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -283,6 +300,12 @@ function App() {
       : [...topics, id])
   }
 
+  function updateCodeDraft(value) {
+    draftRevision.current += 1
+    setCodeDraft(value)
+    setDraftSaveState('pending')
+  }
+
   function navigateOptions(event) {
     const options = [...event.currentTarget.querySelectorAll('[role="radio"]:not(:disabled)')]
     const focusedIndex = options.indexOf(document.activeElement)
@@ -373,8 +396,8 @@ function App() {
             {current.type === 'write-method' ? (
               <div className="code-workspace">
                 <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>DRAFT SAVES WITH THIS ROUND</span></div>
-                <textarea aria-label="Your C# method attempt" value={codeDraft} onChange={(event) => setCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
-                <div className="editor-note"><span>↳</span> Drafts save as you work. Your code is never executed here.</div>
+                <textarea aria-label="Your C# method attempt" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
+                <div className="editor-note"><span aria-hidden="true">↳</span><span>Drafts save as you work. Your code is never executed here.</span><span className={`draft-save-status ${draftSaveState}`} role="status" aria-live="polite">{draftSaveMessage(draftSaveState)}</span></div>
               </div>
             ) : (
               <div className="answer-options" role="radiogroup" aria-label="Choose an answer" onKeyDown={navigateOptions}>
@@ -507,6 +530,10 @@ function Footer() {
 
 function formatType(type) {
   return ({ 'predict-output': 'PREDICT THE OUTPUT', 'fill-blank': 'FILL A BLANK', 'fix-bug': 'FIX A BUG', 'write-method': 'WRITE A METHOD' })[type] || type?.toUpperCase()
+}
+
+function draftSaveMessage(state) {
+  return ({ pending: 'Waiting to save', saving: 'Saving draft…', saved: 'Draft saved', error: 'Draft not saved' })[state] || 'No draft yet'
 }
 
 export default App

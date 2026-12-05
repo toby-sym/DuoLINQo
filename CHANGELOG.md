@@ -11,3 +11,4 @@
 - Added an account-restoration screen that keeps saved progress hidden until the current session loads.
 - Expanded question-bank duplicate detection to catch repeated prompts across topic labels.
 - Saved open-code scratchpad drafts to the signed-in learner's in-flight round for reliable resuming.
+- Added a live scratchpad save status so learners can see pending, saved, and failed drafts.

@@ -103,6 +103,7 @@ describe('account restoration', () => {
         const save = fetchMock.mock.calls.find(([path]) => path === '/api/sessions/draft-session/draft')
         expect(save?.[1]?.body).toBe(JSON.stringify({ code: 'public int Count() => 1;' }))
       }, { timeout: 2500 })
+      expect(await screen.findByText('Draft saved')).toBeTruthy()
     } finally {
       vi.unstubAllGlobals()
     }
