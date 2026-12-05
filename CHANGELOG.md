@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added paired beginner interface questions about declaring multiple contracts, with a compiled reference implementation and focused-round diversity coverage.
+
 - Added an escaped-brace interpolation question with a reference behavior check.
 
 - Added a third zero-based-index card that practices finding the final item with `Length - 1`.

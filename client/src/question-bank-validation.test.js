@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.7')
-    expect(bank.questions).toHaveLength(74)
+    expect(bank.bankVersion).toBe('1.14.8')
+    expect(bank.questions).toHaveLength(76)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -68,12 +68,26 @@ describe('tagged question bank', () => {
     expect(question.options.find((option) => option.id === question.correctOptionId).text).toBe('Format')
   })
 
+  it('teaches how a class declares multiple interface contracts', () => {
+    const fill = bank.questions.find((item) => item.id === 'interfaces-easy-fill-multiple-contracts')
+    const fix = bank.questions.find((item) => item.id === 'interfaces-easy-fix-multiple-contracts')
+    expect(fill.type).toBe('fill-blank')
+    expect(fill.variantFamily).toBe('interfaces-multiple-contracts')
+    expect(fill.code).toContain('Player : ___')
+    expect(fill.options.find((option) => option.id === fill.correctOptionId).text).toBe('IName, IScore')
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(fill.variantFamily)
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain(', IScore')
+  })
+
   it('keeps audited hints from revealing the correct choice before submission', () => {
     const questionIds = [
       'interfaces-medium-fill-output',
       'methods-hard-predict-refill',
       'foundations-easy-fill-index',
       'interfaces-hard-predict-explicit-contract',
+      'interfaces-easy-fill-multiple-contracts',
+      'interfaces-easy-fix-multiple-contracts',
     ]
     for (const id of questionIds) {
       const question = bank.questions.find((item) => item.id === id)

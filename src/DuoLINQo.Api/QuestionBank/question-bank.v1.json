@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.7",
+  "bankVersion": "1.14.8",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2820,6 +2820,78 @@
       ],
       "explanation": "Zoe is not present, so TryGetValue returns false and assigns the default int value 0 to amount. The bool distinguishes a miss from a stored zero.",
       "referenceSolution": "The output is False: 0."
+    },
+    {
+      "id": "interfaces-easy-fill-multiple-contracts",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "interfaces-multiple-contracts",
+      "tags": [
+        "interfaces",
+        "implementation",
+        "class-declaration"
+      ],
+      "title": "Implement two contracts",
+      "prompt": "Which class declaration makes Player implement both contracts?",
+      "code": "interface IName { string Name { get; } }\ninterface IScore { int Score { get; } }\nsealed class Player : ___\n{\n    public string Name => \"Ada\";\n    public int Score => 8;\n}\nvar player = new Player();\nConsole.WriteLine($\"{player.Name}: {player.Score}\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "IName, IScore"
+        },
+        {
+          "id": "b",
+          "text": "IName & IScore"
+        },
+        {
+          "id": "c",
+          "text": "IName | IScore"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Look at the names written after the colon in a class declaration.",
+        "C# separates several implemented interfaces with commas."
+      ],
+      "explanation": "A class can implement several interfaces by listing their names after the colon, separated by commas. The ampersand and vertical bar are not used for an interface list.",
+      "referenceSolution": "Use `IName, IScore` after the colon."
+    },
+    {
+      "id": "interfaces-easy-fix-multiple-contracts",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "interfaces-multiple-contracts",
+      "tags": [
+        "interfaces",
+        "implementation",
+        "class-declaration"
+      ],
+      "title": "Declare both interfaces",
+      "prompt": "Player has matching members, but assigning it to IScore fails. Which edit fixes the declaration?",
+      "code": "interface IName { string Name { get; } }\ninterface IScore { int Score { get; } }\nsealed class Player : IName\n{\n    public string Name => \"Mina\";\n    public int Score => 12;\n}\nIScore score = new Player();\nConsole.WriteLine(score.Score);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add `, IScore` to the Player base list."
+        },
+        {
+          "id": "b",
+          "text": "Change Score to a static property."
+        },
+        {
+          "id": "c",
+          "text": "Move Score into the constructor."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The property already matches a contract, so focus on the class declaration.",
+        "A conversion to an interface depends on which interfaces the class declares."
+      ],
+      "explanation": "Player has a Score property with the right shape, but C# does not infer implemented interfaces from matching member names. Declare IScore in Player's interface list alongside IName.",
+      "referenceSolution": "Add `, IScore` after `IName` in the Player declaration."
     }
   ]
 }

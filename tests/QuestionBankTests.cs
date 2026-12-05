@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.7", bank.BankVersion);
-        Assert.Equal(74, bank.Questions.Count);
+        Assert.Equal("1.14.8", bank.BankVersion);
+        Assert.Equal(76, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(33, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(11, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(16, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(12, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(17, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -128,6 +128,7 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
     }
 
     [Fact]
@@ -438,6 +439,16 @@ public sealed class QuestionBankTests
         counter.Reset();
         Assert.Equal(0, ((ResettableCounter)counter).Value);
 
+        var bothContracts = Question(bank, "interfaces-easy-fill-multiple-contracts");
+        Assert.Equal("IName, IScore", CorrectOptionText(bothContracts));
+        var bothContractsFix = Question(bank, "interfaces-easy-fix-multiple-contracts");
+        Assert.Contains(", IScore", CorrectOptionText(bothContractsFix));
+        var multiContractPlayer = new MultiContractPlayer();
+        IMultiName throughName = multiContractPlayer;
+        IMultiScore throughScore = multiContractPlayer;
+        Assert.Equal("Ada", throughName.Name);
+        Assert.Equal(8, throughScore.Score);
+
         var combinedLevel = Question(bank, "interfaces-medium-predict-combined-level");
         Assert.Equal("7", CorrectOptionText(combinedLevel));
         ILevel selectedLevel = new FocusLevel();
@@ -556,6 +567,22 @@ public sealed class QuestionBankTests
     private sealed class FixedScoreReader : IScoreReader
     {
         public int Read() => 7;
+    }
+
+    private interface IMultiName
+    {
+        string Name { get; }
+    }
+
+    private interface IMultiScore
+    {
+        int Score { get; }
+    }
+
+    private sealed class MultiContractPlayer : IMultiName, IMultiScore
+    {
+        public string Name => "Ada";
+        public int Score => 8;
     }
 
     private interface IPriceRule
