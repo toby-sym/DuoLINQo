@@ -47,3 +47,4 @@
 - Added a C# regression check that rejects cross-level-only retry siblings.
 - Made in-flight session starts idempotent per account, including simultaneous requests.
 - Verified that a completed round's five questions are avoided in the next Postgres-backed round.
+- Covered the least-recently-seen fallback when an eligible pool has no fresh questions left.

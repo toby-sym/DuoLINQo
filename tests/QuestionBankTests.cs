@@ -227,6 +227,20 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void PlannerUsesLeastRecentlySeenCardsWhenNoFreshQuestionRemains()
+    {
+        var bank = LoadBank();
+        var pool = bank.Questions.Take(4).ToList();
+        var recentlySeenNewestFirst = pool.Select(question => question.Id).ToArray();
+
+        var selected = SessionPlanner.Select(pool, recentlySeenNewestFirst, 5, new Random(21));
+
+        Assert.Equal(pool.Count, selected.Count);
+        Assert.Equal(pool[^1].Id, selected[0].Id);
+        Assert.Equal(pool.Count, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
     public void PlannerAvoidsRecentQuestionsAndVariesQuestionTypes()
     {
         var bank = LoadBank();
