@@ -2,7 +2,7 @@
 
 The API loads a static, versioned bank from `src/DuoLINQo.Api/QuestionBank/question-bank.v1.json`. Each card has a stable `id`, `topicId`, `difficulty`, `type`, `variantFamily`, and tags. The bank's `bankVersion` and `schemaVersion` let later batches evolve without making question generation part of normal play.
 
-Bank version 1.14.5 contains 68 cards across LINQ, methods and collections, interfaces, and foundations. Every topic-and-difficulty pool has at least five cards for a full round. All four card types appear, and every topic, concept family, and difficulty combination has an authored sibling variant for a focused retry. If a future filtered pool contains fewer than five cards, the API marks that round as sparse and uses the available cards; the integration suite exercises this with a narrowed test bank.
+Bank version 1.14.6 contains 72 cards across LINQ, methods and collections, interfaces, and foundations. Every topic-and-difficulty pool has at least five cards for a full round. LINQ/easy now has three retryable concept families: filtering and shaping with Where and Select, checking for a match with Any, and counting matches with Count. All four card types appear, and every topic, concept family, and difficulty combination has an authored sibling variant for a focused retry. If a future filtered pool contains fewer than five cards, the API marks that round as sparse and uses the available cards; the integration suite exercises this with a narrowed test bank.
 
 ## Answer and feedback rules
 

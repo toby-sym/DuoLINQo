@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.5",
+  "bankVersion": "1.14.6",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2599,6 +2599,152 @@
       ],
       "explanation": "The interface call dispatches to TaxRule.Total. The tax is 40 × 0.25 = 10, so the total is 40 + 10 = 50.",
       "referenceSolution": "The output is 50."
+    },
+    {
+      "id": "linq-easy-fill-any-predicate",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "linq-any-predicate",
+      "tags": [
+        "linq",
+        "any",
+        "predicate"
+      ],
+      "title": "Check for any long word",
+      "prompt": "Choose the operator that lets this if branch run when at least one word matches.",
+      "code": "if (words.___(word => word.Length > 5))\n{\n    Console.WriteLine(\"Found a long word\");\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Any"
+        },
+        {
+          "id": "b",
+          "text": "Where"
+        },
+        {
+          "id": "c",
+          "text": "Select"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The condition in an if needs a bool, not a sequence.",
+        "Pick the predicate operator designed to answer whether a match exists."
+      ],
+      "explanation": "Any(predicate) returns a bool: true when at least one word matches and false when none do. Where and Select return sequences.",
+      "referenceSolution": "Use words.Any(word => word.Length > 5)."
+    },
+    {
+      "id": "linq-easy-predict-any-boundary",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-any-predicate",
+      "tags": [
+        "linq",
+        "any",
+        "predicate",
+        "boundary"
+      ],
+      "title": "Check one word past the limit",
+      "prompt": "What boolean value is written?",
+      "code": "var hasLongWord = new[] { \"elm\", \"maple\", \"willow\" }.Any(word => word.Length > 5);\nConsole.WriteLine(hasLongWord);",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        },
+        {
+          "id": "c",
+          "text": "1"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Compare each word length with 5; the comparison is strict.",
+        "A word of length 5 does not pass, but a longer word does."
+      ],
+      "explanation": "Willow has 6 letters, so it matches. Maple has exactly 5 and does not; Any returns true because one word matches.",
+      "referenceSolution": "The output is True."
+    },
+    {
+      "id": "linq-easy-fill-count-predicate",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "linq-count-predicate",
+      "tags": [
+        "linq",
+        "count",
+        "predicate"
+      ],
+      "title": "Count orders that are ready",
+      "prompt": "Choose the operator that returns an integer count of orders where IsReady is true.",
+      "code": "int readyCount = orders.___(order => order.IsReady);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Any"
+        },
+        {
+          "id": "b",
+          "text": "Count"
+        },
+        {
+          "id": "c",
+          "text": "Select"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The result is how many orders match, not a yes-or-no value or a new sequence.",
+        "Choose the predicate operator that returns an integer count."
+      ],
+      "explanation": "Count(predicate) returns the number of elements that pass the condition. Any returns a bool, while Select produces a sequence.",
+      "referenceSolution": "Use orders.Count(order => order.IsReady)."
+    },
+    {
+      "id": "linq-easy-predict-count-boundary",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-count-predicate",
+      "tags": [
+        "linq",
+        "count",
+        "predicate",
+        "boundary"
+      ],
+      "title": "Count values above five",
+      "prompt": "What number is written?",
+      "code": "var count = new[] { 2, 5, 8, 11 }.Count(value => value > 5);\nConsole.WriteLine(count);",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Count each value that satisfies the condition, not the values equal to the threshold.",
+        "The comparison is strictly greater than 5."
+      ],
+      "explanation": "Eight and eleven are greater than 5; five is equal to the threshold and does not match. The count is 2.",
+      "referenceSolution": "The output is 2."
     }
   ]
 }

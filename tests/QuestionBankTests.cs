@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.5", bank.BankVersion);
-        Assert.Equal(68, bank.Questions.Count);
+        Assert.Equal("1.14.6", bank.BankVersion);
+        Assert.Equal(72, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(30, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(8, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(32, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(10, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(16, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -57,6 +57,26 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void LinqAnyAndCountReferenceCasesHandleBoundariesAndEmptySequences()
+    {
+        var bank = LoadBank();
+        var anyQuestion = bank.Questions.Single(item => item.Id == "linq-easy-predict-any-boundary");
+        var countQuestion = bank.Questions.Single(item => item.Id == "linq-easy-predict-count-boundary");
+
+        Assert.Equal("a", anyQuestion.CorrectOptionId);
+        Assert.Equal("True", anyQuestion.Options.Single(option => option.Id == anyQuestion.CorrectOptionId).Text);
+        Assert.True(new[] { "elm", "maple", "willow" }.Any(word => word.Length > 5));
+        Assert.False(new[] { "elm", "maple" }.Any(word => word.Length > 5));
+        Assert.False(Array.Empty<string>().Any(word => word.Length > 5));
+
+        Assert.Equal("b", countQuestion.CorrectOptionId);
+        Assert.Equal("2", countQuestion.Options.Single(option => option.Id == countQuestion.CorrectOptionId).Text);
+        Assert.Equal(2, new[] { 2, 5, 8, 11 }.Count(value => value > 5));
+        Assert.Equal(0, new[] { 2, 5 }.Count(value => value > 5));
+        Assert.Equal(0, Array.Empty<int>().Count(value => value > 5));
+    }
+
+    [Fact]
     public void EveryFocusedConceptHasAnUnseenSiblingAtTheSameDifficulty()
     {
         var bank = LoadBank();
@@ -79,6 +99,7 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
     }
 
     [Fact]
