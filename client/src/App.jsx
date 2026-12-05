@@ -183,6 +183,27 @@ function App() {
   }, [session?.id, current?.id, current?.type, current?.hasResponse, codeDraft, draftSaveState, enqueueDraftSave])
 
   useEffect(() => {
+    if (!session?.id || current?.type !== 'write-method' || current.hasResponse || draftSaveState !== 'pending') return undefined
+    const revision = draftRevision.current
+    const flushWhenHidden = () => {
+      if (document.visibilityState !== 'hidden' || draftRevision.current !== revision) return
+      const saveRevision = revision + 1
+      draftRevision.current = saveRevision
+      setDraftSaveState('saving')
+      enqueueDraftSave(session.id, codeDraft).then(() => {
+        if (draftRevision.current === saveRevision) setDraftSaveState('saved')
+      }).catch((problem) => {
+        if (draftRevision.current === saveRevision) {
+          setDraftSaveState('error')
+          setError(problem.message)
+        }
+      })
+    }
+    document.addEventListener('visibilitychange', flushWhenHidden)
+    return () => document.removeEventListener('visibilitychange', flushWhenHidden)
+  }, [session?.id, current?.id, current?.type, current?.hasResponse, codeDraft, draftSaveState, enqueueDraftSave])
+
+  useEffect(() => {
     if (!toast) return undefined
     const timer = window.setTimeout(() => setToast(''), 2800)
     return () => window.clearTimeout(timer)

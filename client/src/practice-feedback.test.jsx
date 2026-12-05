@@ -292,6 +292,54 @@ describe('the practice feedback loop', () => {
     }
   })
 
+  it('flushes a pending method draft when the document becomes hidden', async () => {
+    const question = {
+      id: 'draft-card',
+      topicId: 'methods',
+      topicName: 'Methods & collections',
+      difficulty: 'medium',
+      type: 'write-method',
+      title: 'Draft a small method',
+      prompt: 'Write the method body.',
+      code: 'static int Sum()',
+      options: [],
+      hintsAvailable: 0,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      draft: null,
+      hasResponse: false,
+      feedback: null,
+    }
+    const active = { ...practiceSession(question), id: 'draft-session', topicIds: ['methods'] }
+    const fetchMock = vi.fn((path, options = {}) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: active }))
+      if (path === '/api/sessions/draft-session/draft') return Promise.resolve(response({}))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const originalVisibility = Object.getOwnPropertyDescriptor(document, 'visibilityState')
+
+    try {
+      render(<App />)
+      const editor = await screen.findByRole('textbox', { name: 'Your C# method attempt' })
+      fireEvent.change(editor, { target: { value: 'unsaved pass' } })
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+      fireEvent(document, new Event('visibilitychange'))
+
+      await waitFor(() => {
+        const draftCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/sessions/draft-session/draft')
+        expect(draftCalls).toHaveLength(1)
+        expect(JSON.parse(draftCalls[0][1].body).code).toBe('unsaved pass')
+      })
+    } finally {
+      if (originalVisibility) Object.defineProperty(document, 'visibilityState', originalVisibility)
+      else delete document.visibilityState
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('keeps open-code attempts ungraded until the learner reviews the reference', async () => {
     const submittedCode = 'static int SumAbove(IEnumerable<int> values, int minimum) => values.Where(value => value > minimum).Sum();'
     const question = {
