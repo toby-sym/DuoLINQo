@@ -29,3 +29,4 @@
 - Added a nonempty-average code prompt for Foundations warm-up; all four topic warm-up pools now support full five-question rounds.
 - Added three medium interface questions across prediction, bug fixing, and code writing; Interfaces steady can now fill a full five-card round.
 - Added two LINQ steady questions about Where, Take, and Select order; LINQ steady now has a full five-card pool with a fill-in retry variant.
+- Added two Methods steady dictionary questions about stored zero values; Methods steady now has a full five-card pool and a fresh same-concept retry.

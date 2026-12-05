@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.8.0", bank.BankVersion);
-        Assert.Equal(56, bank.Questions.Count);
+        Assert.Equal("1.9.0", bank.BankVersion);
+        Assert.Equal(58, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(21, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(22, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(8, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(13, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(14, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
@@ -93,6 +93,20 @@ public sealed class QuestionBankTests
             .ToList();
 
         var selected = SessionPlanner.Select(methodsWarmup, [], 5, new Random(12));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void MethodsSteadyHasEnoughDistinctCardsForAFocusedRound()
+    {
+        var bank = LoadBank();
+        var methodsSteady = bank.Questions
+            .Where(question => question.TopicId == "methods" && question.Difficulty == "medium")
+            .ToList();
+
+        var selected = SessionPlanner.Select(methodsSteady, [], 5, new Random(12));
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
@@ -537,6 +551,21 @@ public sealed class QuestionBankTests
         Assert.Equal(100m, PercentComplete(3, 3));
         Assert.Equal("null", percentQuestion.ReferenceCases[2].Expected);
         Assert.Null(PercentComplete(0, 0));
+    }
+
+    [Fact]
+    public void DictionaryLookupReferenceCasesDistinguishStoredZeroFromMissingKey()
+    {
+        var bank = LoadBank();
+        var zeroPriceQuestion = bank.Questions.Single(question => question.Id == "methods-medium-predict-zero-price");
+        var fixQuestion = bank.Questions.Single(question => question.Id == "methods-medium-fix-zero-price");
+        var prices = new Dictionary<string, decimal> { ["FREE"] = 0m };
+
+        Assert.Equal("a", zeroPriceQuestion.CorrectOptionId);
+        Assert.Equal("a", fixQuestion.CorrectOptionId);
+        Assert.True(prices.TryGetValue("FREE", out var zeroPrice));
+        Assert.Equal(0m, zeroPrice);
+        Assert.False(prices.TryGetValue("MISSING", out _));
     }
 
     private static string? FirstLabel(IEnumerable<string?> labels) =>

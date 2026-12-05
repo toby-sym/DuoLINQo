@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.8.0",
+  "bankVersion": "1.9.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -365,7 +365,7 @@
       "topicId": "methods",
       "difficulty": "medium",
       "type": "fill-blank",
-      "variantFamily": "methods-collection-lookup",
+      "variantFamily": "methods-dictionary-try-get",
       "tags": [
         "methods",
         "dictionary",
@@ -395,6 +395,82 @@
       ],
       "explanation": "TryGetValue returns a bool and writes the found value to the out variable, without throwing for a missing key.",
       "referenceSolution": "Use prices.TryGetValue(sku, out var price)."
+    },
+    {
+      "id": "methods-medium-predict-zero-price",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "methods-dictionary-try-get",
+      "tags": [
+        "methods",
+        "dictionary",
+        "trygetvalue",
+        "out-parameter",
+        "edge-case"
+      ],
+      "title": "Find a stored zero",
+      "prompt": "A zero price is stored for FREE. What does this code print?",
+      "code": "var prices = new Dictionary<string, decimal> { [\"FREE\"] = 0m };\nvar found = prices.TryGetValue(\"FREE\", out var price);\nConsole.WriteLine($\"{found}: {price}\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "True: 0"
+        },
+        {
+          "id": "b",
+          "text": "False: 0"
+        },
+        {
+          "id": "c",
+          "text": "True: null"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "TryGetValue reports key presence separately from the stored value.",
+        "FREE is present, even though its decimal value is zero."
+      ],
+      "explanation": "The key exists, so TryGetValue returns true and assigns 0m to price. A zero value does not mean the lookup failed.",
+      "referenceSolution": "The output is True: 0."
+    },
+    {
+      "id": "methods-medium-fix-zero-price",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "methods-dictionary-try-get",
+      "tags": [
+        "methods",
+        "dictionary",
+        "trygetvalue",
+        "out-parameter",
+        "edge-case"
+      ],
+      "title": "Distinguish a zero from a miss",
+      "prompt": "This method rejects a valid zero price as if the SKU were missing. Which change correctly reports whether the key exists?",
+      "code": "static bool TryGetPrice(IReadOnlyDictionary<string, decimal> prices, string sku, out decimal price)\n{\n    price = prices.GetValueOrDefault(sku);\n    return price != 0m;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Return prices.TryGetValue(sku, out price)."
+        },
+        {
+          "id": "b",
+          "text": "Return price > 0m."
+        },
+        {
+          "id": "c",
+          "text": "Replace GetValueOrDefault with prices[sku] and keep the comparison."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A default value can also be a legitimate value in the dictionary.",
+        "Use the lookup result that reports presence independently from the out value."
+      ],
+      "explanation": "TryGetValue returns false only when the key is absent; it returns true for a stored zero and writes that zero to price.",
+      "referenceSolution": "static bool TryGetPrice(IReadOnlyDictionary<string, decimal> prices, string sku, out decimal price)\n{\n    return prices.TryGetValue(sku, out price);\n}"
     },
     {
       "id": "methods-hard-predict-refill",
