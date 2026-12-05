@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.25",
+  "bankVersion": "1.14.26",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1166,7 +1166,7 @@
         "edge-case"
       ],
       "title": "Apply a capped price rule",
-      "prompt": "Implement Apply so the price is clamped at zero and the discount cannot exceed one quarter of the non-negative price.",
+      "prompt": "Implement Apply by treating negative prices and negative discounts as zero, then capping the discount at one quarter of the non-negative price.",
       "code": "interface IPriceRule { decimal Apply(decimal price, decimal discount); }\nsealed class QuarterLimitRule : IPriceRule\n{\n    public decimal Apply(decimal price, decimal discount)\n    {\n        // Write the method body.\n    }\n}",
       "hints": [
         "Clamp the price and discount to zero or greater before comparing them.",

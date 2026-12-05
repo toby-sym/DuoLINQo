@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clarified negative input behavior in the hard capped-price exercise and added a regression check.
+
 - Added paired medium HashSet practice for recognizing duplicates and keeping first-seen values.
 
 - Linked practice prompts and C# snippets to answer controls and the scratchpad for screen readers.

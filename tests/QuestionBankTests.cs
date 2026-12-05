@@ -1280,6 +1280,17 @@ public sealed class QuestionBankTests
         Assert.True(IsPositiveInteger("12"));
     }
 
+    [Fact]
+    public void CappedPricePromptStatesHowNegativeInputsAreHandled()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.Single(item => item.Id == "interfaces-hard-write-capped-price-rule");
+
+        Assert.True(question.Prompt.Contains("negative prices", StringComparison.OrdinalIgnoreCase));
+        Assert.True(question.Prompt.Contains("negative discounts", StringComparison.OrdinalIgnoreCase));
+        Assert.True(question.Prompt.Contains("one quarter", StringComparison.OrdinalIgnoreCase));
+    }
+
     private static bool IsPositiveInteger(string raw) =>
         int.TryParse(raw, out var value) && value > 0;
 
