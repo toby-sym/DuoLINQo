@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.24')
-    expect(bank.questions).toHaveLength(102)
+    expect(bank.bankVersion).toBe('1.14.25')
+    expect(bank.questions).toHaveLength(104)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -33,6 +33,19 @@ describe('tagged question bank', () => {
     expect(counted.variantFamily).toBe(indexed.variantFamily)
     expect(counted.options.find((option) => option.id === counted.correctOptionId).text).toBe('3')
     expect(counted.hints.join(' ')).not.toMatch(/\b3\b/)
+  })
+
+  it('teaches HashSet insertion results and keeps first-seen values', () => {
+    const duplicate = bank.questions.find((item) => item.id === 'methods-medium-predict-hashset-duplicate')
+    const firstSeen = bank.questions.find((item) => item.id === 'methods-medium-fill-hashset-first-name')
+
+    expect(duplicate.variantFamily).toBe('methods-hashset-unique-values')
+    expect(duplicate.options.find((option) => option.id === duplicate.correctOptionId).text).toBe('False: 1')
+    expect(firstSeen.type).toBe('fill-blank')
+    expect(firstSeen.variantFamily).toBe(duplicate.variantFamily)
+    expect(firstSeen.code).toContain('uniqueNames.___(name)')
+    expect(firstSeen.options.find((option) => option.id === firstSeen.correctOptionId).text).toBe('Add')
+    expect(firstSeen.hints.join(' ')).not.toMatch(/\bAdd\b/i)
   })
 
   it('states the non-empty input assumption for loop-based maximum questions', () => {

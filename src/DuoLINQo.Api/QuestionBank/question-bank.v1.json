@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.24",
+  "bankVersion": "1.14.25",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3915,6 +3915,78 @@
       ],
       "explanation": "IReadOnlyCollection<T> exposes Count, which reports how many items are in the collection: 3.",
       "referenceSolution": "The output is 3."
+    },
+    {
+      "id": "methods-medium-predict-hashset-duplicate",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "methods-hashset-unique-values",
+      "tags": [
+        "methods",
+        "collections",
+        "sets"
+      ],
+      "title": "Keep a name only once",
+      "prompt": "What does this print after trying to store a name that is already in the set?",
+      "code": "var names = new HashSet<string> { \"Ada\" };\nvar added = names.Add(\"Ada\");\nConsole.WriteLine($\"{added}: {names.Count}\");",
+      "options": [
+        {
+          "id": "false-one",
+          "text": "False: 1"
+        },
+        {
+          "id": "true-one",
+          "text": "True: 1"
+        },
+        {
+          "id": "false-two",
+          "text": "False: 2"
+        }
+      ],
+      "correctOptionId": "false-one",
+      "hints": [
+        "The set already contains exactly the candidate name.",
+        "A set keeps only distinct values, so a repeated name does not change its count."
+      ],
+      "explanation": "HashSet<T>.Add returns false when an equal value is already present. The set still contains just one name.",
+      "referenceSolution": "The output is False: 1."
+    },
+    {
+      "id": "methods-medium-fill-hashset-first-name",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "methods-hashset-unique-values",
+      "tags": [
+        "methods",
+        "collections",
+        "sets"
+      ],
+      "title": "Keep first-seen names",
+      "prompt": "Choose the set operation that returns true only when it stores a new name, preserving the input order.",
+      "code": "var uniqueNames = new HashSet<string>();\nvar firstSeen = new List<string>();\nforeach (var name in names)\n{\n    if (uniqueNames.___(name))\n        firstSeen.Add(name);\n}",
+      "options": [
+        {
+          "id": "add",
+          "text": "Add"
+        },
+        {
+          "id": "contains",
+          "text": "Contains"
+        },
+        {
+          "id": "remove",
+          "text": "Remove"
+        }
+      ],
+      "correctOptionId": "add",
+      "hints": [
+        "The branch should run only for a name that was not present yet.",
+        "Choose the operation that inserts a new value and reports whether the set changed."
+      ],
+      "explanation": "HashSet<T>.Add returns true only for a new value. Using that result keeps one copy of each name in its first-seen order.",
+      "referenceSolution": "if (uniqueNames.Add(name))\n    firstSeen.Add(name);"
     }
   ]
 }

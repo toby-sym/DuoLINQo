@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.24", bank.BankVersion);
-        Assert.Equal(102, bank.Questions.Count);
+        Assert.Equal("1.14.25", bank.BankVersion);
+        Assert.Equal(104, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(38, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(19, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(39, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(20, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(23, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -74,6 +74,27 @@ public sealed class QuestionBankTests
 
         var sampleCount = questions.Length * sessions.Length;
         Assert.All(correctPositions, count => Assert.InRange(count, sampleCount * 28 / 100, sampleCount * 39 / 100));
+    }
+
+    [Fact]
+    public void HashSetAddReportsDuplicatesAndKeepsFirstOccurrencesInOrder()
+    {
+        var bank = LoadBank();
+        var duplicate = bank.Questions.Single(item => item.Id == "methods-medium-predict-hashset-duplicate");
+        var firstSeen = bank.Questions.Single(item => item.Id == "methods-medium-fill-hashset-first-name");
+
+        Assert.Equal("False: 1", duplicate.Options.Single(option => option.Id == duplicate.CorrectOptionId).Text);
+        var names = new HashSet<string>(StringComparer.Ordinal) { "Ada" };
+        Assert.False(names.Add("Ada"));
+        Assert.Equal(1, names.Count);
+
+        Assert.Equal("Add", firstSeen.Options.Single(option => option.Id == firstSeen.CorrectOptionId).Text);
+        var values = new[] { "Ada", "Mira", "Ada", "Lin" };
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var result = new List<string>();
+        foreach (var value in values)
+            if (seen.Add(value)) result.Add(value);
+        Assert.Equal(new[] { "Ada", "Mira", "Lin" }, result);
     }
 
     [Fact]

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added paired medium HashSet practice for recognizing duplicates and keeping first-seen values.
+
 - Linked practice prompts and C# snippets to answer controls and the scratchpad for screen readers.
 
 - Randomized objective answer order per practice round while keeping it stable during a round.
