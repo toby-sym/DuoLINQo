@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added hard LINQ ordering practice that distinguishes a secondary key from replacing the primary sort.
+
 - Restore focus to the answer control after the learner reveals the final hint.
 
 - Added paired easy foundations practice for integer remainders, including a negative odd-value check for parity.
