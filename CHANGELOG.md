@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a focused one-question retry from recent practice history when an unseen variant is available.
+
 - Added an account-scoped recent practice trail with expandable answers, explanations, hints, and references.
 
 - Increased paused-round guidance to phone-readable type and added contrast checks for the resume card.

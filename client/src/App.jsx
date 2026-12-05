@@ -43,7 +43,7 @@ function Logo({ compact = false }) {
   )
 }
 
-function RecentPractice({ attempts }) {
+function RecentPractice({ attempts, onRetry, canRetry, busy }) {
   return (
     <section className="recent-practice" aria-labelledby="recent-practice-title">
       <div className="recent-practice-heading">
@@ -79,6 +79,9 @@ function RecentPractice({ attempts }) {
                     {attempt.yourAnswer != null && <div className="attempt-answer"><b>Your answer</b>{attempt.questionType === 'write-method' ? <pre><code>{attempt.yourAnswer}</code></pre> : <p>{attempt.yourAnswer}</p>}</div>}
                     {attempt.questionType === 'write-method' && <p className="ungraded-note">This response was not run or automatically graded.</p>}
                     {attempt.referenceSolution && <div className="attempt-answer"><b>Reference answer</b><pre><code>{attempt.referenceSolution}</code></pre></div>}
+                    {canRetry
+                      ? <button className="secondary-button history-retry" onClick={() => onRetry(attempt.id)} disabled={busy} aria-label={`Try a fresh variation of ${attempt.questionTitle}`}>Try a fresh variation <span>↻</span></button>
+                      : <p className="history-retry-note">Finish your paused round before starting another variation.</p>}
                   </div>
                 </details>
               </li>
@@ -388,6 +391,25 @@ function App() {
     }
   }
 
+  async function retryPracticeAttempt(attemptId) {
+    if (!identity || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await api(`/api/practice-attempts/${attemptId}/retry`, { method: 'POST', body: '{}' })
+      if (!result.available) {
+        setError(result.message)
+        return
+      }
+      setSession(result.session)
+      setScreen('session')
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function toggleTopic(id) {
     setSelectedTopics((topics) => topics.includes(id)
       ? topics.filter((topic) => topic !== id)
@@ -632,7 +654,7 @@ function App() {
               <div className="progress-panel-foot"><span className="shield-icon">◈</span> Your practice history is private to your account.</div>
             </aside>
           </section>
-          <RecentPractice attempts={recentAttempts} />
+          <RecentPractice attempts={recentAttempts} onRetry={retryPracticeAttempt} canRetry={!session || session.completed} busy={busy} />
           <section className="bottom-strip"><span className="strip-mark">D.</span><p><b>How DuoLINQo works</b><span>Try a question → ask for a hint → learn from the explanation → try a new variation.</span></p><span className="strip-arrow">↗</span></section>
         </main>
       )}

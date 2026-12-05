@@ -55,10 +55,19 @@ describe('the practice feedback loop', () => {
         referenceSolution: 'values.Where(IsReady).Sum()', hintsUsed: 2,
       },
     ]
+    const freshQuestion = {
+      id: 'fresh-variation', topicId: 'linq', topicName: 'LINQ', difficulty: 'easy', type: 'fill-blank',
+      title: 'Keep ready values', prompt: 'Complete the query.', code: 'values.____(value => value.IsReady)',
+      options: [{ id: 'where', text: 'Where' }, { id: 'select', text: 'Select' }],
+      hintsAvailable: 1, hintsUsed: 0, hintsRevealed: [], hasResponse: false, feedback: null,
+    }
+    const freshSession = practiceSession(freshQuestion)
+    freshSession.total = 1
     const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
       if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 1, reviewedCodeCards: 1, completedSessions: 0, recentAttempts }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
+      if (path === '/api/practice-attempts/recent-miss/retry') return Promise.resolve(response({ available: true, session: freshSession }))
       throw new Error(`Unexpected request: ${path}`)
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -83,6 +92,10 @@ describe('the practice feedback loop', () => {
       await user.click(codeDetails.querySelector('summary'))
       expect(await within(codeDetails).findByText('This response was not run or automatically graded.')).toBeTruthy()
       expect(within(codeDetails).getByText('static int Sum() => 0;')).toBeTruthy()
+
+      await user.click(within(missDetails).getByRole('button', { name: /Try a fresh variation/ }))
+      expect(await screen.findByRole('heading', { name: 'Keep ready values' })).toBeTruthy()
+      expect(fetchMock.mock.calls.some(([path, options]) => path === '/api/practice-attempts/recent-miss/retry' && options?.method === 'POST')).toBe(true)
     } finally {
       vi.unstubAllGlobals()
     }
@@ -106,9 +119,14 @@ describe('the practice feedback loop', () => {
       feedback: null,
     }
     const active = { ...practiceSession(question), id: 'paused-session', position: 2, total: 4 }
+    const recentAttempts = [{
+      id: 'paused-practice', questionTitle: 'Earlier question', topicName: 'LINQ', difficulty: 'easy',
+      questionType: 'predict-output', outcome: 'incorrect', correct: false, reviewed: false,
+      yourAnswer: 'No values', explanation: 'Keep the matching values.', referenceSolution: 'values.Where(IsReady)', hintsUsed: 0,
+    }]
     const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 1, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 1, reviewedCodeCards: 0, completedSessions: 0, recentAttempts }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: active }))
       throw new Error(`Unexpected request: ${path}`)
     })
@@ -128,6 +146,10 @@ describe('the practice feedback loop', () => {
       expect(savedQuestion.parentElement.textContent).toContain('in LINQ')
       expect(screen.queryByRole('button', { name: /Quick play/ })).toBeNull()
       expect(screen.queryByRole('button', { name: /Make my own/ })).toBeNull()
+      const earlierDetails = screen.getByText('Earlier question').closest('details')
+      await user.click(earlierDetails.querySelector('summary'))
+      expect(within(earlierDetails).getByText('Finish your paused round before starting another variation.')).toBeTruthy()
+      expect(within(earlierDetails).queryByRole('button', { name: /Try a fresh variation/ })).toBeNull()
 
       await user.click(screen.getByRole('button', { name: /Continue this round/ }))
       expect(await screen.findByRole('heading', { name: question.title })).toBeTruthy()

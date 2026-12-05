@@ -19,6 +19,41 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
 
     public PracticeFlowTests(PracticeApiFactory factory) => this.factory = factory;
 
+    private async Task<Guid> SeedCompletedHistoryAsync(string email, IReadOnlyList<PracticeQuestion> questions)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var user = await users.FindByEmailAsync(email) ?? throw new InvalidOperationException("The test account was not created.");
+        var session = new PracticeSession
+        {
+            UserId = user.Id,
+            BankVersion = "test-history",
+            Difficulty = questions[0].Difficulty,
+            TopicIdsJson = JsonSerializer.Serialize(questions.Select(question => question.TopicId).Distinct().ToArray()),
+            CompletedAt = DateTimeOffset.UtcNow
+        };
+
+        foreach (var (question, position) in questions.Select((question, position) => (question, position)))
+        {
+            session.Questions.Add(new SessionQuestion { Session = session, QuestionId = question.Id, Position = position });
+            session.Attempts.Add(new PracticeAttempt
+            {
+                Session = session,
+                UserId = user.Id,
+                QuestionId = question.Id,
+                QuestionType = question.Type,
+                Outcome = question.Type == "write-method" ? "open-response" : "incorrect",
+                IsCorrect = question.Type == "write-method" ? null : false,
+                ReviewedAt = DateTimeOffset.UtcNow
+            });
+        }
+
+        db.PracticeSessions.Add(session);
+        await db.SaveChangesAsync();
+        return session.Attempts[0].Id;
+    }
+
     [Fact]
     public async Task PracticeEndpointsRejectAnonymousRequests()
     {
@@ -110,6 +145,10 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(originalQuestion.Options.Single(option => option.Id == wrongOptionId).Text,
                 missedAttempt.GetProperty("yourAnswer").GetString());
             Assert.Equal(originalQuestion.Explanation, missedAttempt.GetProperty("explanation").GetString());
+            var missedAttemptId = missedAttempt.GetProperty("id").GetGuid();
+            var focusedRetryDuringRound = await ada.PostAsJsonAsync(
+                $"/api/practice-attempts/{missedAttemptId}/retry", new { });
+            Assert.Equal(HttpStatusCode.Conflict, focusedRetryDuringRound.StatusCode);
 
             var secondChoice = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new
             {
@@ -275,6 +314,87 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             await DeleteUser(graceEmail);
             ada.Dispose();
             grace.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task HistoryRetryStartsAnUnseenVariationOnlyForTheAttemptOwner()
+    {
+        var adaEmail = $"history-ada-{Guid.NewGuid():N}@example.test";
+        var graceEmail = $"history-grace-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        using var ada = factory.CreateClient();
+        using var grace = factory.CreateClient();
+
+        try
+        {
+            Assert.Equal(HttpStatusCode.OK, (await ada.PostAsJsonAsync("/api/auth/register", new { email = adaEmail, password })).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await grace.PostAsJsonAsync("/api/auth/register", new { email = graceEmail, password })).StatusCode);
+
+            var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+            var original = bank.Questions.First(question => question.Type != "write-method" &&
+                bank.Questions.Any(candidate => candidate.Id != question.Id && candidate.TopicId == question.TopicId &&
+                    candidate.Difficulty == question.Difficulty && candidate.VariantFamily == question.VariantFamily));
+            var attemptId = await SeedCompletedHistoryAsync(adaEmail, [original]);
+
+            var retryResponse = await ada.PostAsJsonAsync($"/api/practice-attempts/{attemptId}/retry", new { });
+            Assert.Equal(HttpStatusCode.Created, retryResponse.StatusCode);
+            using var retryJson = JsonDocument.Parse(await retryResponse.Content.ReadAsStringAsync());
+            Assert.True(retryJson.RootElement.GetProperty("available").GetBoolean());
+            var session = retryJson.RootElement.GetProperty("session");
+            Assert.Equal(1, session.GetProperty("total").GetInt32());
+            var retriedQuestion = session.GetProperty("currentQuestion");
+            var retriedId = retriedQuestion.GetProperty("id").GetString();
+            Assert.NotEqual(original.Id, retriedId);
+            Assert.False(retriedQuestion.TryGetProperty("correctOptionId", out _));
+            Assert.False(retriedQuestion.TryGetProperty("explanation", out _));
+            Assert.False(retriedQuestion.TryGetProperty("referenceSolution", out _));
+            var bankVariant = bank.Questions.Single(question => question.Id == retriedId);
+            Assert.Equal(original.VariantFamily, bankVariant.VariantFamily);
+            Assert.Equal(original.TopicId, bankVariant.TopicId);
+            Assert.Equal(original.Difficulty, bankVariant.Difficulty);
+
+            var crossAccountRetry = await grace.PostAsJsonAsync($"/api/practice-attempts/{attemptId}/retry", new { });
+            Assert.Equal(HttpStatusCode.NotFound, crossAccountRetry.StatusCode);
+            var secondRetryWhileFocusedRoundIsOpen = await ada.PostAsJsonAsync($"/api/practice-attempts/{attemptId}/retry", new { });
+            Assert.Equal(HttpStatusCode.Conflict, secondRetryWhileFocusedRoundIsOpen.StatusCode);
+        }
+        finally
+        {
+            await DeleteUser(adaEmail);
+            await DeleteUser(graceEmail);
+        }
+    }
+
+    [Fact]
+    public async Task HistoryRetryExplainsWhenEveryVariantHasAlreadyBeenTried()
+    {
+        var email = $"history-exhausted-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        using var client = factory.CreateClient();
+
+        try
+        {
+            Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/auth/register", new { email, password })).StatusCode);
+            var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+            var original = bank.Questions.First(question => bank.Questions.Any(candidate => candidate.Id != question.Id &&
+                candidate.TopicId == question.TopicId && candidate.Difficulty == question.Difficulty &&
+                candidate.VariantFamily == question.VariantFamily));
+            var family = bank.Questions.Where(question => question.TopicId == original.TopicId &&
+                question.Difficulty == original.Difficulty && question.VariantFamily == original.VariantFamily).ToArray();
+            var attemptId = await SeedCompletedHistoryAsync(email, family);
+
+            var response = await client.PostAsJsonAsync($"/api/practice-attempts/{attemptId}/retry", new { });
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            using var retryJson = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.False(retryJson.RootElement.GetProperty("available").GetBoolean());
+            Assert.Contains("every variation", retryJson.RootElement.GetProperty("message").GetString()!.ToLowerInvariant());
+            var current = await client.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+            Assert.Equal(JsonValueKind.Null, current.GetProperty("session").ValueKind);
+        }
+        finally
+        {
+            await DeleteUser(email);
         }
     }
 

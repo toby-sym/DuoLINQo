@@ -157,6 +157,7 @@ const mobileReadableFontSizes = [
   ['.attempt-hints', 12],
   ['.attempt-review > p', 14],
   ['.attempt-answer p', 14],
+  ['.attempt-review > p.history-retry-note', 13],
   ['.topic-tile b', 11],
   ['.topic-tile small', 10],
   ['.bottom-strip p span', 11],
@@ -198,6 +199,7 @@ const mobileTouchTargets = [
   '.picker-title button',
   '.toast button',
   '.recent-attempt summary',
+  '.history-retry',
 ]
 
 describe('accessible text contrast', () => {

@@ -172,6 +172,63 @@ public static class ApiEndpoints
             });
         });
 
+        practice.MapPost("/practice-attempts/{attemptId:guid}/retry", async (Guid attemptId,
+            ClaimsPrincipal user, AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
+        {
+            var userId = UserId(user);
+            var previousAttempt = await db.PracticeAttempts
+                .SingleOrDefaultAsync(attempt => attempt.Id == attemptId && attempt.UserId == userId, cancellationToken);
+            if (previousAttempt is null) return Results.NotFound();
+
+            var original = bank.Questions.SingleOrDefault(question => question.Id == previousAttempt.QuestionId);
+            if (original is null)
+                return Results.Ok(new { available = false, message = "That question is no longer available in the current bank." });
+
+            var active = await LoadCurrentSession(db, userId);
+            if (active is not null)
+                return Results.Conflict(new { message = "Finish your current round before starting a focused variation." });
+
+            var alternatives = bank.Questions.Where(question => question.Id != original.Id &&
+                question.TopicId == original.TopicId && question.Difficulty == original.Difficulty &&
+                question.VariantFamily == original.VariantFamily).ToList();
+            if (alternatives.Count == 0)
+                return Results.Ok(new { available = false, message = "No fresh variation for this concept is in the bank yet." });
+            var alternativeIds = alternatives.Select(question => question.Id).ToArray();
+            var seenIds = await db.PracticeAttempts.Where(attempt => attempt.UserId == userId &&
+                    alternativeIds.Contains(attempt.QuestionId))
+                .Select(attempt => attempt.QuestionId).Distinct().ToListAsync(cancellationToken);
+            var seen = seenIds.ToHashSet(StringComparer.Ordinal);
+            var unseen = alternatives.Where(question => !seen.Contains(question.Id)).ToList();
+            if (unseen.Count == 0)
+                return Results.Ok(new { available = false, message = "You have tried every variation of this concept at this level." });
+
+            var candidate = SessionPlanner.Select(unseen, Array.Empty<string>(), 1).Single();
+            var session = new PracticeSession
+            {
+                UserId = userId,
+                BankVersion = bank.BankVersion,
+                Difficulty = original.Difficulty,
+                TopicIdsJson = JsonSerializer.Serialize(new[] { original.TopicId }),
+                Questions = [new SessionQuestion { QuestionId = candidate.Id, Position = 0 }]
+            };
+            db.PracticeSessions.Add(session);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException exception) when (IsActiveSessionConflict(exception))
+            {
+                db.ChangeTracker.Clear();
+                return Results.Conflict(new { message = "Finish your current round before starting a focused variation." });
+            }
+
+            return Results.Created($"/api/sessions/{session.Id}", new
+            {
+                available = true,
+                session = ToSessionView(session, bank)
+            });
+        });
+
         practice.MapGet("/sessions/{id:guid}", async (Guid id, ClaimsPrincipal user, AppDbContext db,
             QuestionBankDocument bank) =>
         {
