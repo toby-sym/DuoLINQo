@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.22",
+  "bankVersion": "1.14.23",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3277,6 +3277,81 @@
       ],
       "explanation": "The member access name.Length throws when name is null. The ?? operator returns its right side only for a null left value, so the corrected expression safely prints Guest.",
       "referenceSolution": "Use `Console.WriteLine(name ?? \"Guest\");`."
+    },
+    {
+      "id": "foundations-medium-fill-null-conditional",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "foundations-null-conditional",
+      "tags": [
+        "foundations",
+        "null",
+        "nullable",
+        "null-conditional"
+      ],
+      "title": "Read a member only when present",
+      "prompt": "Choose the operator that reads Label when profile exists and returns null when it does not.",
+      "code": "sealed record Profile(string Label);\nProfile? profile = null;\nvar label = profile___Label;",
+      "options": [
+        {
+          "id": "a",
+          "text": "?."
+        },
+        {
+          "id": "b",
+          "text": "."
+        },
+        {
+          "id": "c",
+          "text": "!."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The receiver could be null, so a direct member read would fail.",
+        "Use the access form that produces null when the receiver is absent."
+      ],
+      "explanation": "The null-conditional operator reads Label only when profile has a value. When profile is null, the expression produces null instead of throwing.",
+      "referenceSolution": "var label = profile?.Label;"
+    },
+    {
+      "id": "foundations-medium-predict-null-chain",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "foundations-null-conditional",
+      "tags": [
+        "foundations",
+        "null",
+        "nullable",
+        "null-conditional",
+        "null-coalescing"
+      ],
+      "title": "Follow a nullable fallback",
+      "prompt": "What does this code print?",
+      "code": "sealed record Profile(string Label);\nProfile? profile = null;\nvar label = profile?.Label ?? \"Guest\";\nConsole.WriteLine(label);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guest"
+        },
+        {
+          "id": "b",
+          "text": "An empty line"
+        },
+        {
+          "id": "c",
+          "text": "Throws NullReferenceException"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The receiver is null, so the conditional member access yields null.",
+        "The later fallback handles that null result."
+      ],
+      "explanation": "The conditional member access produces null because profile is null. The fallback then supplies Guest, which is printed.",
+      "referenceSolution": "The output is Guest."
     },
     {
       "id": "linq-easy-predict-inclusive-threshold",

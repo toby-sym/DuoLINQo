@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.22')
-    expect(bank.questions).toHaveLength(98)
+    expect(bank.bankVersion).toBe('1.14.23')
+    expect(bank.questions).toHaveLength(100)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -166,6 +166,22 @@ describe('tagged question bank', () => {
     expect(fix.type).toBe('fix-bug')
     expect(fix.variantFamily).toBe(predict.variantFamily)
     expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('?? "Guest"')
+  })
+
+  it('teaches null-conditional member access with a paired retry card', () => {
+    const fill = bank.questions.find((item) => item.id === 'foundations-medium-fill-null-conditional')
+    const predict = bank.questions.find((item) => item.id === 'foundations-medium-predict-null-chain')
+
+    expect(fill.type).toBe('fill-blank')
+    expect(fill.variantFamily).toBe('foundations-null-conditional')
+    expect(fill.code).toContain('profile___Label')
+    expect(fill.options.find((option) => option.id === fill.correctOptionId).text).toBe('?.')
+    expect(fill.hints.join(' ')).not.toMatch(/\?\./)
+
+    expect(predict.type).toBe('predict-output')
+    expect(predict.variantFamily).toBe(fill.variantFamily)
+    expect(predict.options.find((option) => option.id === predict.correctOptionId).text).toBe('Guest')
+    expect(predict.hints.join(' ')).not.toMatch(/\?\./)
   })
 
   it('balances the LINQ warm-up with boundary practice and short filter methods', () => {

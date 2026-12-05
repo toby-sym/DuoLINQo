@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a medium foundations family for null-conditional member access, with blank and output-prediction variants.
+
 - Reworded the safe list-removal hint so it guides learners toward a predicate operation without naming the answer method.
 
 - Added a paired hard foundations family that widens integer operands before addition, with positive, negative, and zero reference checks.
