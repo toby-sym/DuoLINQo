@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using DuoLINQo.Api.Data;
+using DuoLINQo.Api.Models;
 using DuoLINQo.Api.QuestionBank;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -186,7 +187,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(2, adaProgress.GetProperty("cardsAttempted").GetInt32());
             var adaHistory = adaProgress.GetProperty("recentAttempts");
             Assert.Equal(2, adaHistory.GetArrayLength());
-            Assert.True(adaHistory.EnumerateArray().Any(attempt =>
+            Assert.Contains(adaHistory.EnumerateArray(), attempt =>
                 attempt.GetProperty("questionTitle").GetString() == retryQuestion.Title && attempt.GetProperty("correct").GetBoolean()));
 
             var graceRegistration = await grace.PostAsJsonAsync("/api/auth/register", new { email = graceEmail, password });
