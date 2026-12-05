@@ -129,6 +129,7 @@ a { color: inherit; }
 .picker-topics label.checked { border-color: #8fc8ae; background: #eff8f2; color: #314d43; }
 .picker-topics input, .level-picker input { accent-color: #4ca284; }
 .picker-topics .topic-icon { width: 20px; height: 20px; font-size: 11px; }
+.picker-panel > .picker-empty-state { margin: 10px 0 0; color: var(--readable-muted); font-size: 12px; font-weight: 700; }
 .level-picker { display: flex; gap: 7px; padding: 0; margin: 17px 0 14px; border: 0; }
 .level-picker legend { margin-bottom: 8px; color: var(--readable-muted); font-size: 8px; font-weight: 850; letter-spacing: 1px; }
 .level-picker label { flex: 1; display: grid; grid-template-columns: 15px 1fr; grid-template-rows: auto auto; gap: 2px 3px; padding: 8px; border: 1px solid #e3e8e1; border-radius: 8px; background: #fff; cursor: pointer; }
@@ -352,6 +353,7 @@ a { color: inherit; }
   .next-note { flex: 1 0 100%; text-align: center; }
   .picker-panel { padding: 14px; }
   .picker-panel > p { font-size: 12px; }
+  .picker-panel > .picker-empty-state { font-size: 12px; }
   .picker-topics label { flex: 1 0 calc(50% - 4px); font-size: 12px; }
   .level-picker { flex-wrap: wrap; }
   .level-picker label { min-width: 30%; padding: 7px 4px; }

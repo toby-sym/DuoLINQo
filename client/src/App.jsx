@@ -10,6 +10,7 @@ const TOPICS = [
 ]
 
 const LEVELS = [
+  { id: 'mixed', label: 'Mixed', note: 'Questions can span levels' },
   { id: 'easy', label: 'Warm-up', note: 'One clear idea' },
   { id: 'medium', label: 'Steady', note: 'Connect the dots' },
   { id: 'hard', label: 'Stretch', note: 'Think through the edge' },
@@ -524,6 +525,7 @@ function App() {
                 <div className="picker-title"><b>Make a small set</b><button aria-label="Close session picker" onClick={() => setShowPicker(false)}>×</button></div>
                 <p>Pick one or more topics and a level. Narrow filters may return fewer than five questions; the set will say when the pool is small.</p>
                 <div className="picker-topics">{TOPICS.map((topic) => <label key={topic.id} className={selectedTopics.includes(topic.id) ? 'checked' : ''}><input type="checkbox" checked={selectedTopics.includes(topic.id)} onChange={() => toggleTopic(topic.id)} /><span className={`topic-icon tone-${topic.tone}`}>{topic.icon}</span>{topic.name}</label>)}</div>
+                {selectedTopics.length === 0 && <p className="picker-empty-state" role="status">Choose at least one topic to build your set.</p>}
                 <fieldset className="level-picker"><legend>CHALLENGE LEVEL</legend>{LEVELS.map((level) => <label key={level.id} className={difficulty === level.id ? 'chosen' : ''}><input type="radio" name="difficulty" checked={difficulty === level.id} onChange={() => setDifficulty(level.id)} /><b>{level.label}</b><small>{level.note}</small></label>)}</fieldset>
                 <button className="primary-button picker-submit" onClick={() => startSet()} disabled={busy || selectedTopics.length === 0}>Build my set <span>→</span></button>
               </div>}

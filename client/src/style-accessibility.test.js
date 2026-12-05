@@ -80,6 +80,7 @@ const textColorPairs = [
   ['.custom-link', ['#fffefa']],
   ['.picker-title button', ['#fafbf7']],
   ['.picker-panel > p', ['#fafbf7']],
+  ['.picker-panel > .picker-empty-state', ['#fafbf7']],
   ['.picker-topics label', ['#ffffff']],
   ['.level-picker legend', ['#ffffff']],
   ['.level-picker small', ['#ffffff']],
@@ -152,6 +153,7 @@ const mobileReadableFontSizes = [
   ['.next-note', 12],
   ['.level-picker b', 11],
   ['.level-picker small', 10],
+  ['.picker-panel > .picker-empty-state', 12],
   ['.complete-summary span', 10],
   ['.stat-description small', 10],
 ]
