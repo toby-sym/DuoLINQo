@@ -327,7 +327,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
                 var liveSession = await client.GetFromJsonAsync<JsonElement>($"/api/sessions/{sessionId}");
                 var current = liveSession.GetProperty("currentQuestion");
                 var question = bank.Questions.Single(item => item.Id == current.GetProperty("id").GetString());
-                Assert.Equal("methods", question.TopicId);
+                Assert.Equal("foundations", question.TopicId);
                 Assert.Equal("medium", question.Difficulty);
 
                 if (question.Type == "write-method")
