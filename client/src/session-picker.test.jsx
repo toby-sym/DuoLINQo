@@ -55,8 +55,8 @@ describe('custom session picker', () => {
       expect(makeOwnButton.getAttribute('aria-controls')).toBe('session-picker')
       expect(picker.hidden).toBe(true)
 
-      const closeButton = screen.getByRole('button', { name: 'Close session picker' })
       await user.click(makeOwnButton)
+      const closeButton = screen.getByRole('button', { name: 'Close session picker' })
       expect(makeOwnButton.getAttribute('aria-expanded')).toBe('true')
       expect(picker.hidden).toBe(false)
       expect(document.activeElement).toBe(closeButton)
