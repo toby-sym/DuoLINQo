@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.1",
+  "bankVersion": "1.14.2",
   "schemaVersion": 1,
   "topics": [
     {
@@ -686,7 +686,7 @@
       "correctOptionId": "a",
       "hints": [
         "IFormatter declares a method with an uppercase F in its name.",
-        "The interface call dispatches to UpperFormatter.Format, which converts the value to invariant uppercase."
+        "Match the member's exact capitalization from the interface contract; C# treats capitalization as significant."
       ],
       "explanation": "The blank must be Format because that member is declared by IFormatter. Runtime dispatch calls UpperFormatter.Format, so the returned value is PRACTICE.",
       "referenceSolution": "var output = formatter.Format(\"practice\"); // PRACTICE"

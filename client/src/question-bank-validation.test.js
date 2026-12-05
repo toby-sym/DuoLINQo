@@ -10,7 +10,7 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.1')
+    expect(bank.bankVersion).toBe('1.14.2')
     expect(bank.questions).toHaveLength(66)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
@@ -66,6 +66,14 @@ describe('tagged question bank', () => {
     expect(question.code).toContain('formatter.____("practice")')
     expect(question.options.map((option) => option.text)).toEqual(['Format', 'format', 'ToUpperInvariant'])
     expect(question.options.find((option) => option.id === question.correctOptionId).text).toBe('Format')
+  })
+
+  it('guides the interface fill-in without revealing its correct method name', () => {
+    const question = bank.questions.find((item) => item.id === 'interfaces-medium-fill-output')
+    const correctAnswer = question.options.find((option) => option.id === question.correctOptionId).text
+    const answerWord = new RegExp(`\\b${correctAnswer}\\b`, 'i')
+    expect(question.hints.every((hint) => !answerWord.test(hint))).toBe(true)
+    expect(question.hints[1]).toContain('capitalization')
   })
 
   it('rejects fill-in-the-blank questions without a visible code marker', () => {

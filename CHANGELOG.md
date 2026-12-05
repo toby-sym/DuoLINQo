@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updated the interface fill-in hints so they guide attention to the contract without giving away the method name; bumped the question bank to 1.14.2.
+
 - Wrapped long prompt and reference code on phone layouts so signatures stay visible.
 
 - Enlarged the method scratchpad on desktop so code is easier to read and more lines fit while writing.
