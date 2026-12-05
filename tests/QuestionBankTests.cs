@@ -14,7 +14,7 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.2", bank.BankVersion);
+        Assert.Equal("1.14.3", bank.BankVersion);
         Assert.Equal(66, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
@@ -596,6 +596,8 @@ public sealed class QuestionBankTests
         Assert.Equal(25, new[] { 2, 11, 14 }.Where(value => value > 10).Sum());
         Assert.Equal("0", sumQuestion.ReferenceCases[1].Expected);
         Assert.Equal(0, Array.Empty<int>().Where(value => value > 10).Sum());
+        Assert.Equal("11", sumQuestion.ReferenceCases[2].Expected);
+        Assert.Equal(11, new[] { 10, 11 }.Where(value => value > 10).Sum());
 
         var evenSumQuestion = bank.Questions.Single(question => question.Id == "linq-hard-write-sum-even-under-limit");
         Assert.Equal("6", evenSumQuestion.ReferenceCases[0].Expected);

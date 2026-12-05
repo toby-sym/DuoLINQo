@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.2",
+  "bankVersion": "1.14.3",
   "schemaVersion": 1,
   "topics": [
     {
@@ -246,6 +246,11 @@
           "name": "empty sequence",
           "input": "values=[], minimum=10",
           "expected": "0"
+        },
+        {
+          "name": "minimum boundary",
+          "input": "values=[10, 11], minimum=10",
+          "expected": "11"
         }
       ]
     },

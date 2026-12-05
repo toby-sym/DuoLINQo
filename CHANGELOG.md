@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an equal-to-minimum case to verify the strict threshold in the LINQ sum question.
+
 - Grouped custom-picker topics for assistive technology and return keyboard focus to the opener when the picker closes.
 
 - Exposed the custom session picker’s expanded state and named region to assistive technology.
