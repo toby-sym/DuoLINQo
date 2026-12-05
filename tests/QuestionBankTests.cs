@@ -27,6 +27,19 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void BankValidatorRejectsDuplicatePromptsAcrossTopics()
+    {
+        var bank = LoadBank();
+        var duplicate = bank.Questions[1];
+        duplicate.Prompt = bank.Questions[0].Prompt.ToUpperInvariant();
+        duplicate.TopicId = bank.Questions[0].TopicId == "methods" ? "linq" : "methods";
+
+        var errors = QuestionBankValidator.Validate(bank);
+
+        Assert.Contains(errors, error => error.Contains("duplicate prompt across the bank", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void PlannerAvoidsRecentQuestionsAndVariesQuestionTypes()
     {
         var bank = LoadBank();

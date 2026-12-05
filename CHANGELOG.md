@@ -9,3 +9,4 @@
 - Added roving focus and arrow, Home, and End keyboard navigation for answer choices.
 - Disabled HTTP caching on API responses so account-specific practice data stays out of shared caches.
 - Added an account-restoration screen that keeps saved progress hidden until the current session loads.
+- Expanded question-bank duplicate detection to catch repeated prompts across topic labels.

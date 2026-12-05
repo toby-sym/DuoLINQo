@@ -31,8 +31,8 @@ export function validateQuestionBank(bank) {
     ids.add(question.id)
     if (!topicIds.has(question.topicId)) errors.push(`${question.id}: topic is missing from the topic catalog.`)
 
-    const promptKey = `${question.topicId}|${normalize(question.prompt)}`
-    if (prompts.has(promptKey)) errors.push(`${question.id}: duplicate prompt in the same topic.`)
+    const promptKey = normalize(question.prompt)
+    if (prompts.has(promptKey)) errors.push(`${question.id}: duplicate prompt across the bank.`)
     prompts.add(promptKey)
     families.set(question.variantFamily, (families.get(question.variantFamily) || 0) + 1)
     types.set(question.type, (types.get(question.type) || 0) + 1)

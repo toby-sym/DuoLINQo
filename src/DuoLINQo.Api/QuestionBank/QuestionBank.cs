@@ -88,7 +88,7 @@ public static class QuestionBankValidator
             errors.Add("topic ids must be unique");
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        var fingerprints = new HashSet<string>(StringComparer.Ordinal);
+        var prompts = new HashSet<string>(StringComparer.Ordinal);
         foreach (var question in bank.Questions)
         {
             var prefix = string.IsNullOrWhiteSpace(question.Id) ? "question" : question.Id;
@@ -109,8 +109,8 @@ public static class QuestionBankValidator
             if (string.IsNullOrWhiteSpace(question.Explanation) || string.IsNullOrWhiteSpace(question.ReferenceSolution))
                 errors.Add($"{prefix}: explanation and reference solution are required");
 
-            var promptKey = string.Concat(question.TopicId, "|", Normalize(question.Prompt));
-            if (!fingerprints.Add(promptKey)) errors.Add($"{prefix}: duplicate prompt in this topic");
+            var promptKey = Normalize(question.Prompt);
+            if (!prompts.Add(promptKey)) errors.Add($"{prefix}: duplicate prompt across the bank");
 
             if (question.Type == "write-method")
             {

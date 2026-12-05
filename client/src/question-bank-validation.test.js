@@ -27,6 +27,14 @@ describe('tagged question bank', () => {
     expect(errors.some((error) => error.includes('duplicate wording'))).toBe(true)
   })
 
+  it('rejects duplicate prompts even when they are assigned to different topics', () => {
+    const duplicate = structuredClone(bank)
+    duplicate.questions[1].prompt = duplicate.questions[0].prompt.toUpperCase()
+    duplicate.questions[1].topicId = 'methods'
+
+    expect(validateQuestionBank(duplicate).some((error) => error.includes('duplicate prompt'))).toBe(true)
+  })
+
   it('includes representative and edge reference cases for every open-code prompt', () => {
     const openCode = bank.questions.filter((question) => question.type === 'write-method')
     expect(openCode).toHaveLength(6)
