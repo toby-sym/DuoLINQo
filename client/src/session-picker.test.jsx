@@ -9,7 +9,7 @@ describe('custom session picker', () => {
   it('shows a clear topic-selection prompt and lets the learner continue with a mixed set', async () => {
     const fetchMock = vi.fn((path, options = {}) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
       if (path === '/api/sessions') {
         expect(JSON.parse(options.body)).toEqual({ topicIds: ['linq'], difficulty: 'mixed' })
@@ -97,7 +97,7 @@ describe('custom session picker', () => {
     let surpriseRequest
     const fetchMock = vi.fn((path, options = {}) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
       if (path === '/api/sessions') {
         surpriseRequest = JSON.parse(options.body)
@@ -152,7 +152,7 @@ describe('custom session picker', () => {
   it('gives the error toast dismiss button a useful accessible name', async () => {
     const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
       if (path === '/api/sessions') {
         return Promise.resolve({ ok: false, status: 503, json: async () => ({ detail: 'The practice set could not load.' }) })

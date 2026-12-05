@@ -10,7 +10,7 @@ describe('account restoration', () => {
     let resolveCurrentSession
     const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 1, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 1, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return new Promise((resolve) => { resolveCurrentSession = resolve })
       if (path === '/api/sessions/saved-session/answer') return Promise.resolve(response({ session: {
         id: 'saved-session', difficulty: 'easy', topicIds: ['linq'], position: 1, total: 2, completed: false,
@@ -119,7 +119,7 @@ describe('account restoration', () => {
   it('restores an unsent method draft and saves edits to the active round', async () => {
     const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
         id: 'draft-session', difficulty: 'hard', topicIds: ['interfaces'], position: 1, total: 2,
         completed: false,
@@ -158,7 +158,7 @@ describe('account restoration', () => {
     const events = []
     const fetchMock = vi.fn((path, options) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
         id: 'signout-session', difficulty: 'easy', topicIds: ['methods'], position: 1, total: 1,
         completed: false,
@@ -202,7 +202,7 @@ describe('account restoration', () => {
     let hintCalls = 0
     const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
         id: 'hint-session', difficulty: 'easy', topicIds: ['linq'], position: 1, total: 1, completed: false,
         currentQuestion: {

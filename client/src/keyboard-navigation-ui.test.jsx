@@ -9,7 +9,7 @@ describe('answer keyboard navigation in the practice UI', () => {
   it('moves focus and selection with arrows, Home, and End', async () => {
     const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
         id: 'keyboard-session',
         difficulty: 'easy',

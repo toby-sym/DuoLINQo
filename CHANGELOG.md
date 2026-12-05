@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Count objective cards tried regardless of answer correctness so progress reflects practice rather than lucky guesses.
+
 - Covered the open-code submit, compare, review, and progress path in the learner-flow tests.
 
 - Labeled the error and retry toast dismiss controls for screen readers.

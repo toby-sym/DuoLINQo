@@ -9,7 +9,7 @@ describe('small practice pools', () => {
   it('keeps sparse-pool guidance visible without repeating it in a toast', async () => {
     const fetchMock = vi.fn((path, options = {}) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
       if (path === '/api/sessions') {
         expect(JSON.parse(options.body)).toEqual({

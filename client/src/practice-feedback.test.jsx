@@ -18,6 +18,28 @@ function practiceSession(question) {
 }
 
 describe('the practice feedback loop', () => {
+  it('shows progress as practice tried instead of correctness points', async () => {
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 7, reviewedCodeCards: 2, completedSessions: 3 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      expect(await screen.findByRole('heading', { name: 'Hi ada, ready?' })).toBeTruthy()
+      const tried = screen.getByText('Questions tried').closest('.stat-description')
+      expect(tried.previousElementSibling.textContent).toBe('7')
+      expect(tried.textContent).toContain('Each card counts once, whatever the answer')
+      expect(screen.getByText(/Progress records practice, not a score/)).toBeTruthy()
+      expect(screen.queryByText('Questions solved')).toBeNull()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('announces the completion percentage and current question after a saved round resumes', async () => {
     const question = {
       id: 'restored-question',
@@ -38,7 +60,7 @@ describe('the practice feedback loop', () => {
     const resumed = { ...practiceSession(question), position: 2 }
     const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: resumed }))
       throw new Error(`Unexpected request: ${path}`)
     })
@@ -97,7 +119,7 @@ describe('the practice feedback loop', () => {
     }
     const fetchMock = vi.fn((path, options = {}) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
-      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: practiceSession(firstQuestion) }))
       if (path === '/api/sessions/learning-session/hint') {
         return Promise.resolve(response({ hint: 'Think about whether each value is kept or changed.', remaining: 0 }))
@@ -193,7 +215,7 @@ describe('the practice feedback loop', () => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
       if (path === '/api/progress') {
         progressReads += 1
-        return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: progressReads > 1 ? 1 : 0, completedSessions: progressReads > 1 ? 1 : 0 }))
+        return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: progressReads > 1 ? 1 : 0, completedSessions: progressReads > 1 ? 1 : 0 }))
       }
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: initialSession }))
       if (path === '/api/sessions/open-code-session/code') {
@@ -232,7 +254,7 @@ describe('the practice feedback loop', () => {
 
       expect(await screen.findByRole('heading', { name: /One more thing/ })).toBeTruthy()
       expect(screen.getByText('code approaches reviewed').previousElementSibling.textContent).toBe('1')
-      expect(screen.getByText('questions solved').previousElementSibling.textContent).toBe('0')
+      expect(screen.getByText('questions tried').previousElementSibling.textContent).toBe('0')
       expect(progressReads).toBe(2)
     } finally {
       vi.unstubAllGlobals()

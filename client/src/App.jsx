@@ -512,7 +512,7 @@ function App() {
           <p className="complete-lead">You made space to practice. That is how the pieces start to stick.</p>
           <div className="complete-summary">
             <div><b>{session?.total || 0}</b><span>cards explored</span></div>
-            <div><b>{progress?.solvedCards || 0}</b><span>questions solved</span></div>
+            <div><b>{progress?.cardsAttempted || 0}</b><span>questions tried</span></div>
             <div><b>{progress?.reviewedCodeCards || 0}</b><span>code approaches reviewed</span></div>
           </div>
           <button className="primary-button" onClick={() => { setScreen('home'); setSession(null) }}>Back to your space <span>→</span></button>
@@ -548,9 +548,9 @@ function App() {
             <aside className="progress-panel">
               <div className="progress-panel-head"><span className="mini-label">YOUR PRACTICE, OVER TIME</span><span className="progress-orbit">✦</span></div>
               <h2>A little adds up.</h2>
-              <p>Progress counts solved questions and code reviews separately. No points for guesses.</p>
+              <p>Progress records practice, not a score. Each answered question counts once, whatever the answer.</p>
               <div className="stats-list">
-                <div><span className="stat-number">{progress?.solvedCards || 0}</span><span className="stat-description"><b>Questions solved</b><small>Correct answers, counted once per card</small></span><i>↗</i></div>
+                <div><span className="stat-number">{progress?.cardsAttempted || 0}</span><span className="stat-description"><b>Questions tried</b><small>Each card counts once, whatever the answer</small></span><i>↗</i></div>
                 <div><span className="stat-number">{progress?.reviewedCodeCards || 0}</span><span className="stat-description"><b>Code approaches reviewed</b><small>Your own comparison, never auto-graded</small></span><i>⌘</i></div>
                 <div><span className="stat-number">{progress?.completedSessions || 0}</span><span className="stat-description"><b>Rounds finished</b><small>Pick up a round any time</small></span><i>✓</i></div>
               </div>
