@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore focus to the answer control after the learner reveals the final hint.
+
 - Added paired easy foundations practice for integer remainders, including a negative odd-value check for parity.
 
 - Added paired easy loop-counting practice with repeated-match, strict-boundary, negative-even, and empty-input references.
