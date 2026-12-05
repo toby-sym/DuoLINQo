@@ -382,7 +382,7 @@ a { color: inherit; }
   .option-key { width: 22px; height: 22px; font-size: 11px; }
   .editor-heading { font-size: 11px; }
   .editor-heading > span:last-child { font-size: 9px; }
-  .code-workspace textarea { min-height: 140px; font-size: 14px; }
+  .code-workspace textarea { min-height: 140px; font-size: 16px; }
   .editor-note { font-size: 12px; }
   .draft-save-status { font-size: 11px; }
   .hint-button { font-size: 13px; }
