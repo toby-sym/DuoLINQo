@@ -199,9 +199,9 @@ public sealed class QuestionBankTests
     public void PlannerUsesTheAvailablePoolWhenItIsSmallerThanFive()
     {
         var bank = LoadBank();
-        var narrowPool = bank.Questions.Where(question => question.TopicId == "methods" && question.Difficulty == "medium");
+        var narrowPool = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "medium");
         var selected = SessionPlanner.Select(narrowPool, [], 5, new Random(4));
-        Assert.Equal(3, selected.Count);
+        Assert.Equal(4, selected.Count);
     }
 
     [Fact]
