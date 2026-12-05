@@ -119,6 +119,9 @@ function App() {
   const authHeadingRef = useRef(null)
   const dashboardHeadingRef = useRef(null)
   const questionHeadingRef = useRef(null)
+  const answerOptionsRef = useRef(null)
+  const codeEditorRef = useRef(null)
+  const pendingFinalHintFocus = useRef(null)
   const feedbackRef = useRef(null)
   const nextQuestionButtonRef = useRef(null)
   const completeHeadingRef = useRef(null)
@@ -222,6 +225,26 @@ function App() {
     }
   }, [accountLoading, screen, current?.id, current?.hasResponse, current?.feedback?.openResponse, current?.feedback?.reviewed, identity?.email])
 
+  useEffect(() => {
+    const pendingFocus = pendingFinalHintFocus.current
+    if (!pendingFocus) return
+    if (current?.id !== pendingFocus.questionId) {
+      pendingFinalHintFocus.current = null
+      return
+    }
+    if (hints.length < pendingFocus.hintCount) return
+
+    pendingFinalHintFocus.current = null
+    if (current.type === 'write-method') {
+      codeEditorRef.current?.focus()
+      return
+    }
+
+    const options = [...(answerOptionsRef.current?.querySelectorAll('[role="radio"]:not(:disabled)') || [])]
+    const target = options.find((option) => option.dataset.optionId === pendingFocus.selectedOptionId) || options[0]
+    target?.focus()
+  }, [hints.length, current?.id, current?.type])
+
   const displayName = useMemo(() => identity?.email?.split('@')[0] || 'there', [identity])
 
   async function submitAuth(event) {
@@ -308,7 +331,17 @@ function App() {
     setError('')
     try {
       const result = await api(`/api/sessions/${session.id}/hint`, { method: 'POST', body: '{}' })
-      if (result.hint) setHints((previous) => [...previous, result.hint])
+      if (result.hint) {
+        const hintCount = hints.length + 1
+        if (hintCount >= current.hintsAvailable) {
+          pendingFinalHintFocus.current = {
+            questionId: current.id,
+            hintCount,
+            selectedOptionId: selectedOption,
+          }
+        }
+        setHints((previous) => [...previous, result.hint])
+      }
     } catch (problem) {
       setError(problem.message)
     } finally {
@@ -548,11 +581,11 @@ function App() {
             {current.type === 'write-method' ? (
               <div className="code-workspace">
                 <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>DRAFT SAVES WITH THIS ROUND</span></div>
-                <textarea aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
+                <textarea ref={codeEditorRef} aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
                 <div className="editor-note"><span aria-hidden="true">↳</span><span>Drafts save as you work. Your code is never executed here.</span><span className={`draft-save-status ${draftSaveState}`} role="status" aria-live="polite">{draftSaveMessage(draftSaveState)}</span></div>
               </div>
             ) : (
-              <div className="answer-options" role="radiogroup" aria-labelledby="current-question-title" aria-describedby="current-question-prompt current-question-code" onKeyDown={navigateOptions}>
+              <div ref={answerOptionsRef} className="answer-options" role="radiogroup" aria-labelledby="current-question-title" aria-describedby="current-question-prompt current-question-code" onKeyDown={navigateOptions}>
                 {current.options.map((option, index) => (
                   <button
                     className={`option-card ${selectedOption === option.id ? 'selected' : ''} ${current.feedback && option.id === current.feedback.submittedOptionId ? (current.feedback.correct ? 'option-correct' : 'option-wrong') : ''}`}
