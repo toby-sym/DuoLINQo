@@ -408,8 +408,8 @@ describe('tagged question bank', () => {
   it('includes representative and edge reference cases for every open-code prompt', () => {
     const openCode = bank.questions.filter((question) => question.type === 'write-method')
     expect(openCode.every((question) => question.reviewCriteria.length >= 2 && question.referenceCases.length >= 2)).toBe(true)
-    const familyCounts = Object.groupBy(openCode, (question) => question.variantFamily)
-    expect(Object.values(familyCounts).every((family) => family.length >= 2)).toBe(true)
+    const familyCounts = Object.groupBy(bank.questions, (question) => `${question.topicId}|${question.variantFamily}|${question.difficulty}`)
+    expect(openCode.every((question) => familyCounts[`${question.topicId}|${question.variantFamily}|${question.difficulty}`].length >= 2)).toBe(true)
   })
 
   it('rejects blank reference-case details and duplicate normalized names', () => {
