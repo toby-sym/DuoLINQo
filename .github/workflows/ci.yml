@@ -78,3 +78,59 @@ jobs:
 
       - name: Build the same-origin application image
         run: docker build --tag duolinqo:ci .
+
+      - name: Start the production image against a clean Postgres database
+        run: |
+          docker run --detach \
+            --name duolinqo-smoke-postgres \
+            --publish 5433:5432 \
+            --env POSTGRES_DB=duolinqo \
+            --env POSTGRES_USER=duolinqo \
+            --env POSTGRES_PASSWORD=duolinqo_smoke \
+            --health-cmd "pg_isready -U duolinqo -d duolinqo" \
+            --health-interval 2s \
+            --health-timeout 3s \
+            --health-retries 20 \
+            postgres:17
+
+          database_health=""
+          for attempt in {1..30}; do
+            database_health="$(docker inspect --format='{{.State.Health.Status}}' duolinqo-smoke-postgres)"
+            if [ "$database_health" = "healthy" ]; then
+              break
+            fi
+            sleep 2
+          done
+          if [ "$database_health" != "healthy" ]; then
+            docker logs duolinqo-smoke-postgres
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/duolinqo-smoke-keys"
+          docker run --detach \
+            --name duolinqo-app-smoke \
+            --network host \
+            --env "ConnectionStrings__Postgres=Host=localhost;Port=5433;Database=duolinqo;Username=duolinqo;Password=duolinqo_smoke" \
+            --env ASPNETCORE_ENVIRONMENT=Production \
+            --env Auth__CookieName=DuoLINQo.CI \
+            --env Auth__KeyDirectory=/var/lib/duolinqo/keys \
+            --volume "$RUNNER_TEMP/duolinqo-smoke-keys:/var/lib/duolinqo/keys" \
+            duolinqo:ci
+
+          health_response=""
+          for attempt in {1..30}; do
+            health_response="$(curl --silent --show-error --fail --max-time 3 http://127.0.0.1:8080/api/health || true)"
+            if [ -n "$health_response" ] && printf '%s' "$health_response" | jq --exit-status '.status == "ok" and .database == "ok"' >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          if [ -z "$health_response" ] || ! printf '%s' "$health_response" | jq --exit-status '.status == "ok" and .database == "ok"' >/dev/null; then
+            docker logs duolinqo-app-smoke
+            exit 1
+          fi
+          curl --silent --show-error --fail http://127.0.0.1:8080/ >/dev/null
+
+      - name: Stop production smoke containers
+        if: always()
+        run: docker rm --force duolinqo-app-smoke duolinqo-smoke-postgres 2>/dev/null || true
