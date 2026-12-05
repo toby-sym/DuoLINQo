@@ -67,6 +67,9 @@ export function validateQuestionBank(bank) {
       const names = new Set(question.referenceCases.map((example) => normalize(example.name)))
       if (names.size !== question.referenceCases.length) errors.push(`${question.id}: reference case names must be unique.`)
       if (question.referenceCases.length < 2) errors.push(`${question.id}: add standard and edge reference cases.`)
+      if (question.referenceCases.some((example) => example.name.trim().length < 2 || !example.input.trim() || !example.expected.trim())) {
+        errors.push(`${question.id}: reference cases need a name with at least two characters and nonblank input and expected result.`)
+      }
       continue
     }
 

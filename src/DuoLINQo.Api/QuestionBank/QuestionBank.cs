@@ -125,6 +125,18 @@ public static class QuestionBankValidator
                     errors.Add($"{prefix}: open code prompts need at least two review criteria");
                 if (question.ReferenceCases.Count < 2)
                     errors.Add($"{prefix}: open code prompts need representative and edge reference cases");
+                var referenceCaseNames = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var referenceCase in question.ReferenceCases)
+                {
+                    if (referenceCase is null || string.IsNullOrWhiteSpace(referenceCase.Name) || referenceCase.Name.Trim().Length < 2
+                        || string.IsNullOrWhiteSpace(referenceCase.Input) || string.IsNullOrWhiteSpace(referenceCase.Expected))
+                    {
+                        errors.Add($"{prefix}: reference cases need a nonblank name, input, and expected result");
+                        continue;
+                    }
+                    if (!referenceCaseNames.Add(Normalize(referenceCase.Name)))
+                        errors.Add($"{prefix}: reference case names must be unique");
+                }
             }
             else
             {

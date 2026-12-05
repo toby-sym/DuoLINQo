@@ -119,6 +119,21 @@ describe('tagged question bank', () => {
     expect(Object.values(familyCounts).every((family) => family.length >= 2)).toBe(true)
   })
 
+  it('rejects blank reference-case details and duplicate normalized names', () => {
+    const blankDetail = structuredClone(bank)
+    blankDetail.questions.find((question) => question.type === 'write-method').referenceCases[0].expected = '   '
+    expect(validateQuestionBank(blankDetail)).not.toEqual([])
+
+    const shortName = structuredClone(bank)
+    shortName.questions.find((question) => question.type === 'write-method').referenceCases[0].name = ' A '
+    expect(validateQuestionBank(shortName).some((error) => error.includes('at least two characters'))).toBe(true)
+
+    const duplicateName = structuredClone(bank)
+    const question = duplicateName.questions.find((item) => item.id === 'linq-hard-write-total-over-threshold')
+    question.referenceCases[1].name = 'MIXED-VALUES'
+    expect(validateQuestionBank(duplicateName).some((error) => error.includes('reference case names must be unique'))).toBe(true)
+  })
+
   it('gives every concept family an unseen sibling for retries', () => {
     const counts = Object.groupBy(bank.questions, (question) => `${question.topicId}|${question.variantFamily}|${question.difficulty}`)
     expect(Object.values(counts).every((family) => family.length >= 2)).toBe(true)

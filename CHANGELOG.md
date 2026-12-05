@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Aligned bank validators so open-code reference examples require useful case names, nonblank inputs and expected results, and unique names.
+
 - Updated the interface fill-in hints so they guide attention to the contract without giving away the method name; bumped the question bank to 1.14.2.
 
 - Wrapped long prompt and reference code on phone layouts so signatures stay visible.

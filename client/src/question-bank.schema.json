@@ -45,9 +45,9 @@
       "additionalProperties": false,
       "required": ["name", "input", "expected"],
       "properties": {
-        "name": { "type": "string", "minLength": 2 },
-        "input": { "type": "string", "minLength": 1 },
-        "expected": { "type": "string", "minLength": 1 }
+        "name": { "type": "string", "minLength": 2, "pattern": "\\S" },
+        "input": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "expected": { "type": "string", "minLength": 1, "pattern": "\\S" }
       }
     },
     "question": {

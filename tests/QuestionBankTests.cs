@@ -535,6 +535,20 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void ReferenceCasesRequireNonblankDetailsAndUniqueNames()
+    {
+        var blankDetails = LoadBank();
+        blankDetails.Questions.Single(question => question.Id == "linq-hard-write-total-over-threshold")
+            .ReferenceCases[0].Expected = "  ";
+        Assert.Contains(QuestionBankValidator.Validate(blankDetails), error => error.Contains("reference cases need a nonblank", StringComparison.Ordinal));
+
+        var duplicateName = LoadBank();
+        var question = duplicateName.Questions.Single(item => item.Id == "linq-hard-write-total-over-threshold");
+        question.ReferenceCases[1].Name = "MIXED-VALUES";
+        Assert.Contains(QuestionBankValidator.Validate(duplicateName), error => error.Contains("reference case names must be unique", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task ProgressIsScopedToTheSignedInAccount()
     {
         var options = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<DuoLINQo.Api.Data.AppDbContext>()
