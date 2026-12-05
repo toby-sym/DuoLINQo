@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added an accessible round progress indicator that announces completion and the current question.
+- Clarified the non-empty input assumption for a maximum-value question and bumped the bank to 1.14.0.
 
 - Added the first C# practice loop with four topic areas, three challenge levels, hints, explanations, fresh retries, saved sessions, and account-scoped progress.
 - Added a versioned question bank with offline templates and validation; open-code responses are self-reviewed and never executed.

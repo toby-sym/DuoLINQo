@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.13.0",
+  "bankVersion": "1.14.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -336,7 +336,7 @@
         "accumulator"
       ],
       "title": "Keep searching for the maximum",
-      "prompt": "This method returns the first value instead of the largest one. What is the bug?",
+      "prompt": "Assume values is non-empty. This method returns the first value instead of the largest one. What is the bug?",
       "code": "static int Largest(int[] values)\n{\n    var largest = int.MinValue;\n    foreach (var value in values)\n    {\n        largest = value;\n        return largest;\n    }\n    return largest;\n}",
       "options": [
         {
