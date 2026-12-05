@@ -565,7 +565,7 @@ public sealed class QuestionBankTests
             new DuoLINQo.Api.Models.PracticeAttempt
             {
                 SessionId = ada.Id, Session = ada, UserId = "ada", QuestionId = "q-1", QuestionType = "predict-output",
-                Outcome = "correct", IsCorrect = true
+                Outcome = "incorrect", IsCorrect = false
             },
             new DuoLINQo.Api.Models.PracticeAttempt
             {
@@ -582,8 +582,8 @@ public sealed class QuestionBankTests
         var adaProgress = await ProgressReader.ReadAsync(db, "ada");
         var graceProgress = await ProgressReader.ReadAsync(db, "grace");
 
-        Assert.Equal(new ProgressSummary(1, 1, 1, 1), adaProgress);
-        Assert.Equal(new ProgressSummary(1, 0, 1, 1), graceProgress);
+        Assert.Equal(new ProgressSummary(1, 1, 1), adaProgress);
+        Assert.Equal(new ProgressSummary(1, 0, 1), graceProgress);
     }
 
     [Fact]
