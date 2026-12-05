@@ -10,13 +10,30 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.27')
-    expect(bank.questions).toHaveLength(106)
+    expect(bank.bankVersion).toBe('1.14.28')
+    expect(bank.questions).toHaveLength(108)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('teaches C# remainders and verifies signed parity references', () => {
+    const remainder = bank.questions.find((item) => item.id === 'foundations-easy-fill-remainder')
+    const parity = bank.questions.find((item) => item.id === 'foundations-easy-fix-negative-parity')
+
+    expect(remainder.type).toBe('fill-blank')
+    expect(remainder.variantFamily).toBe('foundations-integer-remainder')
+    expect(remainder.code).toContain('17 ___ 5')
+    expect(remainder.options.find((option) => option.id === remainder.correctOptionId).text).toBe('%')
+    expect(remainder.referenceSolution).toContain('17 = 3 * 5 + 2')
+
+    expect(parity.type).toBe('fix-bug')
+    expect(parity.variantFamily).toBe(remainder.variantFamily)
+    expect(parity.options.find((option) => option.id === parity.correctOptionId).text).toBe('value % 2 == 0')
+    expect(parity.referenceSolution).toContain('-5 % 2 as -1')
+    expect(parity.hints.join(' ')).not.toContain('value % 2 == 0')
   })
 
   it('distinguishes read-only list and collection interface contracts', () => {
