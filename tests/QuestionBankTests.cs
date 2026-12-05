@@ -200,6 +200,30 @@ public sealed class QuestionBankTests
         var valid = int.TryParse("12", out var number) && number > 0;
         Assert.True(valid);
         Assert.Equal(12, number);
+
+        var caseSensitiveContains = Question(bank, "methods-easy-predict-contains-case");
+        Assert.Equal("False", CorrectOptionText(caseSensitiveContains));
+        Assert.False(new List<string> { "Maple", "Oak" }.Contains("maple"));
+
+        var firstLabelFix = Question(bank, "methods-easy-fix-first-label-last-match");
+        Assert.Contains("Return label inside", CorrectOptionText(firstLabelFix));
+        Assert.Equal("Oak", FirstLabel([null, "Oak", "Pine"]));
+
+        var stepDispatch = Question(bank, "interfaces-easy-predict-dispatch-step");
+        Assert.Equal("8", CorrectOptionText(stepDispatch));
+        IStep step = new DoubleStep();
+        Assert.Equal(8, step.Move(4));
+
+        var statusProperty = Question(bank, "interfaces-easy-fill-interface-property");
+        Assert.Equal("status.Label", CorrectOptionText(statusProperty));
+        IStatus status = new ReadyStatus();
+        Assert.Equal("Ready", status.Label);
+
+        var publicImplementation = Question(bank, "interfaces-easy-fix-public-implementation");
+        Assert.Contains("Add public", CorrectOptionText(publicImplementation));
+        IResettable counter = new ResettableCounter();
+        counter.Reset();
+        Assert.Equal(0, ((ResettableCounter)counter).Value);
     }
 
     private static PracticeQuestion Question(QuestionBankDocument bank, string id) =>
@@ -236,6 +260,38 @@ public sealed class QuestionBankTests
     private sealed class ExplicitKey : IExplicitKey
     {
         string IExplicitKey.Read() => "gold";
+    }
+
+    private interface IStep
+    {
+        int Move(int position);
+    }
+
+    private sealed class DoubleStep : IStep
+    {
+        public int Move(int position) => position * 2;
+    }
+
+    private interface IStatus
+    {
+        string Label { get; }
+    }
+
+    private sealed class ReadyStatus : IStatus
+    {
+        public string Label => "Ready";
+    }
+
+    private interface IResettable
+    {
+        void Reset();
+    }
+
+    private sealed class ResettableCounter : IResettable
+    {
+        public int Value { get; private set; } = 1;
+
+        public void Reset() => Value = 0;
     }
 
     [Fact]
