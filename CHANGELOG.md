@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reworded three interface hints to guide learners without naming the answer property, access modifier, or contract.
+
 - Reworded the hard LINQ snapshot hint so it teaches the separate-collection idea without naming the answer APIs.
 
 - Added hard dictionary lookup practice for short-circuiting on missing keys and rejecting values below a threshold.

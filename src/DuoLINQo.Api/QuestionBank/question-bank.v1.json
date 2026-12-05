@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.18",
+  "bankVersion": "1.14.19",
   "schemaVersion": 1,
   "topics": [
     {
@@ -726,8 +726,8 @@
       ],
       "correctOptionId": "a",
       "hints": [
-        "The method is qualified with IWriter inside the class.",
-        "An explicit implementation is accessed through the interface, not the concrete class."
+        "The declaration has a qualifier before the member name.",
+        "Compare the compile-time type at the call site with the type that qualifies the member declaration."
       ],
       "explanation": "Explicit implementations are not public members of the concrete class. Assign the instance to IWriter, then call Save.",
       "referenceSolution": "IWriter writer = new MemoryWriter();\nwriter.Save(\"ready\");"
@@ -2129,7 +2129,7 @@
       "correctOptionId": "a",
       "hints": [
         "An unqualified class method is private when no access modifier is written.",
-        "Implicit interface implementations need a public member with the matching signature."
+        "The instance member must be visible to callers and match the contract's signature."
       ],
       "explanation": "The method name, return type, and parameters already match. Add public so the class exposes the member required by IResettable.",
       "referenceSolution": "public void Reset() { }"
@@ -2164,8 +2164,8 @@
       ],
       "correctOptionId": "b",
       "hints": [
-        "ReadyStatus implements the Label property declared by IStatus.",
-        "Use the interface-typed status variable to read the contract's property."
+        "The interface defines which members are available through an interface-typed variable.",
+        "Read a member from status itself, rather than asking for the runtime type's name."
       ],
       "explanation": "status refers to a ReadyStatus object through IStatus. Reading Label invokes the object's property getter, which returns Ready.",
       "referenceSolution": "Fill the blank with status.Label."
