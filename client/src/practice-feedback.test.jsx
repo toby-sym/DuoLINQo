@@ -156,7 +156,7 @@ describe('the practice feedback loop', () => {
       const feedback = await screen.findByRole('region', { name: 'Answer feedback' })
       expect(feedback.textContent).toContain('Where keeps values that pass a condition.')
       expect(feedback.textContent).toContain('values.Where(value => value.IsReady)')
-      expect(feedback.textContent).toContain('progress is not reduced')
+      expect(feedback.textContent).toContain('Your attempt still counts as practice.')
 
       await user.click(screen.getByRole('button', { name: /Try a fresh variation/ }))
       const retryMessage = await screen.findByText('Try the same idea with a fresh set of values.')
