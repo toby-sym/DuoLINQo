@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Labeled the error and retry toast dismiss controls for screen readers.
+
 - Added an equal-to-minimum case to verify the strict threshold in the LINQ sum question.
 
 - Grouped custom-picker topics for assistive technology and return keyboard focus to the opener when the picker closes.

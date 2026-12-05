@@ -560,8 +560,8 @@ function App() {
           <section className="bottom-strip"><span className="strip-mark">D.</span><p><b>How DuoLINQo works</b><span>Try a question → ask for a hint → learn from the explanation → try a new variation.</span></p><span className="strip-arrow">↗</span></section>
         </main>
       )}
-      {error && <div className="toast toast-error" role="alert">{error}<button onClick={() => setError('')}>×</button></div>}
-      {toast && <div className="toast" role="status">{toast}<button onClick={() => setToast('')}>×</button></div>}
+      {error && <div className="toast toast-error" role="alert">{error}<button aria-label="Dismiss error" onClick={() => setError('')}>×</button></div>}
+      {toast && <div className="toast" role="status">{toast}<button aria-label="Dismiss message" onClick={() => setToast('')}>×</button></div>}
       <Footer />
     </div>
   )

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -137,6 +137,8 @@ describe('the practice feedback loop', () => {
       expect(feedback.textContent).toContain('progress is not reduced')
 
       await user.click(screen.getByRole('button', { name: /Try a fresh variation/ }))
+      const retryMessage = await screen.findByText('Try the same idea with a fresh set of values.')
+      expect(within(retryMessage.closest('[role="status"]')).getByRole('button', { name: 'Dismiss message' })).toBeTruthy()
       const nextHeading = await screen.findByRole('heading', { name: 'Keep only the affordable prices' })
       expect(screen.queryByRole('region', { name: 'Answer feedback' })).toBeNull()
       expect(screen.queryByText(hint)).toBeNull()

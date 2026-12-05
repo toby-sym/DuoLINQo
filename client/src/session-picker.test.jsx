@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -145,6 +145,31 @@ describe('custom session picker', () => {
       expect(randomSpy).toHaveBeenCalledTimes(4)
     } finally {
       randomSpy.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('gives the error toast dismiss button a useful accessible name', async () => {
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
+      if (path === '/api/sessions') {
+        return Promise.resolve({ ok: false, status: 503, json: async () => ({ detail: 'The practice set could not load.' }) })
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: /Quick play/ }))
+      const alert = await screen.findByRole('alert')
+      expect(alert.textContent).toContain('The practice set could not load.')
+      await user.click(within(alert).getByRole('button', { name: 'Dismiss error' }))
+      expect(screen.queryByRole('alert')).toBeNull()
+    } finally {
       vi.unstubAllGlobals()
     }
   })
