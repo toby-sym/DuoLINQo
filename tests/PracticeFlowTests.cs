@@ -102,6 +102,8 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.False(currentQuestion.TryGetProperty("explanation", out _));
             Assert.False(currentQuestion.TryGetProperty("referenceSolution", out _));
             var questionId = currentQuestion.GetProperty("id").GetString()!;
+            var optionIdsAtStart = currentQuestion.GetProperty("options").EnumerateArray()
+                .Select(option => option.GetProperty("id").GetString()).ToArray();
 
             var wrongQuestionDraft = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/draft", new { code = "var draft = true;" });
             Assert.Equal(HttpStatusCode.BadRequest, wrongQuestionDraft.StatusCode);
@@ -114,6 +116,9 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             var resumedAfterHint = await ada.GetFromJsonAsync<JsonElement>("/api/sessions/current");
             var restoredQuestion = resumedAfterHint.GetProperty("session").GetProperty("currentQuestion");
             Assert.Equal(questionId, restoredQuestion.GetProperty("id").GetString());
+            var restoredOptionIds = restoredQuestion.GetProperty("options").EnumerateArray()
+                .Select(option => option.GetProperty("id").GetString()).ToArray();
+            Assert.Equal(optionIdsAtStart, restoredOptionIds);
             Assert.Equal(1, restoredQuestion.GetProperty("hintsUsed").GetInt32());
             Assert.Equal(revealedHint, restoredQuestion.GetProperty("hintsRevealed")[0].GetString());
             Assert.False(restoredQuestion.TryGetProperty("explanation", out _));

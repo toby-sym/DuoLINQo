@@ -514,7 +514,7 @@ public static class ApiEndpoints
                 question.Title,
                 question.Prompt,
                 question.Code,
-                options = question.Options.Select(option => new { option.Id, option.Text }),
+                options = ChoiceOrderer.ForSession(question, session.Id).Select(option => new { option.Id, option.Text }),
                 hintsAvailable = question.Hints.Count,
                 hintsUsed = active.HintsUsed,
                 hintsRevealed = question.Hints.Take(active.HintsUsed).ToArray(),

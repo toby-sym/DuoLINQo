@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Randomized objective answer order per practice round while keeping it stable during a round.
+
+
 - Added paired medium interface practice that compares indexed and count-only read-only collection contracts.
 
 

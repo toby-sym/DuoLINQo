@@ -47,6 +47,36 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void ObjectiveChoicesAreStableWithinARoundAndBalancedAcrossRounds()
+    {
+        var questions = LoadBank().Questions.Where(question => question.Options.Count > 0).ToArray();
+        var sessions = Enumerable.Range(1, 128)
+            .Select(index => Guid.ParseExact(index.ToString("x32", CultureInfo.InvariantCulture), "N"))
+            .ToArray();
+        var firstQuestion = questions[0];
+        var firstOrder = ChoiceOrderer.ForSession(firstQuestion, sessions[0]).Select(option => option.Id).ToArray();
+        var repeatedOrder = ChoiceOrderer.ForSession(firstQuestion, sessions[0]).Select(option => option.Id).ToArray();
+        Assert.Equal(firstOrder, repeatedOrder);
+
+        var correctPositions = new int[3];
+        foreach (var question in questions)
+        {
+            Assert.Equal(3, question.Options.Count);
+            foreach (var sessionId in sessions)
+            {
+                var ordered = ChoiceOrderer.ForSession(question, sessionId);
+                Assert.Equal(question.Options.Count, ordered.Count);
+                var correctPosition = ordered.Select((option, index) => (option, index))
+                    .Single(item => item.option.Id == question.CorrectOptionId).index;
+                correctPositions[correctPosition]++;
+            }
+        }
+
+        var sampleCount = questions.Length * sessions.Length;
+        Assert.All(correctPositions, count => Assert.InRange(count, sampleCount * 28 / 100, sampleCount * 39 / 100));
+    }
+
+    [Fact]
     public void LengthMinusOneVariantReturnsTheLastItemForTypicalAndSingleItemArrays()
     {
         var bank = LoadBank();
