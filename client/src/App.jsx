@@ -195,7 +195,7 @@ function App() {
     return () => window.clearTimeout(timer)
   }, [session?.id, current?.id, current?.type, current?.hasResponse, codeDraft, draftSaveState, enqueueDraftSave])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!session?.id || current?.type !== 'write-method' || current.hasResponse || draftSaveState !== 'pending') return undefined
     const revision = draftRevision.current
     const flushWhenHidden = () => {
