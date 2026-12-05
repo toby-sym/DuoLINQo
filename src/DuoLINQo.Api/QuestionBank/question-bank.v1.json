@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.28",
+  "bankVersion": "1.14.29",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4152,6 +4152,82 @@
       ],
       "explanation": "The original comparison marks values with remainder 1 as even, so it fails for -6 and misclassifies positive odd values. In C#, negative odd values can have remainder -1, so evenness should be checked by whether the remainder is zero.",
       "referenceSolution": "Use value % 2 == 0. Then -6 and 4 are even, while -5 and 5 are odd. C# evaluates -5 % 2 as -1."
+    },
+    {
+      "id": "linq-hard-predict-secondary-order",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "linq-secondary-ordering",
+      "tags": [
+        "linq",
+        "ordering",
+        "orderby",
+        "thenby",
+        "secondary-key"
+      ],
+      "title": "Order within the primary sort",
+      "prompt": "What sequence is printed?",
+      "code": "var entries = new[]\n{\n    (Team: \"Beta\", Score: 3),\n    (Team: \"Alpha\", Score: 1),\n    (Team: \"Alpha\", Score: 2)\n};\nvar ordered = entries\n    .OrderBy(entry => entry.Team)\n    .ThenByDescending(entry => entry.Score);\nConsole.WriteLine(string.Join(\", \", ordered.Select(entry => $\"{entry.Team}:{entry.Score}\")));",
+      "options": [
+        {
+          "id": "alpha-ascending",
+          "text": "Alpha:1, Alpha:2, Beta:3"
+        },
+        {
+          "id": "alpha-descending",
+          "text": "Alpha:2, Alpha:1, Beta:3"
+        },
+        {
+          "id": "score-primary",
+          "text": "Beta:3, Alpha:2, Alpha:1"
+        }
+      ],
+      "correctOptionId": "alpha-descending",
+      "hints": [
+        "The first key decides the order between different teams.",
+        "The second key matters only within a team, and its direction is descending."
+      ],
+      "explanation": "OrderBy puts Alpha before Beta. ThenByDescending orders the two Alpha entries by Score from high to low, so the output is Alpha:2, Alpha:1, Beta:3.",
+      "referenceSolution": "The output is Alpha:2, Alpha:1, Beta:3."
+    },
+    {
+      "id": "linq-hard-fix-primary-sort",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "linq-secondary-ordering",
+      "tags": [
+        "linq",
+        "ordering",
+        "orderby",
+        "thenby",
+        "secondary-key"
+      ],
+      "title": "Keep both sort keys",
+      "prompt": "Order entries by Team ascending, then Score descending within each Team. Which correction preserves the first key while adding the second?",
+      "code": "var entries = new[]\n{\n    (Team: \"Beta\", Score: 3),\n    (Team: \"Alpha\", Score: 1),\n    (Team: \"Alpha\", Score: 2)\n};\nvar ordered = entries\n    .OrderBy(entry => entry.Team)\n    .OrderByDescending(entry => entry.Score);",
+      "options": [
+        {
+          "id": "secondary-descending",
+          "text": "ThenByDescending(entry => entry.Score)"
+        },
+        {
+          "id": "new-primary-descending",
+          "text": "OrderByDescending(entry => entry.Score)"
+        },
+        {
+          "id": "secondary-ascending",
+          "text": "ThenBy(entry => entry.Score)"
+        }
+      ],
+      "correctOptionId": "secondary-descending",
+      "hints": [
+        "A new primary sort can change which team appears first.",
+        "For the second key, keep the existing team order and choose a descending secondary sort."
+      ],
+      "explanation": "A second OrderBy starts a new primary sort and can move Beta ahead of Alpha. Use the secondary ordering operation in descending form to keep Team as the primary key.",
+      "referenceSolution": "var ordered = entries.OrderBy(entry => entry.Team).ThenByDescending(entry => entry.Score);"
     }
   ]
 }
