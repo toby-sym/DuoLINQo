@@ -1,13 +1,10 @@
 using DuoLINQo.Api.Data;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace DuoLINQo.Api.Migrations;
 
-[DbContext(typeof(AppDbContext))]
-[Migration("20261205065000_EnforceSingleActivePracticeSession")]
 public partial class EnforceSingleActivePracticeSession : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)

@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace DuoLINQo.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261205065000_EnforceSingleActivePracticeSession")]
-    partial class EnforceSingleActivePracticeSession
+    [Migration("20261205003000_SaveInFlightCodeDrafts")]
+    partial class SaveInFlightCodeDrafts
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -181,10 +181,6 @@ namespace DuoLINQo.Api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("UserId", "CompletedAt", "StartedAt");
-                    b.HasIndex("UserId")
-                        .IsUnique()
-                        .HasFilter("\"CompletedAt\" IS NULL")
-                        .HasDatabaseName("IX_PracticeSessions_UserId_Active");
 
                     b.ToTable("PracticeSessions");
                 });
