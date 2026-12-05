@@ -3329,7 +3329,7 @@
         "null-coalescing"
       ],
       "title": "Follow a nullable fallback",
-      "prompt": "What does this code print?",
+      "prompt": "With profile set to null, what text does the final output line write?",
       "code": "sealed record Profile(string Label);\nProfile? profile = null;\nvar label = profile?.Label ?? \"Guest\";\nConsole.WriteLine(label);",
       "options": [
         {
