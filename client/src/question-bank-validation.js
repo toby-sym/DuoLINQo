@@ -54,7 +54,7 @@ export function validateQuestionBank(bank) {
     const contentFingerprint = questionContentFingerprint(question)
     if (contentFingerprints.has(contentFingerprint)) errors.push(`${question.id}: duplicate practice content.`)
     contentFingerprints.add(contentFingerprint)
-    const familyKey = `${question.topicId}|${question.variantFamily}`
+    const familyKey = `${question.topicId}|${question.variantFamily}|${question.difficulty}`
     families.set(familyKey, (families.get(familyKey) || 0) + 1)
     types.set(question.type, (types.get(question.type) || 0) + 1)
     coverage.set(`${question.topicId}|${question.difficulty}`, (coverage.get(`${question.topicId}|${question.difficulty}`) || 0) + 1)
@@ -82,7 +82,7 @@ export function validateQuestionBank(bank) {
     if (!types.has(type)) errors.push(`The bank is missing ${type} questions.`)
   }
   for (const [family, count] of families) {
-    if (count < 2) errors.push(`${family}: add a sibling question in the same topic for a fresh-concept retry.`)
+    if (count < 2) errors.push(`${family}: add a sibling question at the same difficulty for a focused retry.`)
   }
   return errors
 }

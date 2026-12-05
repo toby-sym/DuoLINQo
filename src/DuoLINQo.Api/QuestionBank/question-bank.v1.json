@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.11.0",
+  "bankVersion": "1.12.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2403,6 +2403,119 @@
       ],
       "explanation": "Take(2) keeps 7 and 10 from the filtered sequence, then Select adds one to produce 8 and 11.",
       "referenceSolution": "Fill the blank with 2."
+    },
+    {
+      "id": "linq-medium-predict-where-select-boundary",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "predicate",
+        "projection"
+      ],
+      "title": "Keep the boundary value before shaping",
+      "prompt": "Which values remain after filtering scores at 6 or above and doubling each match?",
+      "code": "var scores = new[] { 4, 6, 9, 12 };\nvar doubled = scores\n    .Where(score => score >= 6)\n    .Select(score => score * 2);\nConsole.WriteLine(string.Join(\", \", doubled));",
+      "options": [
+        {
+          "id": "a",
+          "text": "8, 12, 18, 24"
+        },
+        {
+          "id": "b",
+          "text": "12, 18, 24"
+        },
+        {
+          "id": "c",
+          "text": "12, 18"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Where removes values below 6, but the comparison includes a value equal to 6.",
+        "Select doubles each value that remains, without changing their order."
+      ],
+      "explanation": "Where keeps 6, 9, and 12 because each is greater than or equal to 6. Select then doubles them, producing 12, 18, 24.",
+      "referenceSolution": "The result is 12, 18, 24."
+    },
+    {
+      "id": "foundations-easy-predict-integer-average",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "safe-average",
+      "tags": [
+        "foundations",
+        "collections",
+        "numeric",
+        "integer-division",
+        "edge-case"
+      ],
+      "title": "Keep the fraction in an average",
+      "prompt": "What does this code print?",
+      "code": "static double Average(int[] values) => values.Sum() / values.Length;\nConsole.WriteLine(Average(new[] { 1, 2 }));",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "1.5"
+        },
+        {
+          "id": "c",
+          "text": "2.0"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Check the types of Sum() and Length before considering the method return type.",
+        "Both operands are int, so division truncates before the result is converted to double."
+      ],
+      "explanation": "Sum() and Length are both int, so 3 / 2 is evaluated as integer division and produces 1. The method then converts that whole-number result to double. Convert before dividing to preserve 1.5.",
+      "referenceSolution": "The output is 1."
+    },
+    {
+      "id": "interfaces-medium-predict-tax-through-interface",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "interface-rule-contract",
+      "tags": [
+        "interfaces",
+        "polymorphism",
+        "method-call",
+        "decimal"
+      ],
+      "title": "Call the price rule through its contract",
+      "prompt": "What value is printed by this interface call?",
+      "code": "interface IPriceRule { decimal Total(decimal price, decimal taxRate); }\nsealed class TaxRule : IPriceRule\n{\n    public decimal Total(decimal price, decimal taxRate) => price + price * taxRate;\n}\nIPriceRule rule = new TaxRule();\nConsole.WriteLine(rule.Total(40m, 0.25m));",
+      "options": [
+        {
+          "id": "a",
+          "text": "10"
+        },
+        {
+          "id": "b",
+          "text": "40"
+        },
+        {
+          "id": "c",
+          "text": "50"
+        }
+      ],
+      "correctOptionId": "c",
+      "hints": [
+        "The IPriceRule variable calls the TaxRule implementation of Total.",
+        "Work out one quarter of 40, then add that tax to the original price."
+      ],
+      "explanation": "The interface call dispatches to TaxRule.Total. The tax is 40 × 0.25 = 10, so the total is 40 + 10 = 50.",
+      "referenceSolution": "The output is 50."
     }
   ]
 }

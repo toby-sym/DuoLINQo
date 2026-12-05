@@ -14,18 +14,30 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.11.0", bank.BankVersion);
-        Assert.Equal(63, bank.Questions.Count);
+        Assert.Equal("1.12.0", bank.BankVersion);
+        Assert.Equal(66, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(25, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(28, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(8, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(16, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
+        Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
             foreach (var difficulty in new[] { "easy", "medium", "hard" })
                 Assert.True(bank.Questions.Count(question => question.TopicId == topic.Id && question.Difficulty == difficulty) >= 2);
+    }
+
+    [Fact]
+    public void EveryFocusedConceptHasAnUnseenSiblingAtTheSameDifficulty()
+    {
+        var bank = LoadBank();
+
+        Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family =>
+        {
+            Assert.True(family.Count() >= 2, $"{family.Key.TopicId}/{family.Key.VariantFamily}/{family.Key.Difficulty} needs a same-level retry.");
+        });
     }
 
     [Fact]
@@ -264,6 +276,10 @@ public sealed class QuestionBankTests
         var count = 3;
         Assert.Equal("3 items", $"{count} item{(count == 1 ? "" : "s")}");
 
+        var integerAverage = Question(bank, "foundations-easy-predict-integer-average");
+        Assert.Equal("1", CorrectOptionText(integerAverage));
+        Assert.Equal(1, new[] { 1, 2 }.Sum() / new[] { 1, 2 }.Length);
+
         var lastIndex = Question(bank, "foundations-easy-fix-index-last-item");
         Assert.Contains("Length - 1", CorrectOptionText(lastIndex));
         var colors = new[] { "blue", "gold", "mint" };
@@ -282,6 +298,13 @@ public sealed class QuestionBankTests
             .Take(2)
             .Select(value => value * 10);
         Assert.Equal("50, 80", string.Join(", ", shapedScores));
+
+        var filterSelectBoundary = Question(bank, "linq-medium-predict-where-select-boundary");
+        Assert.Equal("12, 18, 24", CorrectOptionText(filterSelectBoundary));
+        var filteredDoubledScores = new[] { 4, 6, 9, 12 }
+            .Where(scoreValue => scoreValue >= 6)
+            .Select(scoreValue => scoreValue * 2);
+        Assert.Equal("12, 18, 24", string.Join(", ", filteredDoubledScores));
 
         var takeAfterFilter = Question(bank, "linq-medium-fill-take-after-filter");
         Assert.Equal("2", CorrectOptionText(takeAfterFilter));
@@ -319,6 +342,11 @@ public sealed class QuestionBankTests
         Assert.Equal("7", CorrectOptionText(combinedLevel));
         ILevel selectedLevel = new FocusLevel();
         Assert.Equal(7, selectedLevel.Value + new StarterLevel().Value);
+
+        var taxThroughContract = Question(bank, "interfaces-medium-predict-tax-through-interface");
+        Assert.Equal("50", CorrectOptionText(taxThroughContract));
+        IPriceRule priceRule = new TaxRule();
+        Assert.Equal(50m, priceRule.Total(40m, 0.25m));
 
         var returnTypeFix = Question(bank, "interfaces-medium-fix-return-type");
         Assert.Contains("public int Read()", CorrectOptionText(returnTypeFix));

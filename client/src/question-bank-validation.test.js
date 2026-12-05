@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.11.0')
-    expect(bank.questions).toHaveLength(63)
+    expect(bank.bankVersion).toBe('1.12.0')
+    expect(bank.questions).toHaveLength(66)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -82,11 +82,15 @@ describe('tagged question bank', () => {
   })
 
   it('gives every concept family an unseen sibling for retries', () => {
-    const counts = Object.groupBy(bank.questions, (question) => `${question.topicId}|${question.variantFamily}`)
+    const counts = Object.groupBy(bank.questions, (question) => `${question.topicId}|${question.variantFamily}|${question.difficulty}`)
     expect(Object.values(counts).every((family) => family.length >= 2)).toBe(true)
     const singleton = structuredClone(bank)
     singleton.questions[0].variantFamily = 'unpaired-concept'
     expect(validateQuestionBank(singleton).some((error) => error.includes('unpaired-concept'))).toBe(true)
+
+    const wrongLevel = structuredClone(bank)
+    wrongLevel.questions.find((question) => question.id === 'linq-medium-predict-where-select-boundary').difficulty = 'hard'
+    expect(validateQuestionBank(wrongLevel).some((error) => error.includes('same difficulty'))).toBe(true)
   })
 
   it('materializes offline parameterized variants and checks their answer keys against reference behavior', async () => {

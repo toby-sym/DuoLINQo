@@ -40,3 +40,4 @@
 - Enlarged core phone controls to a 44px minimum tap area and added checks for control height and close-button width.
 - Added rendered practice coverage for arrow, Home, and End keyboard navigation in the answer radio group.
 - Replaced the duplicate sparse-round toast with persistent, singular-aware pool-size guidance announced politely to screen readers.
+- Added same-difficulty sibling variants for three focused retry gaps and strengthened both bank validators to enforce the guarantee.
