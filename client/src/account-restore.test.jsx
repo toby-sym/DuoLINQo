@@ -241,6 +241,8 @@ describe('account restoration', () => {
         expect(screen.queryByText(privateTitle)).toBeNull()
         expect(screen.queryByText(privateExplanation)).toBeNull()
       })
+      const authHeading = screen.getByRole('heading', { name: /Small rounds/ })
+      await waitFor(() => expect(document.activeElement).toBe(authHeading))
       expect(fetchMock.mock.calls.some(([path, options]) => path === '/api/auth/logout' && options?.method === 'POST')).toBe(true)
     } finally {
       vi.unstubAllGlobals()
