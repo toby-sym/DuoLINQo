@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Added the first C# practice loop with four topic areas, three challenge levels, hints, explanations, fresh retries, saved sessions, and account-scoped progress.
-- Added a versioned 26-question bank with offline templates and validation; open-code responses are self-reviewed and never executed.
+- Added a versioned question bank with offline templates and validation; open-code responses are self-reviewed and never executed.
 - Added local Docker Compose development, root-built same-origin production Docker configuration, deployment guidance, and unit plus API flow coverage.
 - Fixed the root Docker build context so it validates the same question bank used by the API before publishing the UI.
 - Added roving focus and arrow, Home, and End keyboard navigation for answer choices.
@@ -12,3 +12,4 @@
 - Expanded question-bank duplicate detection to catch repeated prompts across topic labels.
 - Saved open-code scratchpad drafts to the signed-in learner's in-flight round for reliable resuming.
 - Added a live scratchpad save status so learners can see pending, saved, and failed drafts.
+- Expanded the bank to version 1.1.0 with close code-practice variants for all six write-method concepts.

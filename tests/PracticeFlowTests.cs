@@ -131,6 +131,17 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
                     var afterReview = await grace.GetFromJsonAsync<JsonElement>("/api/progress");
                     Assert.Equal(1, afterReview.GetProperty("reviewedCodeCards").GetInt32());
                     Assert.Equal(objectiveSolvedCount, afterReview.GetProperty("solvedCards").GetInt32());
+
+                    var retryResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/retry", new { });
+                    Assert.Equal(HttpStatusCode.OK, retryResponse.StatusCode);
+                    using var retryJson = JsonDocument.Parse(await retryResponse.Content.ReadAsStringAsync());
+                    Assert.True(retryJson.RootElement.GetProperty("available").GetBoolean());
+                    var retryQuestionId = retryJson.RootElement.GetProperty("session").GetProperty("currentQuestion").GetProperty("id").GetString()!;
+                    var retryQuestion = bank.Questions.Single(item => item.Id == retryQuestionId);
+                    Assert.NotEqual(question.Id, retryQuestion.Id);
+                    Assert.Equal(question.VariantFamily, retryQuestion.VariantFamily);
+                    Assert.Equal("write-method", retryQuestion.Type);
+                    Assert.True(retryJson.RootElement.GetProperty("session").GetProperty("currentQuestion").GetProperty("draft").ValueKind == JsonValueKind.Null);
                     foundCodeCard = true;
                     break;
                 }

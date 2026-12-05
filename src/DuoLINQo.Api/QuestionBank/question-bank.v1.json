@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.0.0",
+  "bankVersion": "1.1.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -993,6 +993,250 @@
       ],
       "explanation": "Where keeps only values strictly greater than 3. Select multiplies each one by 2, so the output is 14, 18.",
       "referenceSolution": "The result is 14, 18."
+    },
+    {
+      "id": "linq-hard-write-sum-even-under-limit",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "sum-filtered-values",
+      "tags": [
+        "linq",
+        "where",
+        "sum",
+        "edge-case"
+      ],
+      "title": "Sum even values below the limit",
+      "prompt": "Write a method that returns the sum of even values strictly below the supplied limit. Keep the input sequence unchanged.",
+      "code": "static int SumEvenBelow(IEnumerable<int> values, int limit)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Filter for both conditions: even values have a remainder of zero when divided by two, and the limit comparison is strict.",
+        "Sum on an empty filtered sequence returns zero."
+      ],
+      "explanation": "Where keeps values that are even and strictly below the limit. Sum returns zero when nothing matches.",
+      "referenceSolution": "static int SumEvenBelow(IEnumerable<int> values, int limit) => values.Where(value => value % 2 == 0 && value < limit).Sum();",
+      "reviewCriteria": [
+        "Checks that each value is even.",
+        "Excludes a value equal to the limit.",
+        "Returns zero when no values match and leaves the input unchanged."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "values=[2, 4, 5, 10], limit=10",
+          "expected": "6"
+        },
+        {
+          "name": "no match at the boundary",
+          "input": "values=[1, 3, 8, 10], limit=8",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "methods-easy-write-first-positive-index",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "find-first-match",
+      "tags": [
+        "methods",
+        "collections",
+        "loop",
+        "edge-case"
+      ],
+      "title": "Find the first positive value",
+      "prompt": "Write a method that returns the zero-based index of the first positive value in a list, or -1 if none exists.",
+      "code": "static int FirstPositiveIndex(IReadOnlyList<int> values)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Walk the list in its original order and stop at the first value greater than zero.",
+        "Return the index, not the value; return -1 after the loop if nothing matched."
+      ],
+      "explanation": "The loop checks values from index zero onward, so the first positive match returns its zero-based index. A complete search with no match returns -1.",
+      "referenceSolution": "static int FirstPositiveIndex(IReadOnlyList<int> values)\n{\n    for (var index = 0; index < values.Count; index++)\n        if (values[index] > 0) return index;\n    return -1;\n}",
+      "reviewCriteria": [
+        "Checks values in their original order.",
+        "Returns the zero-based index of the first positive value.",
+        "Returns -1 when there is no positive value."
+      ],
+      "referenceCases": [
+        {
+          "name": "first positive match",
+          "input": "[0, -3, 4, 8]",
+          "expected": "2"
+        },
+        {
+          "name": "no positive values",
+          "input": "[-1, 0, -4]",
+          "expected": "-1"
+        }
+      ]
+    },
+    {
+      "id": "methods-hard-write-count-initials",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "count-normalized-values",
+      "tags": [
+        "methods",
+        "dictionary",
+        "strings",
+        "edge-case"
+      ],
+      "title": "Count label initials",
+      "prompt": "Write a method that counts the first letter of each usable label, ignoring case and surrounding whitespace. Ignore null and blank labels.",
+      "code": "static Dictionary<char, int> CountInitials(IEnumerable<string?> labels)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Skip null and whitespace-only labels before trimming or taking an index.",
+        "Trim the label, uppercase its first character, and use that character as the dictionary key."
+      ],
+      "explanation": "After blank labels are skipped, trimming makes the first character meaningful. Converting it to uppercase combines labels such as \"Maple\" and \" maple \" under one key.",
+      "referenceSolution": "static Dictionary<char, int> CountInitials(IEnumerable<string?> labels)\n{\n    var counts = new Dictionary<char, int>();\n    foreach (var label in labels)\n    {\n        if (string.IsNullOrWhiteSpace(label)) continue;\n        var initial = char.ToUpperInvariant(label.Trim()[0]);\n        counts[initial] = counts.GetValueOrDefault(initial) + 1;\n    }\n    return counts;\n}",
+      "reviewCriteria": [
+        "Skips null and whitespace-only labels before indexing.",
+        "Trims each label and normalizes the initial without case.",
+        "Counts repeated initials and returns an empty dictionary when none are usable."
+      ],
+      "referenceCases": [
+        {
+          "name": "trimmed initials",
+          "input": "[\"Maple\", \" maple \", \"Pine\"]",
+          "expected": "M=2, P=1"
+        },
+        {
+          "name": "only blank labels",
+          "input": "[null, \"  \"]",
+          "expected": "empty dictionary"
+        }
+      ]
+    },
+    {
+      "id": "interfaces-hard-write-capped-price-rule",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "interface-rule-contract",
+      "tags": [
+        "interfaces",
+        "methods",
+        "decimal",
+        "edge-case"
+      ],
+      "title": "Apply a capped price rule",
+      "prompt": "Implement Apply so the price is clamped at zero and the discount cannot exceed one quarter of the non-negative price.",
+      "code": "interface IPriceRule { decimal Apply(decimal price, decimal discount); }\nsealed class QuarterLimitRule : IPriceRule\n{\n    public decimal Apply(decimal price, decimal discount)\n    {\n        // Write the method body.\n    }\n}",
+      "hints": [
+        "Clamp the price and discount to zero or greater before comparing them.",
+        "Use Math.Min to cap the discount at one quarter of the safe price."
+      ],
+      "explanation": "The interface requires a public Apply method with the exact decimal signature. Clamping inputs and capping the discount at one quarter keeps the result between zero and the safe price.",
+      "referenceSolution": "public decimal Apply(decimal price, decimal discount)\n{\n    var safePrice = Math.Max(0m, price);\n    var safeDiscount = Math.Max(0m, discount);\n    var cappedDiscount = Math.Min(safeDiscount, safePrice / 4m);\n    return safePrice - cappedDiscount;\n}",
+      "reviewCriteria": [
+        "Keeps the public Apply(decimal, decimal) contract required by the interface.",
+        "Treats a negative price or discount as zero.",
+        "Caps the discount at one quarter of the safe price and returns a non-negative result."
+      ],
+      "referenceCases": [
+        {
+          "name": "discount capped",
+          "input": "price=100, discount=40",
+          "expected": "75"
+        },
+        {
+          "name": "negative discount",
+          "input": "price=100, discount=-2",
+          "expected": "100"
+        },
+        {
+          "name": "negative price",
+          "input": "price=-5, discount=2",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "foundations-medium-write-average-or-zero",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "safe-average",
+      "tags": [
+        "foundations",
+        "methods",
+        "edge-case",
+        "division"
+      ],
+      "title": "Average with an empty fallback",
+      "prompt": "Write a method that returns the average of an integer collection, using zero when it is empty. Keep fractional results.",
+      "code": "static double AverageOrZero(IReadOnlyCollection<int> values)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Check Count before dividing so an empty collection has a defined result.",
+        "Cast the sum or an item to double so fractional averages are preserved."
+      ],
+      "explanation": "Returning zero handles the empty collection without division. Casting before division keeps values such as the average of 2 and 3 at 2.5.",
+      "referenceSolution": "static double AverageOrZero(IReadOnlyCollection<int> values)\n{\n    if (values.Count == 0) return 0;\n    return values.Sum(value => (double)value) / values.Count;\n}",
+      "reviewCriteria": [
+        "Returns zero for an empty collection.",
+        "Avoids division by zero.",
+        "Uses floating-point math for non-empty collections."
+      ],
+      "referenceCases": [
+        {
+          "name": "fractional average",
+          "input": "[2, 3]",
+          "expected": "2.5"
+        },
+        {
+          "name": "empty collection",
+          "input": "[]",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "foundations-hard-write-safe-percent-complete",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "safe-ratio",
+      "tags": [
+        "foundations",
+        "methods",
+        "decimal",
+        "edge-case"
+      ],
+      "title": "Return a completion percentage",
+      "prompt": "Write a method that returns completed as a percentage of total, or null when total is zero. Assume 0 <= completed <= total.",
+      "code": "static decimal? PercentComplete(int completed, int total)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Handle total == 0 before dividing.",
+        "Convert to decimal before multiplying by 100 so the percentage keeps its fractional part."
+      ],
+      "explanation": "A zero total has no defined percentage. Decimal math before scaling avoids integer truncation, so one of four becomes 25 rather than 0.",
+      "referenceSolution": "static decimal? PercentComplete(int completed, int total)\n{\n    if (total == 0) return null;\n    return (decimal)completed * 100m / total;\n}",
+      "reviewCriteria": [
+        "Returns null when total is zero.",
+        "Uses decimal arithmetic before dividing and multiplying by 100.",
+        "Returns 100 when completed equals total and preserves fractional percentages."
+      ],
+      "referenceCases": [
+        {
+          "name": "fractional percent",
+          "input": "completed=1, total=4",
+          "expected": "25"
+        },
+        {
+          "name": "complete",
+          "input": "completed=3, total=3",
+          "expected": "100"
+        },
+        {
+          "name": "zero total",
+          "input": "completed=0, total=0",
+          "expected": "null"
+        }
+      ]
     }
   ]
 }
