@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Increased paused-round guidance to phone-readable type and added contrast checks for the resume card.
+
 - Added a clear paused-round card so learners can resume the saved question without mistaking it for a new set.
 
 - Clarified missed-answer feedback to reinforce that attempts count as practice.

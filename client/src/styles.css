@@ -103,8 +103,8 @@ a { color: inherit; }
 .resume-card { min-height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 12px 0; }
 .resume-card-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .resume-card h2 { margin: 29px 0 11px; font-size: 30px; letter-spacing: -1.3px; line-height: 1.13; }
-.resume-card h2 em { color: #438869; font-family: Georgia, serif; font-weight: 500; }
-.resume-card p { max-width: 390px; margin: 0 0 23px; color: var(--readable-muted); font-size: 12px; line-height: 1.65; }
+.resume-card h2 em { color: #347758; font-family: Georgia, serif; font-weight: 500; }
+.resume-card p { max-width: 390px; margin: 0 0 23px; color: var(--readable-muted); font-size: 13px; line-height: 1.65; }
 .resume-card p b { color: #34443f; font-weight: 700; }
 .play-panel-top { color: var(--readable-muted); }
 .session-size { color: var(--readable-muted); font-size: 9px; font-weight: 800; letter-spacing: .6px; }
@@ -308,6 +308,7 @@ a { color: inherit; }
   .play-panel { padding: 20px 17px 19px; }
   .play-panel h2 { margin-top: 18px; font-size: 24px; }
   .play-panel > p { font-size: 12px; }
+  .resume-card p { font-size: 14px; }
   .topic-grid { gap: 7px; margin-top: 18px; }
   .topic-tile { min-height: 85px; grid-template-columns: 23px 1fr; gap: 3px 7px; padding: 11px 9px; }
   .topic-tile b { font-size: 11px; }.topic-tile small { font-size: 10px; }.topic-tile > i { top: 8px; right: 8px; }
