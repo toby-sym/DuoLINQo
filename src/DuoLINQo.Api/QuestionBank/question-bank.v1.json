@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.10.0",
+  "bankVersion": "1.11.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1387,6 +1387,43 @@
       "referenceSolution": "The output is false, then -1."
     },
     {
+      "id": "methods-hard-fix-out-parameter-default",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "out-parameter-count",
+      "tags": [
+        "methods",
+        "out-parameter",
+        "control-flow",
+        "compiler-error"
+      ],
+      "title": "Assign the out value on a miss",
+      "prompt": "This method fails to compile because index is not assigned when the target is missing. Which change fixes every return path?",
+      "code": "static bool TryFind(int[] values, int target, out int index)\n{\n    for (var i = 0; i < values.Length; i++)\n        if (values[i] == target) { index = i; return true; }\n    return false;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign index = -1 before returning false."
+        },
+        {
+          "id": "b",
+          "text": "Change the parameter from out int to int."
+        },
+        {
+          "id": "c",
+          "text": "Return true after the loop without assigning index."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "An out parameter must be assigned before every method exit.",
+        "The not-found path should assign a sentinel index before returning false."
+      ],
+      "explanation": "The successful path assigns the found index. The missing path also needs an assignment, such as -1, before it returns false.",
+      "referenceSolution": "After the loop, set index = -1; then return false."
+    },
+    {
       "id": "interfaces-hard-predict-explicit-contract",
       "topicId": "interfaces",
       "difficulty": "hard",
@@ -1421,6 +1458,42 @@
       ],
       "explanation": "The variable is typed as IKey, so it can call the explicit IKey.Read implementation. That implementation returns gold.",
       "referenceSolution": "The call prints gold."
+    },
+    {
+      "id": "interfaces-hard-predict-explicit-dispatch",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "explicit-contract-access",
+      "tags": [
+        "interfaces",
+        "explicit-implementation",
+        "dispatch"
+      ],
+      "title": "Compare both interface views",
+      "prompt": "What text appears when one call uses the interface and the other uses the concrete class?",
+      "code": "interface ILabelReader { string Read(); }\nsealed class LabelReader : ILabelReader\n{\n    public string Read() => \"class\";\n    string ILabelReader.Read() => \"contract\";\n}\nILabelReader throughContract = new LabelReader();\nvar throughClass = new LabelReader();\nConsole.WriteLine($\"{throughContract.Read()}, {throughClass.Read()}\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "contract, class"
+        },
+        {
+          "id": "b",
+          "text": "class, contract"
+        },
+        {
+          "id": "c",
+          "text": "class, class"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The class exposes both a public member and an explicit interface implementation.",
+        "The interface-typed variable uses the explicit body; the concrete variable uses the public body."
+      ],
+      "explanation": "The explicit Read implementation is selected through ILabelReader, while the concrete LabelReader variable calls the public Read method.",
+      "referenceSolution": "The output is contract, class."
     },
     {
       "id": "foundations-easy-predict-interpolated-plural",
@@ -1534,6 +1607,43 @@
       "referenceSolution": "The output is true, then 12."
     },
     {
+      "id": "foundations-hard-fix-positive-parse",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "short-circuit-tryparse",
+      "tags": [
+        "foundations",
+        "boolean-logic",
+        "tryparse",
+        "short-circuit"
+      ],
+      "title": "Require a successful positive parse",
+      "prompt": "The input is \"0\", but this method reports it as positive. Which edit fixes the condition?",
+      "code": "static bool IsPositiveInteger(string raw)\n{\n    return int.TryParse(raw, out var value) || value > 0;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use && between TryParse and the positive-value check."
+        },
+        {
+          "id": "b",
+          "text": "Keep || and change the comparison to value >= 0."
+        },
+        {
+          "id": "c",
+          "text": "Remove the TryParse call and compare raw.Length to zero."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Parsing successfully does not mean the parsed number is positive.",
+        "Only check the number when TryParse succeeds, then require value > 0."
+      ],
+      "explanation": "TryParse must succeed and the value must be greater than zero. Short-circuit && expresses both requirements; || accepts zero as positive.",
+      "referenceSolution": "return int.TryParse(raw, out var value) && value > 0;"
+    },
+    {
       "id": "linq-hard-fix-materialized-snapshot",
       "topicId": "linq",
       "difficulty": "hard",
@@ -1569,6 +1679,44 @@
       ],
       "explanation": "The deferred Where query reads from records during the foreach. Materializing the matches first makes a separate snapshot that can be removed from the original list safely.",
       "referenceSolution": "var archived = records.Where(record => record.IsArchived).ToArray();\nforeach (var record in archived)\n    records.Remove(record);"
+    },
+    {
+      "id": "linq-hard-predict-filtered-total",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "sum-filtered-values",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "sum",
+        "boundary"
+      ],
+      "title": "Total the shaped matches",
+      "prompt": "What total is printed?",
+      "code": "var total = new[] { -3, 2, 3, 5 }\n    .Where(value => value >= 3)\n    .Select(value => value * 2)\n    .Sum();\nConsole.WriteLine(total);",
+      "options": [
+        {
+          "id": "a",
+          "text": "16"
+        },
+        {
+          "id": "b",
+          "text": "15"
+        },
+        {
+          "id": "c",
+          "text": "10"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The inclusive filter keeps values of three or greater before shaping them.",
+        "Double 3 and 5, then add those two results."
+      ],
+      "explanation": "Where keeps 3 and 5. Select changes them to 6 and 10, and Sum returns 16.",
+      "referenceSolution": "The output is 16."
     },
     {
       "id": "foundations-medium-fix-remove-matching-values",

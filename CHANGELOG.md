@@ -31,3 +31,4 @@
 - Added two LINQ steady questions about Where, Take, and Select order; LINQ steady now has a full five-card pool with a fill-in retry variant.
 - Added two Methods steady dictionary questions about stored zero values; Methods steady now has a full five-card pool and a fresh same-concept retry.
 - Added a safe list-removal prediction variant; Foundations steady now has a full five-card pool while stretch rounds continue to disclose their shorter pools.
+- Expanded each topic's stretch pool with a reference-checked fifth card; every topic and difficulty now supports a full round, and sparse-round API coverage uses a narrowed test bank.

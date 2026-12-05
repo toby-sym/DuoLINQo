@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.10.0", bank.BankVersion);
-        Assert.Equal(59, bank.Questions.Count);
+        Assert.Equal("1.11.0", bank.BankVersion);
+        Assert.Equal(63, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(23, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(25, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(8, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(14, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(16, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
@@ -140,6 +140,24 @@ public sealed class QuestionBankTests
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
     }
 
+    [Theory]
+    [InlineData("linq")]
+    [InlineData("methods")]
+    [InlineData("interfaces")]
+    [InlineData("foundations")]
+    public void EveryStretchPoolHasEnoughDistinctCardsForAFocusedRound(string topicId)
+    {
+        var bank = LoadBank();
+        var stretch = bank.Questions
+            .Where(question => question.TopicId == topicId && question.Difficulty == "hard")
+            .ToList();
+
+        var selected = SessionPlanner.Select(stretch, [], 5, new Random(12));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+    }
+
     [Fact]
     public void BankValidatorRejectsDuplicatePromptsAcrossTopics()
     {
@@ -213,7 +231,7 @@ public sealed class QuestionBankTests
     public void PlannerUsesTheAvailablePoolWhenItIsSmallerThanFive()
     {
         var bank = LoadBank();
-        var narrowPool = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "hard");
+        var narrowPool = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "hard").Take(4);
         var selected = SessionPlanner.Select(narrowPool, [], 5, new Random(4));
         Assert.Equal(4, selected.Count);
     }
@@ -342,6 +360,17 @@ public sealed class QuestionBankTests
     private sealed class ExplicitKey : IExplicitKey
     {
         string IExplicitKey.Read() => "gold";
+    }
+
+    private interface IDualLabelReader
+    {
+        string Read();
+    }
+
+    private sealed class DualLabelReader : IDualLabelReader
+    {
+        public string Read() => "class";
+        string IDualLabelReader.Read() => "contract";
     }
 
     private interface IStep
@@ -595,6 +624,43 @@ public sealed class QuestionBankTests
         Assert.Equal("1, 3", question.Options.Single(option => option.Id == question.CorrectOptionId).Text);
         Assert.Equal("1, 3", string.Join(", ", values));
     }
+
+    [Fact]
+    public void StretchQuestionReferencesMatchCSharpBehavior()
+    {
+        var bank = LoadBank();
+
+        var filteredTotal = bank.Questions.Single(item => item.Id == "linq-hard-predict-filtered-total");
+        var total = new[] { -3, 2, 3, 5 }
+            .Where(value => value >= 3)
+            .Select(value => value * 2)
+            .Sum();
+        Assert.Equal("a", filteredTotal.CorrectOptionId);
+        Assert.Equal("16", CorrectOptionText(filteredTotal));
+        Assert.Equal(16, total);
+
+        var outParameter = bank.Questions.Single(item => item.Id == "methods-hard-fix-out-parameter-default");
+        Assert.Contains("index = -1", CorrectOptionText(outParameter));
+        Assert.False(TryFind([4, 7, 4], 9, out var missingIndex));
+        Assert.Equal(-1, missingIndex);
+
+        var explicitDispatch = bank.Questions.Single(item => item.Id == "interfaces-hard-predict-explicit-dispatch");
+        IDualLabelReader throughContract = new DualLabelReader();
+        var throughClass = new DualLabelReader();
+        Assert.Equal("a", explicitDispatch.CorrectOptionId);
+        Assert.Equal("contract, class", CorrectOptionText(explicitDispatch));
+        Assert.Equal("contract", throughContract.Read());
+        Assert.Equal("class", throughClass.Read());
+
+        var positiveParse = bank.Questions.Single(item => item.Id == "foundations-hard-fix-positive-parse");
+        Assert.Contains("&&", CorrectOptionText(positiveParse));
+        Assert.False(IsPositiveInteger("0"));
+        Assert.False(IsPositiveInteger("not a number"));
+        Assert.True(IsPositiveInteger("12"));
+    }
+
+    private static bool IsPositiveInteger(string raw) =>
+        int.TryParse(raw, out var value) && value > 0;
 
     private static string? FirstLabel(IEnumerable<string?> labels) =>
         labels.FirstOrDefault(label => !string.IsNullOrWhiteSpace(label));

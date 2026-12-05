@@ -6,7 +6,9 @@ using DuoLINQo.Api.QuestionBank;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DuoLINQo.Api.Tests;
 
@@ -301,9 +303,12 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     {
         var email = $"sparse-{Guid.NewGuid():N}@example.test";
         const string password = "PracticePass2026";
-        var client = factory.CreateClient();
+        using var sparseFactory = new SparsePracticeApiFactory();
+        var client = sparseFactory.CreateClient();
         var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
-        var availableQuestions = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "hard").ToList();
+        bank.Questions = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "hard")
+            .Take(4).ToList();
+        var availableQuestions = bank.Questions;
         Assert.InRange(availableQuestions.Count, 1, 4);
 
         try
@@ -354,14 +359,14 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
         }
         finally
         {
-            await DeleteUser(email);
+            await DeleteUser(email, sparseFactory.Services);
             client.Dispose();
         }
     }
 
-    private async Task DeleteUser(string email)
+    private async Task DeleteUser(string email, IServiceProvider? services = null)
     {
-        await using var scope = factory.Services.CreateAsyncScope();
+        await using var scope = (services ?? factory.Services).CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var user = await users.FindByEmailAsync(email);
         if (user is not null)
@@ -372,4 +377,20 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
 public sealed class PracticeApiFactory : WebApplicationFactory<global::Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Development");
+}
+
+public sealed class SparsePracticeApiFactory : WebApplicationFactory<global::Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<QuestionBankDocument>();
+            var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+            bank.Questions = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "hard")
+                .Take(4).ToList();
+            services.AddSingleton(bank);
+        });
+    }
 }

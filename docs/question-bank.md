@@ -2,7 +2,7 @@
 
 The API loads a static, versioned bank from `src/DuoLINQo.Api/QuestionBank/question-bank.v1.json`. Each card has a stable `id`, `topicId`, `difficulty`, `type`, `variantFamily`, and tags. The bank's `bankVersion` and `schemaVersion` let later batches evolve without making question generation part of normal play.
 
-Bank version 1.10.0 contains 59 cards across LINQ, methods and collections, interfaces, and foundations. Every topic has questions at warm-up, steady, and stretch difficulty. All four card types appear, and every topic-and-concept family has an authored sibling variant for a focused retry. Each topic's warm-up and steady pools have enough distinct cards for a full five-question round. Stretch pools may still contain fewer than five cards; the app says so and uses the cards that exist.
+Bank version 1.11.0 contains 63 cards across LINQ, methods and collections, interfaces, and foundations. Every topic-and-difficulty pool has at least five cards for a full round. All four card types appear, and every topic-and-concept family has an authored sibling variant for a focused retry. If a future filtered pool contains fewer than five cards, the API marks that round as sparse and uses the available cards; the integration suite exercises this with a narrowed test bank.
 
 ## Answer and feedback rules
 
