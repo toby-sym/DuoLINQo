@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.4.0",
+  "bankVersion": "1.5.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1830,6 +1830,80 @@
       ],
       "explanation": "status refers to a ReadyStatus object through IStatus. Reading Label invokes the object's property getter, which returns Ready.",
       "referenceSolution": "Fill the blank with status.Label."
+    },
+    {
+      "id": "methods-easy-predict-contains-case",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "methods-collection-lookup",
+      "tags": [
+        "methods",
+        "collections",
+        "contains",
+        "string-equality"
+      ],
+      "title": "Check the exact label",
+      "prompt": "What value does Contains print for these two labels?",
+      "code": "var labels = new List<string> { \"Maple\", \"Oak\" };\nConsole.WriteLine(labels.Contains(\"maple\"));",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        },
+        {
+          "id": "c",
+          "text": "The call throws because the case differs"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Contains checks whether an equal item exists in the list.",
+        "String equality is case-sensitive by default, so Maple and maple differ."
+      ],
+      "explanation": "No list item equals the lowercase string maple. String equality is case-sensitive by default, so Contains returns false.",
+      "referenceSolution": "Contains returns false."
+    },
+    {
+      "id": "methods-easy-fix-first-label-last-match",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "find-first-match",
+      "tags": [
+        "methods",
+        "collections",
+        "early-return",
+        "search"
+      ],
+      "title": "Return the first usable label",
+      "prompt": "Which edit makes FindFirstLabel return Oak instead of the last match, Pine?",
+      "code": "string? FindFirstLabel(string?[] labels)\n{\n    string? result = null;\n    foreach (var label in labels)\n    {\n        if (!string.IsNullOrWhiteSpace(label))\n            result = label;\n    }\n    return result;\n}\n\nConsole.WriteLine(FindFirstLabel(new string?[] { null, \"Oak\", \"Pine\" }));",
+      "options": [
+        {
+          "id": "a",
+          "text": "Return label inside the if block as soon as it matches."
+        },
+        {
+          "id": "b",
+          "text": "Keep assigning result and return it after the loop."
+        },
+        {
+          "id": "c",
+          "text": "Return labels[0] before the loop."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The loop currently replaces result every time another usable label appears.",
+        "Return as soon as the first nonblank label is found."
+      ],
+      "explanation": "The current loop keeps overwriting result, so it returns the last usable value. Returning inside the matching branch stops at Oak.",
+      "referenceSolution": "Inside the if block, replace result = label with return label."
     }
   ]
 }

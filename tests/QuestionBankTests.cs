@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.4.0", bank.BankVersion);
-        Assert.Equal(48, bank.Questions.Count);
+        Assert.Equal("1.5.0", bank.BankVersion);
+        Assert.Equal(50, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(18, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(19, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(7, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(11, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(12, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
@@ -51,6 +51,20 @@ public sealed class QuestionBankTests
             .ToList();
 
         var selected = SessionPlanner.Select(interfacesWarmup, [], 5, new Random(12));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void MethodsWarmupHasEnoughDistinctCardsForAFocusedRound()
+    {
+        var bank = LoadBank();
+        var methodsWarmup = bank.Questions
+            .Where(question => question.TopicId == "methods" && question.Difficulty == "easy")
+            .ToList();
+
+        var selected = SessionPlanner.Select(methodsWarmup, [], 5, new Random(12));
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
@@ -129,9 +143,9 @@ public sealed class QuestionBankTests
     public void PlannerUsesTheAvailablePoolWhenItIsSmallerThanFive()
     {
         var bank = LoadBank();
-        var narrowPool = bank.Questions.Where(question => question.TopicId == "methods" && question.Difficulty == "easy");
+        var narrowPool = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "easy");
         var selected = SessionPlanner.Select(narrowPool, [], 5, new Random(4));
-        Assert.Equal(3, selected.Count);
+        Assert.Equal(4, selected.Count);
     }
 
     [Fact]
