@@ -412,7 +412,7 @@ describe('the practice feedback loop', () => {
     try {
       render(<App />)
       const user = userEvent.setup()
-      const firstChoice = await screen.findByRole('radio', { name: 'Where' })
+      const firstChoice = await screen.findByRole('radio', { name: /Where/ })
       await user.click(screen.getByRole('button', { name: /Get a hint/ }))
 
       expect(await screen.findByText(hint)).toBeTruthy()
