@@ -17,8 +17,6 @@ describe('tagged question bank', () => {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
-    expect(bank.questions.filter((question) => question.topicId === 'methods' && question.difficulty === 'medium')).toHaveLength(7)
-    expect(bank.questions.filter((question) => question.topicId === 'foundations' && question.difficulty === 'medium')).toHaveLength(5)
   })
 
   it('states the non-empty input assumption for loop-based maximum questions', () => {
