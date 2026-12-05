@@ -167,7 +167,7 @@ const mobileReadableFontSizes = [
   ['.option-card', 14],
   ['.question-prompt', 14],
   ['.code-block', 12],
-  ['.code-workspace textarea', 14],
+  ['.code-workspace textarea', 16],
   ['.kind-label', 12],
   ['.hint-button', 13],
   ['.hint-list p', 13],
