@@ -668,7 +668,7 @@ public sealed class QuestionBankTests
     {
         var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
         Assert.Equal(18, questions.Count);
-        Assert.Equal(7, questions.GroupBy(question => question.VariantFamily).Count());
+        Assert.Equal(8, questions.GroupBy(question => question.VariantFamily).Count());
         Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
         Assert.All(questions, question =>
         {
