@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Move focus into the custom session picker from every opener and return it to the opener when closed.
+
 - Keep the phone code scratchpad at 16px so focusing it does not trigger mobile browser zoom.
 
 - Let keyboard users leave the code scratchpad with Escape followed by Tab while keeping Tab indentation.
