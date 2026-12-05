@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.11')
-    expect(bank.questions).toHaveLength(80)
+    expect(bank.bankVersion).toBe('1.14.12')
+    expect(bank.questions).toHaveLength(84)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -98,6 +98,22 @@ describe('tagged question bank', () => {
     expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('?? "Guest"')
   })
 
+  it('balances the LINQ warm-up with boundary practice and short filter methods', () => {
+    const boundary = bank.questions.find((item) => item.id === 'linq-easy-predict-inclusive-threshold')
+    const boundaryFix = bank.questions.find((item) => item.id === 'linq-easy-fix-inclusive-threshold')
+    const positive = bank.questions.find((item) => item.id === 'linq-easy-write-positive-values')
+    const longWords = bank.questions.find((item) => item.id === 'linq-easy-write-long-words')
+
+    expect(boundary.variantFamily).toBe('linq-inclusive-threshold')
+    expect(boundary.options.find((option) => option.id === boundary.correctOptionId).text).toBe('5, 7')
+    expect(boundaryFix.variantFamily).toBe(boundary.variantFamily)
+    expect(boundaryFix.options.find((option) => option.id === boundaryFix.correctOptionId).text).toContain('>=')
+    expect(positive.type).toBe('write-method')
+    expect(positive.referenceCases).toHaveLength(3)
+    expect(longWords.variantFamily).toBe('linq-filter-method')
+    expect(longWords.referenceCases).toHaveLength(3)
+  })
+
   it('rejects a hint that repeats the correct option case-insensitively', () => {
     const answerLeak = JSON.parse(JSON.stringify(bank))
     const question = answerLeak.questions.find((item) => item.id === 'linq-easy-fill-count-predicate')
@@ -164,7 +180,7 @@ describe('tagged question bank', () => {
 
   it('includes representative and edge reference cases for every open-code prompt', () => {
     const openCode = bank.questions.filter((question) => question.type === 'write-method')
-    expect(openCode).toHaveLength(14)
+    expect(openCode).toHaveLength(16)
     expect(openCode.every((question) => question.reviewCriteria.length >= 2 && question.referenceCases.length >= 2)).toBe(true)
     const familyCounts = Object.groupBy(openCode, (question) => question.variantFamily)
     expect(Object.values(familyCounts).every((family) => family.length >= 2)).toBe(true)

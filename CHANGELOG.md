@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added inclusive-boundary LINQ cards and two short filter methods so LINQ warm-ups can cover all four question styles.
+
 - Return focus to the answer control after the learner reveals the final hint.
 
 - Linked answer groups to their question title and prompt for screen readers.

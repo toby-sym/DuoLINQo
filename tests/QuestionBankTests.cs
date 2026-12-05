@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.11", bank.BankVersion);
-        Assert.Equal(80, bank.Questions.Count);
+        Assert.Equal("1.14.12", bank.BankVersion);
+        Assert.Equal(84, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(35, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(16, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(19, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(20, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -77,6 +77,35 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void LinqWarmupBoundaryAndFilterMethodReferencesHandleEdgeCases()
+    {
+        var bank = LoadBank();
+        var inclusive = bank.Questions.Single(item => item.Id == "linq-easy-predict-inclusive-threshold");
+        var inclusiveFix = bank.Questions.Single(item => item.Id == "linq-easy-fix-inclusive-threshold");
+        var positive = bank.Questions.Single(item => item.Id == "linq-easy-write-positive-values");
+        var longWords = bank.Questions.Single(item => item.Id == "linq-easy-write-long-words");
+
+        Assert.Equal("5, 7", CorrectOptionText(inclusive));
+        Assert.Contains(">=", CorrectOptionText(inclusiveFix));
+        var passing = new[] { 3, 5, 7 }.Where(score => score >= 5).ToArray();
+        var above = new[] { 3, 5, 7 }.Where(score => score > 5).ToArray();
+        Assert.Equal(new[] { 5, 7 }, passing);
+        Assert.Equal(new[] { 7 }, above);
+
+        Assert.Equal("write-method", positive.Type);
+        var source = new[] { -2, 0, 4 };
+        Assert.Equal(new[] { 4 }, source.Where(value => value > 0).ToArray());
+        Assert.Equal(new[] { -2, 0, 4 }, source);
+        Assert.Empty(Array.Empty<int>().Where(value => value > 0));
+
+        Assert.Equal("write-method", longWords.Type);
+        var words = new[] { "oak", "maple", "elm" };
+        Assert.Equal(new[] { "maple" }, words.Where(word => word.Length > 3).ToArray());
+        Assert.Empty(Array.Empty<string>().Where(word => word.Length > 3));
+        Assert.Equal(new[] { "cedar" }, new[] { "elm", "cedar" }.Where(word => word.Length > 3).ToArray());
+    }
+
+    [Fact]
     public void EveryFocusedConceptHasAnUnseenSiblingAtTheSameDifficulty()
     {
         var bank = LoadBank();
@@ -99,7 +128,8 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
     }
 
     [Fact]

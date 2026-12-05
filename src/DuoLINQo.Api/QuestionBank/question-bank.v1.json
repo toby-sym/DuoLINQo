@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.11",
+  "bankVersion": "1.14.12",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3040,6 +3040,169 @@
       ],
       "explanation": "The member access name.Length throws when name is null. The ?? operator returns its right side only for a null left value, so the corrected expression safely prints Guest.",
       "referenceSolution": "Use `Console.WriteLine(name ?? \"Guest\");`."
+    },
+    {
+      "id": "linq-easy-predict-inclusive-threshold",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-inclusive-threshold",
+      "tags": [
+        "linq",
+        "where",
+        "predicate",
+        "boundary"
+      ],
+      "title": "Keep the value at five",
+      "prompt": "Which values remain in accepted?",
+      "code": "var accepted = new[] { 3, 5, 7 }.Where(score => score >= 5);",
+      "options": [
+        {
+          "id": "a",
+          "text": "5, 7"
+        },
+        {
+          "id": "b",
+          "text": "7"
+        },
+        {
+          "id": "c",
+          "text": "3, 5, 7"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Compare each value with the threshold, including the one that equals it.",
+        "The predicate uses an inclusive lower bound."
+      ],
+      "explanation": "The >= predicate keeps 5 and 7; 3 is below the threshold.",
+      "referenceSolution": "accepted contains 5, 7."
+    },
+    {
+      "id": "linq-easy-fix-inclusive-threshold",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "linq-inclusive-threshold",
+      "tags": [
+        "linq",
+        "where",
+        "predicate",
+        "boundary"
+      ],
+      "title": "Keep the minimum score",
+      "prompt": "A score of five is allowed, but this filter leaves it out. Which edit matches that rule?",
+      "code": "var passing = scores.Where(score => score > 5);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change > to >= in the predicate."
+        },
+        {
+          "id": "b",
+          "text": "Replace Where with Select."
+        },
+        {
+          "id": "c",
+          "text": "Sort the scores before filtering."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A score equal to the limit must remain in the result.",
+        "The current comparison is strict, so equality is excluded."
+      ],
+      "explanation": "The > comparison drops a score equal to five. Using >= keeps five and every larger score.",
+      "referenceSolution": "Use scores.Where(score => score >= 5)."
+    },
+    {
+      "id": "linq-easy-write-positive-values",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "linq-filter-method",
+      "tags": [
+        "linq",
+        "where",
+        "predicate",
+        "write-method"
+      ],
+      "title": "Return only positive values",
+      "prompt": "Write a method that returns the positive values in order without changing the input.",
+      "code": "static IEnumerable<int> PositiveValues(IEnumerable<int> values)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Keep each source item when a condition is true.",
+        "Use a predicate that compares each value with zero."
+      ],
+      "explanation": "Where keeps the original values whose predicate is true. A strict comparison excludes zero and leaves the source unchanged.",
+      "referenceSolution": "static IEnumerable<int> PositiveValues(IEnumerable<int> values) => values.Where(value => value > 0);",
+      "reviewCriteria": [
+        "Keeps only values strictly greater than zero.",
+        "Preserves the order of matching values.",
+        "Does not change the input sequence."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "values=[-2,0,4]",
+          "expected": "[4]"
+        },
+        {
+          "name": "empty sequence",
+          "input": "values=[]",
+          "expected": "[]"
+        },
+        {
+          "name": "zero boundary",
+          "input": "values=[0,3]",
+          "expected": "[3]"
+        }
+      ]
+    },
+    {
+      "id": "linq-easy-write-long-words",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "linq-filter-method",
+      "tags": [
+        "linq",
+        "where",
+        "predicate",
+        "strings",
+        "write-method"
+      ],
+      "title": "Return words above a length",
+      "prompt": "Write a method that returns words longer than the supplied limit in their original order.",
+      "code": "static IEnumerable<string> LongerThan(IEnumerable<string> words, int minimumLength)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "The result should contain original strings, not a true-or-false sequence.",
+        "Use the length check as the predicate for filtering."
+      ],
+      "explanation": "Where preserves each original word when its length is strictly above minimumLength. Words at the limit are excluded.",
+      "referenceSolution": "static IEnumerable<string> LongerThan(IEnumerable<string> words, int minimumLength) => words.Where(word => word.Length > minimumLength);",
+      "reviewCriteria": [
+        "Keeps only words with Length greater than minimumLength.",
+        "Excludes words whose length equals the limit.",
+        "Preserves the order of matching words."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed word lengths",
+          "input": "words=[\"oak\",\"maple\",\"elm\"], minimumLength=3",
+          "expected": "[\"maple\"]"
+        },
+        {
+          "name": "empty sequence",
+          "input": "words=[], minimumLength=3",
+          "expected": "[]"
+        },
+        {
+          "name": "length boundary",
+          "input": "words=[\"elm\",\"cedar\"], minimumLength=3",
+          "expected": "[\"cedar\"]"
+        }
+      ]
     }
   ]
 }
