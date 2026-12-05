@@ -129,6 +129,7 @@ function App() {
   const nextQuestionButtonRef = useRef(null)
   const completeHeadingRef = useRef(null)
   const pickerTriggerRef = useRef(null)
+  const pickerCloseButtonRef = useRef(null)
 
   const current = session?.currentQuestion
   const roundPercent = session?.total ? Math.round((session.position - (current ? 1 : 0)) / session.total * 100) : 0
@@ -169,6 +170,10 @@ function App() {
     setCodeDraft(current?.feedback?.submittedCode || current?.draft || '')
     setDraftSaveState(current?.draft != null || current?.feedback?.submittedCode ? 'saved' : 'idle')
   }, [current?.id, current?.draft, current?.feedback?.submittedCode])
+
+  useLayoutEffect(() => {
+    if (showPicker) pickerCloseButtonRef.current?.focus()
+  }, [showPicker])
 
   useLayoutEffect(() => {
     const selection = pendingEditorSelection.current
@@ -744,7 +749,7 @@ function App() {
                     <button className="text-button custom-link" onClick={(event) => { pickerTriggerRef.current = event.currentTarget; setSelectedTopics(TOPICS.map((topic) => topic.id)); setShowPicker((open) => !open) }} aria-controls="session-picker" aria-expanded={showPicker}>Make my own <span>⌄</span></button>
                   </div>
                   <div id="session-picker" className="picker-panel" role="region" aria-labelledby="session-picker-title" onKeyDown={handlePickerKeyDown} hidden={!showPicker}>
-                    <div className="picker-title"><b id="session-picker-title">Make a small set</b><button aria-label="Close session picker" onClick={closePicker}>×</button></div>
+                    <div className="picker-title"><b id="session-picker-title">Make a small set</b><button ref={pickerCloseButtonRef} aria-label="Close session picker" onClick={closePicker}>×</button></div>
                     <p>Pick one or more topics and a level. Narrow filters may return fewer than five questions; the set will say when the pool is small.</p>
                     <fieldset className="topic-picker"><legend>TOPICS</legend><div className="picker-topics">{TOPICS.map((topic) => <label key={topic.id} className={selectedTopics.includes(topic.id) ? 'checked' : ''}><input type="checkbox" checked={selectedTopics.includes(topic.id)} onChange={() => toggleTopic(topic.id)} /><span className={`topic-icon tone-${topic.tone}`}>{topic.icon}</span>{topic.name}</label>)}</div></fieldset>
                     {selectedTopics.length === 0 && <p className="picker-empty-state" role="status">Choose at least one topic to build your set.</p>}
