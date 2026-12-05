@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.27", bank.BankVersion);
-        Assert.Equal(106, bank.Questions.Count);
+        Assert.Equal("1.14.28", bank.BankVersion);
+        Assert.Equal(108, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(39, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(20, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(23, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(21, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(24, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -109,6 +109,30 @@ public sealed class QuestionBankTests
         Assert.Equal("violet", question.Options.Single(option => option.Id == question.CorrectOptionId).Text);
         Assert.Equal("violet", colors[colors.Length - 1]);
         Assert.Equal("violet", singleColor[singleColor.Length - 1]);
+    }
+
+    [Fact]
+    public void RemainderAndParityCardsMatchPositiveAndNegativeCSharpReferences()
+    {
+        var bank = LoadBank();
+        var remainder = bank.Questions.Single(item => item.Id == "foundations-easy-fill-remainder");
+        var parity = bank.Questions.Single(item => item.Id == "foundations-easy-fix-negative-parity");
+
+        Assert.Equal("foundations-integer-remainder", remainder.VariantFamily);
+        Assert.Equal(remainder.VariantFamily, parity.VariantFamily);
+        Assert.Equal("%", CorrectOptionText(remainder));
+        Assert.Equal(2, 17 % 5);
+
+        Assert.Equal("zero-remainder", parity.CorrectOptionId);
+        Assert.Equal("value % 2 == 0", CorrectOptionText(parity));
+        Assert.Equal(-1, -5 % 2);
+        Assert.Equal(1, 5 % 2);
+        Assert.True(IsEven(-6));
+        Assert.False(IsEven(-5));
+        Assert.True(IsEven(4));
+        Assert.False(IsEven(5));
+
+        static bool IsEven(int value) => value % 2 == 0;
     }
 
     [Fact]
