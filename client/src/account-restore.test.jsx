@@ -245,6 +245,52 @@ describe('account restoration', () => {
     }
   })
 
+  it('keeps the active draft and account when saving before sign-out fails', async () => {
+    const errorMessage = 'The draft save was interrupted.'
+    const draftCode = 'public int Count() => 3;'
+    const events = []
+    const fetchMock = vi.fn((path, options) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
+        id: 'failed-save-session', difficulty: 'easy', topicIds: ['methods'], position: 1, total: 1,
+        completed: false,
+        currentQuestion: {
+          id: 'failed-save-question', topicId: 'methods', topicName: 'Methods & collections', difficulty: 'easy',
+          type: 'write-method', title: 'Keep this draft', prompt: 'Write a method.', code: '',
+          options: [], hintsAvailable: 0, hintsUsed: 0, hintsRevealed: [], hasResponse: false, feedback: null,
+        },
+      } }))
+      if (path === '/api/sessions/failed-save-session/draft') {
+        events.push({ type: 'draft', body: options.body })
+        return Promise.reject(new Error(errorMessage))
+      }
+      if (path === '/api/auth/logout') {
+        events.push({ type: 'logout' })
+        return Promise.resolve(response({ authenticated: false }))
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const editor = await screen.findByLabelText('Your C# method attempt')
+      const user = userEvent.setup()
+      await user.type(editor, draftCode)
+      await user.click(screen.getByRole('button', { name: 'Sign out' }))
+
+      const alert = await screen.findByRole('alert')
+      expect(alert.textContent).toContain(errorMessage)
+      expect(screen.getByText('ada@example.test')).toBeTruthy()
+      expect(screen.getByLabelText('Your C# method attempt').value).toBe(draftCode)
+      expect(events).toEqual([{ type: 'draft', body: JSON.stringify({ code: draftCode }) }])
+      expect(fetchMock.mock.calls.some(([path]) => path === '/api/auth/logout')).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('hides prior account progress and attempt history after sign-out', async () => {
     const privateTitle = 'Private Ada question'
     const privateExplanation = 'Private explanation from Ada’s attempt.'
