@@ -14,7 +14,20 @@ function normalizeChoice(value) {
 function repeatsAnswerWords(hint, answer) {
   const answerWords = answer.toLocaleLowerCase('en').match(/[a-z0-9]+/g) || []
   const hintWords = hint.toLocaleLowerCase('en').match(/[a-z0-9]+/g) || []
-  if (answerWords.length === 0 || (answerWords.length === 1 && answerWords[0].length === 1 && !/^\d+$/.test(answerWords[0]))) return false
+  if (answerWords.length === 0) {
+    const symbol = answer.trim().toLocaleLowerCase('en')
+    if (symbol.length < 2 || /[a-z0-9]/i.test(symbol)) return false
+    const normalizedHint = hint.toLocaleLowerCase('en')
+    let matchIndex = normalizedHint.indexOf(symbol)
+    while (matchIndex >= 0) {
+      const before = normalizedHint[matchIndex - 1] || ''
+      const after = normalizedHint[matchIndex + symbol.length] || ''
+      if (!/[a-z0-9]/i.test(before) && !/[a-z0-9]/i.test(after)) return true
+      matchIndex = normalizedHint.indexOf(symbol, matchIndex + 1)
+    }
+    return false
+  }
+  if (answerWords.length === 1 && answerWords[0].length === 1 && !/^\d+$/.test(answerWords[0])) return false
   for (let index = 0; index <= hintWords.length - answerWords.length; index++) {
     if (answerWords.every((word, wordIndex) => hintWords[index + wordIndex] === word)) return true
   }

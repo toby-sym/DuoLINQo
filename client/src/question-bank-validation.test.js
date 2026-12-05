@@ -207,6 +207,18 @@ describe('tagged question bank', () => {
     expect(validateQuestionBank(answerLeak).some((error) => error.includes('a hint repeats the correct choice'))).toBe(true)
   })
 
+  it('rejects hints that repeat symbolic correct operators', () => {
+    const answerLeaks = structuredClone(bank)
+    const memberAccess = answerLeaks.questions.find((item) => item.id === 'foundations-medium-fill-null-conditional')
+    const conjunction = answerLeaks.questions.find((item) => item.id === 'methods-hard-fill-positive-price')
+    memberAccess.hints[1] = 'Use ?. when the receiver may be null.'
+    conjunction.hints[1] = 'Use && when both conditions must pass.'
+
+    const errors = validateQuestionBank(answerLeaks)
+    expect(errors).toContain(`${memberAccess.id}: a hint repeats the correct choice.`)
+    expect(errors).toContain(`${conjunction.id}: a hint repeats the correct choice.`)
+  })
+
   it('keeps the LINQ predicate hint from repeating its answer word', () => {
     const question = bank.questions.find((item) => item.id === 'linq-easy-fill-count-predicate')
     expect(question.title).not.toMatch(/\bCount\b/i)

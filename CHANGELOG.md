@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Extended question-bank validation to catch symbolic answer tokens repeated in hints.
+
 - Added a medium foundations family for null-conditional member access, with blank and output-prediction variants.
 
 - Reworded the safe list-removal hint so it guides learners toward a predicate operation without naming the answer method.
