@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { nextOptionIndex } from './option-keyboard.js'
+import { applyCodeIndentation } from './code-editor-indentation.js'
 import { createDraftSaveQueue } from './draft-save-queue.js'
 import { chooseRandomTopics } from './random-topics.js'
 
@@ -121,6 +122,7 @@ function App() {
   const questionHeadingRef = useRef(null)
   const answerOptionsRef = useRef(null)
   const codeEditorRef = useRef(null)
+  const pendingEditorSelection = useRef(null)
   const pendingFinalHintFocus = useRef(null)
   const feedbackRef = useRef(null)
   const nextQuestionButtonRef = useRef(null)
@@ -166,6 +168,14 @@ function App() {
     setCodeDraft(current?.feedback?.submittedCode || current?.draft || '')
     setDraftSaveState(current?.draft != null || current?.feedback?.submittedCode ? 'saved' : 'idle')
   }, [current?.id, current?.draft, current?.feedback?.submittedCode])
+
+  useLayoutEffect(() => {
+    const selection = pendingEditorSelection.current
+    if (!selection) return
+    pendingEditorSelection.current = null
+    const editor = codeEditorRef.current
+    if (editor && !editor.disabled) editor.setSelectionRange(selection.start, selection.end)
+  }, [codeDraft])
 
   useEffect(() => {
     if (!session?.id || current?.type !== 'write-method' || current.hasResponse || draftSaveState !== 'pending') return undefined
@@ -497,6 +507,16 @@ function App() {
     pickerTriggerRef.current?.focus()
   }
 
+  function handleCodeEditorKeyDown(event) {
+    if (event.key !== 'Tab' || event.isComposing) return
+    event.preventDefault()
+    const editor = event.currentTarget
+    const edit = applyCodeIndentation(editor.value, editor.selectionStart, editor.selectionEnd, event.shiftKey)
+    if (edit.value === editor.value) return
+    pendingEditorSelection.current = { start: edit.selectionStart, end: edit.selectionEnd }
+    updateCodeDraft(edit.value)
+  }
+
   function updateCodeDraft(value) {
     draftRevision.current += 1
     setCodeDraft(value)
@@ -603,7 +623,7 @@ function App() {
             {current.type === 'write-method' ? (
               <div className="code-workspace">
                 <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>DRAFT SAVES WITH THIS ROUND</span></div>
-                <textarea ref={codeEditorRef} aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={busy || current.hasResponse} spellCheck="false" />
+                <textarea ref={codeEditorRef} aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} onKeyDown={handleCodeEditorKeyDown} placeholder="Write a first pass here…" disabled={busy || current.hasResponse} spellCheck="false" />
                 <div className="editor-note"><span aria-hidden="true">↳</span><span>Drafts save as you work. Your code is never executed here.</span><span className={`draft-save-status ${draftSaveState}`} role="status" aria-live="polite">{draftSaveMessage(draftSaveState)}</span></div>
               </div>
             ) : (

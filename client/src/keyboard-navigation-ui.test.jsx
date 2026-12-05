@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -72,6 +72,61 @@ describe('answer keyboard navigation in the practice UI', () => {
       expect(document.activeElement).toBe(third)
       expect(third.getAttribute('aria-checked')).toBe('true')
       expect(fetchMock.mock.calls.some(([path]) => path.includes('/answer'))).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('indents and dedents code with Tab without leaving the scratchpad', async () => {
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
+        id: 'indent-session',
+        difficulty: 'medium',
+        topicIds: ['methods'],
+        position: 1,
+        total: 1,
+        completed: false,
+        currentQuestion: {
+          id: 'indent-question',
+          topicId: 'methods',
+          topicName: 'Methods & collections',
+          difficulty: 'medium',
+          type: 'write-method',
+          title: 'Indent the method body',
+          prompt: 'Write a method body.',
+          code: 'static int Count()',
+          options: [],
+          hintsAvailable: 0,
+          hintsUsed: 0,
+          hintsRevealed: [],
+          hasResponse: false,
+          feedback: null,
+          draft: null,
+        },
+      } }))
+      if (path === '/api/sessions/indent-session/draft') return Promise.resolve(response(null, 204))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const editor = await screen.findByRole('textbox', { name: 'Your C# method attempt' })
+      fireEvent.change(editor, { target: { value: 'return 1;' } })
+      editor.focus()
+      editor.setSelectionRange(0, 0)
+
+      fireEvent.keyDown(editor, { key: 'Tab' })
+      await waitFor(() => expect(editor.value).toBe('    return 1;'))
+      await waitFor(() => expect(editor.selectionStart).toBe(4))
+      expect(document.activeElement).toBe(editor)
+
+      fireEvent.keyDown(editor, { key: 'Tab', shiftKey: true })
+      await waitFor(() => expect(editor.value).toBe('return 1;'))
+      await waitFor(() => expect(editor.selectionStart).toBe(0))
+      expect(document.activeElement).toBe(editor)
     } finally {
       vi.unstubAllGlobals()
     }

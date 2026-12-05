@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add four-space Tab indent and Shift+Tab dedent to the C# scratchpad, including selected lines.
+
 - Pausing a round now waits for a pending method draft to save and keeps the editor open if saving fails.
 
 - Added paired hard foundations practice that distinguishes widening from checked overflow detection, with maximum-value reference coverage.
