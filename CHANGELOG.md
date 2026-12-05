@@ -26,3 +26,4 @@
 - Expanded the offline LINQ question family with four reference-checked variants, giving LINQ warm-up a full five-card focused round.
 - Added three foundational interface cards, bringing that topic's warm-up pool to a full five-card round with output prediction, filling, and bug fixing.
 - Added two methods-and-collections warm-up cards, completing its five-card pool while retaining prediction, filling, bug fixing, and code-writing practice.
+- Added a nonempty-average code prompt for Foundations warm-up; all four topic warm-up pools now support full five-question rounds.

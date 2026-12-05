@@ -303,7 +303,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
         const string password = "PracticePass2026";
         var client = factory.CreateClient();
         var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
-        var availableQuestions = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "easy").ToList();
+        var availableQuestions = bank.Questions.Where(question => question.TopicId == "methods" && question.Difficulty == "medium").ToList();
         Assert.InRange(availableQuestions.Count, 1, 4);
 
         try
@@ -312,8 +312,8 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
             var start = await client.PostAsJsonAsync("/api/sessions", new
             {
-                topicIds = new[] { "foundations" },
-                difficulty = "easy"
+                topicIds = new[] { "methods" },
+                difficulty = "medium"
             });
             Assert.Equal(HttpStatusCode.Created, start.StatusCode);
             using var startJson = JsonDocument.Parse(await start.Content.ReadAsStringAsync());
@@ -327,8 +327,8 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
                 var liveSession = await client.GetFromJsonAsync<JsonElement>($"/api/sessions/{sessionId}");
                 var current = liveSession.GetProperty("currentQuestion");
                 var question = bank.Questions.Single(item => item.Id == current.GetProperty("id").GetString());
-                Assert.Equal("foundations", question.TopicId);
-                Assert.Equal("easy", question.Difficulty);
+                Assert.Equal("methods", question.TopicId);
+                Assert.Equal("medium", question.Difficulty);
 
                 if (question.Type == "write-method")
                 {

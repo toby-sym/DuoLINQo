@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.5.0",
+  "bankVersion": "1.6.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1904,6 +1904,50 @@
       ],
       "explanation": "The current loop keeps overwriting result, so it returns the last usable value. Returning inside the matching branch stops at Oak.",
       "referenceSolution": "Inside the if block, replace result = label with return label."
+    },
+    {
+      "id": "foundations-easy-write-average-nonempty",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "safe-average",
+      "tags": [
+        "foundations",
+        "methods",
+        "collections",
+        "numeric"
+      ],
+      "title": "Average a nonempty list",
+      "prompt": "Implement Average for a list the caller guarantees is nonempty. Return its arithmetic mean as a double.",
+      "code": "static class Stats\n{\n    public static double Average(IReadOnlyList<int> values)\n    {\n        // Write the method body.\n    }\n}",
+      "hints": [
+        "Add every value and divide by the number of values.",
+        "Convert to double before division so an average such as 1.5 is preserved."
+      ],
+      "explanation": "The caller guarantees at least one value, so sum divided by Count is defined. Casting before division keeps the mean of [1, 2] at 1.5.",
+      "referenceSolution": "public static double Average(IReadOnlyList<int> values)\n{\n    return values.Sum() / (double)values.Count;\n}",
+      "reviewCriteria": [
+        "Keeps the public static double Average(IReadOnlyList<int> values) signature.",
+        "Adds all values and divides by values.Count.",
+        "Converts to double before division so fractional averages are not truncated."
+      ],
+      "referenceCases": [
+        {
+          "name": "whole average",
+          "input": "[2, 4, 6]",
+          "expected": "4"
+        },
+        {
+          "name": "fractional average",
+          "input": "[1, 2]",
+          "expected": "1.5"
+        },
+        {
+          "name": "single value",
+          "input": "[7]",
+          "expected": "7"
+        }
+      ]
     }
   ]
 }

@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.5.0", bank.BankVersion);
-        Assert.Equal(50, bank.Questions.Count);
+        Assert.Equal("1.6.0", bank.BankVersion);
+        Assert.Equal(51, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(12, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(13, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(19, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(7, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -65,6 +65,20 @@ public sealed class QuestionBankTests
             .ToList();
 
         var selected = SessionPlanner.Select(methodsWarmup, [], 5, new Random(12));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void FoundationsWarmupHasEnoughDistinctCardsForAFocusedRound()
+    {
+        var bank = LoadBank();
+        var foundationsWarmup = bank.Questions
+            .Where(question => question.TopicId == "foundations" && question.Difficulty == "easy")
+            .ToList();
+
+        var selected = SessionPlanner.Select(foundationsWarmup, [], 5, new Random(12));
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
@@ -143,9 +157,9 @@ public sealed class QuestionBankTests
     public void PlannerUsesTheAvailablePoolWhenItIsSmallerThanFive()
     {
         var bank = LoadBank();
-        var narrowPool = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "easy");
+        var narrowPool = bank.Questions.Where(question => question.TopicId == "methods" && question.Difficulty == "medium");
         var selected = SessionPlanner.Select(narrowPool, [], 5, new Random(4));
-        Assert.Equal(4, selected.Count);
+        Assert.Equal(3, selected.Count);
     }
 
     [Fact]
@@ -325,6 +339,14 @@ public sealed class QuestionBankTests
         Assert.Equal(1.5d, Average([1, 2]));
         Assert.Equal("null", averageQuestion.ReferenceCases[1].Expected);
         Assert.Null(Average([]));
+
+        var nonEmptyAverageQuestion = bank.Questions.Single(question => question.Id == "foundations-easy-write-average-nonempty");
+        Assert.Equal("4", nonEmptyAverageQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(4d, Average([2, 4, 6]));
+        Assert.Equal("1.5", nonEmptyAverageQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(1.5d, Average([1, 2]));
+        Assert.Equal("7", nonEmptyAverageQuestion.ReferenceCases[2].Expected);
+        Assert.Equal(7d, Average([7]));
 
         var averageZeroQuestion = bank.Questions.Single(question => question.Id == "foundations-medium-write-average-or-zero");
         Assert.Equal("2.5", averageZeroQuestion.ReferenceCases[0].Expected);
