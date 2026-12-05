@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an escaped-brace interpolation question with a reference behavior check.
+
 - Added a third zero-based-index card that practices finding the final item with `Length - 1`.
 
 - Fixed the session counter label for focused one-question retries.

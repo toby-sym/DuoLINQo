@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.4",
+  "bankVersion": "1.14.5",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1536,6 +1536,43 @@
       ],
       "explanation": "The interpolated string inserts 3 and adds s because count is not 1. The printed text is 3 items.",
       "referenceSolution": "The output is 3 items."
+    },
+    {
+      "id": "foundations-easy-predict-escaped-interpolation-braces",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "string-interpolation",
+      "tags": [
+        "foundations",
+        "strings",
+        "interpolation",
+        "escaped-braces"
+      ],
+      "title": "Print braces around a value",
+      "prompt": "Which line is printed, including the literal braces?",
+      "code": "var count = 3;\nConsole.WriteLine($\"{{{count}}} files\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 files"
+        },
+        {
+          "id": "b",
+          "text": "{3} files"
+        },
+        {
+          "id": "c",
+          "text": "{{3}} files"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Double braces in an interpolated string produce one literal brace.",
+        "The outside brace pairs are escaped, while count is still an evaluated expression."
+      ],
+      "explanation": "The doubled outer braces print literal braces, and {count} inserts 3. The output is {3} files.",
+      "referenceSolution": "The output is {3} files."
     },
     {
       "id": "foundations-easy-fix-index-last-item",

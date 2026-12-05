@@ -14,11 +14,11 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.4", bank.BankVersion);
-        Assert.Equal(67, bank.Questions.Count);
+        Assert.Equal("1.14.5", bank.BankVersion);
+        Assert.Equal(68, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(29, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(30, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(8, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(16, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
@@ -41,6 +41,19 @@ public sealed class QuestionBankTests
         Assert.Equal("violet", question.Options.Single(option => option.Id == question.CorrectOptionId).Text);
         Assert.Equal("violet", colors[colors.Length - 1]);
         Assert.Equal("violet", singleColor[singleColor.Length - 1]);
+    }
+
+    [Fact]
+    public void EscapedBracesRemainVisibleAroundAnInterpolatedValue()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.Single(item => item.Id == "foundations-easy-predict-escaped-interpolation-braces");
+        var count = 3;
+
+        Assert.Equal("b", question.CorrectOptionId);
+        Assert.Equal("{3} files", question.Options.Single(option => option.Id == question.CorrectOptionId).Text);
+        Assert.Equal("{3} files", $"{{{count}}} files");
+        Assert.Equal("{}", $"{{}}");
     }
 
     [Fact]
