@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.15')
-    expect(bank.questions).toHaveLength(90)
+    expect(bank.bankVersion).toBe('1.14.16')
+    expect(bank.questions).toHaveLength(92)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -88,6 +88,22 @@ describe('tagged question bank', () => {
     expect(priceMethod.type).toBe('write-method')
     expect(priceMethod.variantFamily).toBe(scoreMethod.variantFamily)
     expect(priceMethod.referenceCases[2].expected).toContain('=0')
+  })
+
+  it('covers grouped counting and summing with hard LINQ blanks', () => {
+    const counts = bank.questions.find((item) => item.id === 'linq-hard-fill-group-count')
+    const totals = bank.questions.find((item) => item.id === 'linq-hard-fill-group-points')
+
+    expect(counts.type).toBe('fill-blank')
+    expect(counts.variantFamily).toBe('linq-grouped-aggregates')
+    expect(counts.code).toContain('group.___()')
+    expect(counts.options.find((option) => option.id === counts.correctOptionId).text).toBe('Count')
+    expect(counts.hints.every((hint) => !/\bCount\b/i.test(hint))).toBe(true)
+    expect(totals.type).toBe('fill-blank')
+    expect(totals.variantFamily).toBe(counts.variantFamily)
+    expect(totals.code).toContain('group.___(submission => submission.Points)')
+    expect(totals.options.find((option) => option.id === totals.correctOptionId).text).toBe('Sum')
+    expect(totals.hints.every((hint) => !/\bSum\b/i.test(hint))).toBe(true)
   })
 
   it('offers interface-member methods with alternate implementations', () => {

@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.15", bank.BankVersion);
-        Assert.Equal(90, bank.Questions.Count);
+        Assert.Equal("1.14.16", bank.BankVersion);
+        Assert.Equal(92, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(12, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(14, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(20, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -154,6 +154,39 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void HardLinqGroupAggregatesHandleRepeatedAndEmptyGroups()
+    {
+        var bank = LoadBank();
+        var countsQuestion = bank.Questions.Single(item => item.Id == "linq-hard-fill-group-count");
+        var totalsQuestion = bank.Questions.Single(item => item.Id == "linq-hard-fill-group-points");
+
+        Assert.Equal("linq-grouped-aggregates", countsQuestion.VariantFamily);
+        Assert.Equal("Count", CorrectOptionText(countsQuestion));
+        Assert.Equal("linq-grouped-aggregates", totalsQuestion.VariantFamily);
+        Assert.Equal("Sum", CorrectOptionText(totalsQuestion));
+
+        var requests = new[] { (Region: "north", Id: 1), (Region: "south", Id: 2), (Region: "north", Id: 3) };
+        var counts = requests.GroupBy(request => request.Region)
+            .ToDictionary(group => group.Key, group => group.Count());
+        Assert.Equal(2, counts["north"]);
+        Assert.Equal(1, counts["south"]);
+        var emptyCounts = Array.Empty<(string Region, int Id)>()
+            .GroupBy(request => request.Region)
+            .ToDictionary(group => group.Key, group => group.Count());
+        Assert.Equal(0, emptyCounts.Count);
+
+        var submissions = new[] { (Team: "red", Points: 4), (Team: "blue", Points: 3), (Team: "red", Points: 7) };
+        var totals = submissions.GroupBy(submission => submission.Team)
+            .ToDictionary(group => group.Key, group => group.Sum(submission => submission.Points));
+        Assert.Equal(11, totals["red"]);
+        Assert.Equal(3, totals["blue"]);
+        var emptyTotals = Array.Empty<(string Team, int Points)>()
+            .GroupBy(submission => submission.Team)
+            .ToDictionary(group => group.Key, group => group.Sum(submission => submission.Points));
+        Assert.Equal(0, emptyTotals.Count);
+    }
+
+    [Fact]
     public void EasyInterfaceMethodVariantsUseTheSuppliedContract()
     {
         var bank = LoadBank();
@@ -227,6 +260,27 @@ public sealed class QuestionBankTests
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
+    }
+
+    [Fact]
+    public void LinqStretchHasEnoughConceptsAndStylesForAFocusedRound()
+    {
+        var bank = LoadBank();
+        var linqStretch = bank.Questions
+            .Where(question => question.TopicId == "linq" && question.Difficulty == "hard")
+            .ToList();
+
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(linqStretch, [], 5, new Random(seed)))
+            .ToList();
+
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }

@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.15",
+  "bankVersion": "1.14.16",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3471,6 +3471,80 @@
           "expected": "\"Hello, !\""
         }
       ]
+    },
+    {
+      "id": "linq-hard-fill-group-count",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "linq-grouped-aggregates",
+      "tags": [
+        "linq",
+        "groupby",
+        "count",
+        "aggregation"
+      ],
+      "title": "Count records inside each group",
+      "prompt": "Which aggregate belongs in the blank to store a count for each region?",
+      "code": "var counts = requests\n    .GroupBy(request => request.Region)\n    .ToDictionary(group => group.Key, group => group.___());",
+      "options": [
+        {
+          "id": "a",
+          "text": "Count"
+        },
+        {
+          "id": "b",
+          "text": "Sum"
+        },
+        {
+          "id": "c",
+          "text": "First"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "GroupBy creates one sequence for each region.",
+        "Choose the aggregate that returns how many records are in a sequence."
+      ],
+      "explanation": "Each group contains the requests for one region. Count returns how many requests are in that group.",
+      "referenceSolution": "Use group.Count() after grouping by Region."
+    },
+    {
+      "id": "linq-hard-fill-group-points",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "linq-grouped-aggregates",
+      "tags": [
+        "linq",
+        "groupby",
+        "sum",
+        "aggregation"
+      ],
+      "title": "Add points inside each group",
+      "prompt": "Which aggregate combines the Points value from each submission in a team group?",
+      "code": "var totals = submissions\n    .GroupBy(submission => submission.Team)\n    .ToDictionary(group => group.Key, group => group.___(submission => submission.Points));",
+      "options": [
+        {
+          "id": "a",
+          "text": "Max"
+        },
+        {
+          "id": "b",
+          "text": "Sum"
+        },
+        {
+          "id": "c",
+          "text": "Count"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Each team group contains several submissions.",
+        "Choose the aggregate that adds the numeric values returned by a selector."
+      ],
+      "explanation": "Sum applies the selector to each submission in the current team group and adds the resulting Points values.",
+      "referenceSolution": "Use group.Sum(submission => submission.Points) after grouping by Team."
     }
   ]
 }
