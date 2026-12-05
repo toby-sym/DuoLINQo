@@ -530,6 +530,31 @@ public sealed class QuestionBankTests
     }
 
     [Theory]
+    [InlineData("linq", "easy")]
+    [InlineData("linq", "medium")]
+    [InlineData("methods", "easy")]
+    [InlineData("methods", "medium")]
+    [InlineData("interfaces", "easy")]
+    [InlineData("interfaces", "medium")]
+    [InlineData("foundations", "easy")]
+    [InlineData("foundations", "medium")]
+    public void EveryWarmupAndSteadyPoolOffersAllStylesInFiveQuestionRounds(string topicId, string difficulty)
+    {
+        var bank = LoadBank();
+        var pool = bank.Questions
+            .Where(question => question.TopicId == topicId && question.Difficulty == difficulty)
+            .ToList();
+
+        Assert.True(pool.Count >= 5);
+        for (var seed = 0; seed < 16; seed++)
+        {
+            var selected = SessionPlanner.Select(pool, [], 5, new Random(seed));
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        }
+    }
+
+    [Theory]
     [InlineData("linq")]
     [InlineData("methods")]
     [InlineData("interfaces")]
