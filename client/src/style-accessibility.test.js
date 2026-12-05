@@ -3,18 +3,39 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8')
-const rules = css.split('}').flatMap((block) => {
-  const open = block.lastIndexOf('{')
-  if (open < 0) return []
-  return [{
-    selectors: block.slice(0, open).split(',').map((selector) => selector.trim()),
-    body: block.slice(open + 1),
-  }]
-})
+function parseRules(source) {
+  return source.split('}').flatMap((block) => {
+    const open = block.lastIndexOf('{')
+    if (open < 0) return []
+    return [{
+      selectors: block.slice(0, open).split(',').map((selector) => selector.trim()),
+      body: block.slice(open + 1),
+    }]
+  })
+}
+
+function mediaContents(query) {
+  const start = css.indexOf(query)
+  const open = css.indexOf('{', start)
+  let depth = 0
+  for (let index = open; index < css.length; index += 1) {
+    if (css[index] === '{') depth += 1
+    if (css[index] === '}') depth -= 1
+    if (depth === 0) return css.slice(open + 1, index)
+  }
+  return ''
+}
+
+const rules = parseRules(css)
+const mobileRules = parseRules(mediaContents('@media (max-width: 700px)'))
+
+function declarationValue(ruleSet, selector, property) {
+  const rule = ruleSet.findLast((candidate) => candidate.selectors.includes(selector) && new RegExp(`(?:^|;)\\s*${property}\\s*:`).test(candidate.body))
+  return rule?.body.match(new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`))?.[1].trim() || null
+}
 
 function declarationColor(selector) {
-  const rule = rules.findLast((candidate) => candidate.selectors.includes(selector) && /(?:^|;)\s*color\s*:/.test(candidate.body))
-  const value = rule?.body.match(/(?:^|;)\s*color\s*:\s*([^;]+)/)?.[1].trim()
+  const value = declarationValue(rules, selector, 'color')
   if (!value) return null
   const variable = value.match(/^var\((--[\w-]+)\)$/)
   if (!variable) return value === 'white' ? '#ffffff' : value
@@ -106,6 +127,35 @@ const textColorPairs = [
   ['.toast button', ['#f7fcf7']],
 ]
 
+const mobileReadableFontSizes = [
+  ['.hero-notes small', 12],
+  ['.auth-card > p', 13],
+  ['.welcome-row > div:first-child > p', 12],
+  ['.play-panel > p', 12],
+  ['.topic-tile b', 11],
+  ['.topic-tile small', 10],
+  ['.bottom-strip p span', 11],
+  ['.option-card', 14],
+  ['.question-prompt', 14],
+  ['.code-block', 11],
+  ['.kind-label', 10],
+  ['.hint-button', 13],
+  ['.hint-list p', 13],
+  ['.feedback-heading b', 13],
+  ['.feedback-heading small', 11],
+  ['.feedback-card > p', 13],
+  ['.review-checklist > div', 12],
+  ['.reference-code', 11],
+  ['.editor-note', 12],
+  ['.draft-save-status', 11],
+  ['.secondary-button', 12],
+  ['.next-note', 12],
+  ['.level-picker b', 11],
+  ['.level-picker small', 10],
+  ['.complete-summary span', 10],
+  ['.stat-description small', 10],
+]
+
 describe('accessible text contrast', () => {
   it('keeps key labels, instructions, feedback, and controls at WCAG AA contrast', () => {
     const failures = []
@@ -118,6 +168,18 @@ describe('accessible text contrast', () => {
       for (const background of backgrounds) {
         const ratio = contrastRatio(foreground, background)
         if (ratio < 4.5) failures.push(`${selector}: ${ratio.toFixed(2)}:1 on ${background}`)
+      }
+    }
+    expect(failures).toEqual([])
+  })
+
+  it('keeps phone practice text large enough to read comfortably', () => {
+    const failures = []
+    for (const [selector, minimum] of mobileReadableFontSizes) {
+      const value = declarationValue(mobileRules, selector, 'font-size')
+      const size = Number.parseFloat(value || '')
+      if (!value?.endsWith('px') || Number.isNaN(size) || size < minimum) {
+        failures.push(`${selector}: ${value || 'missing'} (needs at least ${minimum}px)`)
       }
     }
     expect(failures).toEqual([])

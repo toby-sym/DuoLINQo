@@ -276,62 +276,92 @@ a { color: inherit; }
   .site-header { height: 68px; }
   .brand-word { font-size: 18px; }
   .header-email { display: none; }
-  .site-footer { min-height: 67px; font-size: 9px; }
-  .site-footer > span:last-child { font-size: 7px; }
+  .site-footer { min-height: 67px; font-size: 10px; }
+  .site-footer > span:last-child { font-size: 9px; }
   .auth-layout { width: calc(100% - 36px); margin: 37px auto 40px; grid-template-columns: 1fr; gap: 30px; }
   .hero-copy { padding: 0; }
   .hero-copy h1 { margin: 20px 0 13px; font-size: 53px; letter-spacing: -3px; }
   .hero-lead { font-size: 13px; line-height: 1.65; }
   .hero-notes { grid-template-columns: 1fr; gap: 13px; margin: 25px 0 18px; }
-  .hero-notes small { font-size: 10px; }
-  .hero-footnote { font-size: 9px; }
+  .hero-notes small { font-size: 12px; }
+  .hero-footnote { font-size: 11px; }
   .auth-card { padding: 25px 22px 20px; border-radius: 16px; }
   .auth-card h2 { margin-top: 19px; font-size: 22px; }
+  .auth-card > p { font-size: 13px; }
+  .auth-tabs button { font-size: 13px; }
+  .auth-form label, .password-label label { font-size: 13px; }
+  .password-label span, .account-foot { font-size: 11px; }
   .dashboard-layout { width: calc(100% - 36px); margin: 31px auto 35px; }
   .welcome-row { align-items: flex-start; margin-bottom: 21px; }
   .welcome-row h1 { font-size: 34px; letter-spacing: -1.8px; }
-  .welcome-row > div:first-child > p { font-size: 11px; }
+  .welcome-row > div:first-child > p { font-size: 12px; }
   .welcome-stamp { display: none; }
   .play-panel { padding: 20px 17px 19px; }
   .play-panel h2 { margin-top: 18px; font-size: 24px; }
-  .play-panel > p { font-size: 10px; }
+  .play-panel > p { font-size: 12px; }
   .topic-grid { gap: 7px; margin-top: 18px; }
   .topic-tile { min-height: 85px; grid-template-columns: 23px 1fr; gap: 3px 7px; padding: 11px 9px; }
-  .topic-tile b { font-size: 9px; }.topic-tile small { font-size: 8px; }.topic-tile > i { top: 8px; right: 8px; }
+  .topic-tile b { font-size: 11px; }.topic-tile small { font-size: 10px; }.topic-tile > i { top: 8px; right: 8px; }
   .topic-icon { width: 23px; height: 23px; font-size: 11px; }
   .play-actions { flex-wrap: wrap; gap: 9px 15px; margin-top: 15px; }
   .play-actions .primary-button { flex: 1 0 100%; }
   .custom-link { margin-left: auto; }
   .progress-panel { padding: 20px 17px 16px; }
   .progress-panel h2 { font-size: 22px; }
+  .stat-description small { font-size: 10px; }
   .stats-list { grid-template-columns: 1fr; gap: 0; margin-top: 14px; }
   .stats-list > div { min-height: 60px; align-items: center; flex-wrap: nowrap; border-right: 0; border-bottom: 1px solid rgba(235, 241, 232, .11); }
   .stats-list > div:last-child { border-bottom: 0; }
   .stat-description { flex-basis: auto; }
-  .progress-panel-foot { padding-top: 12px; }
+  .progress-panel-foot { padding-top: 12px; font-size: 11px; }
   .bottom-strip { gap: 9px; padding: 12px 10px; }
-  .bottom-strip p span { font-size: 8px; line-height: 1.45; }
+  .bottom-strip p span { font-size: 11px; line-height: 1.45; }
   .session-layout { width: calc(100% - 28px); margin: 19px auto 25px; }
+  .sparse-note { font-size: 12px; line-height: 1.45; }
   .question-card { padding: 22px 16px 19px; margin-top: 13px; border-radius: 13px; }
   .question-card h1 { font-size: 23px; letter-spacing: -.7px; }
-  .question-prompt { font-size: 11px; }
-  .code-block { padding: 13px 11px; font-size: 9px; }
-  .kind-label { max-width: 105px; text-align: right; font-size: 7px; }
-  .option-card { align-items: flex-start; font-size: 10px; }
-  .option-key { width: 22px; height: 22px; }
+  .question-prompt { font-size: 14px; }
+  .code-block { padding: 13px 11px; font-size: 11px; }
+  .topic-chip, .difficulty-chip { font-size: 10px; }
+  .kind-label { max-width: 105px; text-align: right; font-size: 10px; }
+  .session-counter small { font-size: 10px; }
+  .option-card { align-items: flex-start; font-size: 14px; }
+  .option-key { width: 22px; height: 22px; font-size: 11px; }
+  .editor-heading { font-size: 11px; }
+  .editor-heading > span:last-child { font-size: 9px; }
+  .code-workspace textarea { font-size: 13px; }
+  .editor-note { font-size: 12px; }
+  .draft-save-status { font-size: 11px; }
+  .hint-button { font-size: 13px; }
+  .hint-button small { font-size: 11px; }
+  .hint-list p { font-size: 13px; }
+  .hint-list p span { font-size: 9px; }
+  .feedback-heading b { font-size: 13px; }
+  .feedback-heading small { font-size: 11px; }
+  .feedback-card > p { font-size: 13px; }
+  .review-checklist > span, .reference-label { font-size: 9px; }
+  .review-checklist > div { font-size: 12px; }
+  .reference-code { font-size: 11px; }
+  .review-button, .secondary-button { font-size: 12px; }
+  .next-note { font-size: 12px; }
+  .session-footer-note { font-size: 11px; }
   .question-actions { justify-content: stretch; }
   .question-actions > .primary-button { width: 100%; }
   .after-answer-actions { width: 100%; justify-content: stretch; }
   .after-answer-actions button { flex: 1; }
   .next-note { flex: 1 0 100%; text-align: center; }
   .picker-panel { padding: 14px; }
-  .picker-topics label { flex: 1 0 calc(50% - 4px); }
+  .picker-panel > p { font-size: 12px; }
+  .picker-topics label { flex: 1 0 calc(50% - 4px); font-size: 12px; }
   .level-picker { flex-wrap: wrap; }
   .level-picker label { min-width: 30%; padding: 7px 4px; }
+  .level-picker legend { font-size: 10px; }
+  .level-picker b { font-size: 11px; }
+  .level-picker small { font-size: 10px; }
   .complete-layout { margin: 48px auto 55px; }
   .complete-summary { padding: 15px 6px; }
   .complete-summary b { font-size: 20px; }
-  .complete-summary span { font-size: 8px; line-height: 1.35; }
+  .complete-summary span { font-size: 10px; line-height: 1.35; }
   .toast { right: 13px; bottom: 13px; }
 }
 

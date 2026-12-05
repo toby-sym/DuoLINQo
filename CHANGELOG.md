@@ -21,3 +21,4 @@
 - Kept keyboard and screen-reader focus on the current question, answer feedback, and next step as a round changes.
 - Refined duplicate choice checks to ignore formatting spaces while preserving meaningful spaces and case-sensitive C# outputs.
 - Increased contrast for practice instructions, metadata, hints, feedback, and small-screen labels; added an automated WCAG AA color check.
+- Increased phone text sizes across prompts, answer choices, hints, feedback, and the session picker; added a mobile typography check.
