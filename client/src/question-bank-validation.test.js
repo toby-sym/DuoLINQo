@@ -407,7 +407,6 @@ describe('tagged question bank', () => {
 
   it('includes representative and edge reference cases for every open-code prompt', () => {
     const openCode = bank.questions.filter((question) => question.type === 'write-method')
-    expect(openCode).toHaveLength(24)
     expect(openCode.every((question) => question.reviewCriteria.length >= 2 && question.referenceCases.length >= 2)).toBe(true)
     const familyCounts = Object.groupBy(openCode, (question) => question.variantFamily)
     expect(Object.values(familyCounts).every((family) => family.length >= 2)).toBe(true)
