@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a clear paused-round card so learners can resume the saved question without mistaking it for a new set.
+
 - Clarified missed-answer feedback to reinforce that attempts count as practice.
 
 - Count objective cards tried regardless of answer correctness so progress reflects practice rather than lucky guesses.

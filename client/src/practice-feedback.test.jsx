@@ -40,6 +40,55 @@ describe('the practice feedback loop', () => {
     }
   })
 
+  it('shows a paused round and resumes the saved question without starting a new set', async () => {
+    const question = {
+      id: 'paused-card',
+      topicId: 'linq',
+      topicName: 'LINQ',
+      difficulty: 'medium',
+      type: 'predict-output',
+      title: 'Continue reading the query result',
+      prompt: 'What value does the query return?',
+      code: 'var value = values.First();',
+      options: [{ id: 'one', text: 'One' }, { id: 'two', text: 'Two' }, { id: 'three', text: 'Three' }],
+      hintsAvailable: 1,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      hasResponse: false,
+      feedback: null,
+    }
+    const active = { ...practiceSession(question), id: 'paused-session', position: 2, total: 4 }
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 1, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: active }))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      expect(await screen.findByRole('heading', { name: question.title })).toBeTruthy()
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: /Pause this round/ }))
+
+      expect(await screen.findByRole('heading', { name: 'Hi ada, ready?' })).toBeTruthy()
+      expect(screen.getByText('YOUR ROUND IS PAUSED')).toBeTruthy()
+      expect(screen.getByText('QUESTION 2 OF 4')).toBeTruthy()
+      const savedQuestion = screen.getByText(question.title)
+      expect(savedQuestion.parentElement.textContent).toContain('Continue with')
+      expect(savedQuestion.parentElement.textContent).toContain('in LINQ')
+      expect(screen.queryByRole('button', { name: /Quick play/ })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Make my own/ })).toBeNull()
+
+      await user.click(screen.getByRole('button', { name: /Continue this round/ }))
+      expect(await screen.findByRole('heading', { name: question.title })).toBeTruthy()
+      expect(fetchMock.mock.calls.some(([path, options]) => path === '/api/sessions' && options?.method === 'POST')).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('announces the completion percentage and current question after a saved round resumes', async () => {
     const question = {
       id: 'restored-question',

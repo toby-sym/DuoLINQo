@@ -100,6 +100,12 @@ a { color: inherit; }
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(285px, .85fr); gap: 18px; align-items: stretch; }
 .play-panel, .progress-panel { border: 1px solid rgba(29, 40, 48, .08); border-radius: 18px; box-shadow: 0 12px 35px rgba(29, 40, 48, .045); }
 .play-panel { position: relative; padding: 26px 28px 24px; background: var(--paper); }
+.resume-card { min-height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 12px 0; }
+.resume-card-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.resume-card h2 { margin: 29px 0 11px; font-size: 30px; letter-spacing: -1.3px; line-height: 1.13; }
+.resume-card h2 em { color: #438869; font-family: Georgia, serif; font-weight: 500; }
+.resume-card p { max-width: 390px; margin: 0 0 23px; color: var(--readable-muted); font-size: 12px; line-height: 1.65; }
+.resume-card p b { color: #34443f; font-weight: 700; }
 .play-panel-top { color: var(--readable-muted); }
 .session-size { color: var(--readable-muted); font-size: 9px; font-weight: 800; letter-spacing: .6px; }
 .session-size i { margin-inline: 4px; color: #6cae91; font-style: normal; }

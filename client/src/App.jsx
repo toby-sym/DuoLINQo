@@ -413,7 +413,7 @@ function App() {
       {screen === 'session' && current ? (
         <main className="session-layout">
           <div className="session-topline">
-            <button className="back-button" onClick={() => setScreen('home')}><span>←</span> Leave round</button>
+            <button className="back-button" onClick={() => setScreen('home')}><span>←</span> Pause this round</button>
             <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>QUESTIONS</small></div>
           </div>
           <div
@@ -525,25 +525,36 @@ function App() {
           </section>
           <section className="dashboard-grid">
             <div className="play-panel">
-              <div className="play-panel-top"><span className="mini-label">PICK UP A NEW THREAD</span><span className="session-size">5 <i>×</i> SMALL CHALLENGES</span></div>
-              <h2>Where should we<br />start today?</h2>
-              <p>Skip the course map. Choose what feels useful right now.</p>
-              <div className="topic-grid">
-                {TOPICS.map((topic) => <button key={topic.id} className={`topic-tile tone-${topic.tone}`} onClick={(event) => { pickerTriggerRef.current = event.currentTarget; setSelectedTopics([topic.id]); setShowPicker(true) }} aria-controls="session-picker" aria-expanded={showPicker}><span className="topic-icon">{topic.icon}</span><b>{topic.name}</b><small>{topic.description}</small><i>↗</i></button>)}
-              </div>
-              <div className="play-actions">
-                <button className="primary-button" onClick={() => startSet(TOPICS.map((topic) => topic.id), 'mixed')} disabled={busy}>Quick play <span>→</span></button>
-                <button className="text-button" onClick={surpriseMe} disabled={busy}>Surprise me <span>✦</span></button>
-                <button className="text-button custom-link" onClick={(event) => { pickerTriggerRef.current = event.currentTarget; setSelectedTopics(TOPICS.map((topic) => topic.id)); setShowPicker((open) => !open) }} aria-controls="session-picker" aria-expanded={showPicker}>Make my own <span>⌄</span></button>
-              </div>
-              <div id="session-picker" className="picker-panel" role="region" aria-labelledby="session-picker-title" hidden={!showPicker}>
-                <div className="picker-title"><b id="session-picker-title">Make a small set</b><button aria-label="Close session picker" onClick={closePicker}>×</button></div>
-                <p>Pick one or more topics and a level. Narrow filters may return fewer than five questions; the set will say when the pool is small.</p>
-                <fieldset className="topic-picker"><legend>TOPICS</legend><div className="picker-topics">{TOPICS.map((topic) => <label key={topic.id} className={selectedTopics.includes(topic.id) ? 'checked' : ''}><input type="checkbox" checked={selectedTopics.includes(topic.id)} onChange={() => toggleTopic(topic.id)} /><span className={`topic-icon tone-${topic.tone}`}>{topic.icon}</span>{topic.name}</label>)}</div></fieldset>
-                {selectedTopics.length === 0 && <p className="picker-empty-state" role="status">Choose at least one topic to build your set.</p>}
-                <fieldset className="level-picker"><legend>CHALLENGE LEVEL</legend>{LEVELS.map((level) => <label key={level.id} className={difficulty === level.id ? 'chosen' : ''}><input type="radio" name="difficulty" checked={difficulty === level.id} onChange={() => setDifficulty(level.id)} /><b>{level.label}</b><small>{level.note}</small></label>)}</fieldset>
-                <button className="primary-button picker-submit" onClick={() => startSet()} disabled={busy || selectedTopics.length === 0}>Build my set <span>→</span></button>
-              </div>
+              {session && !session.completed ? (
+                <section className="resume-card" aria-labelledby="resume-round-title">
+                  <div className="resume-card-top"><span className="mini-label">YOUR ROUND IS PAUSED</span><span className="session-size">QUESTION {session.position} OF {session.total}</span></div>
+                  <h2 id="resume-round-title">Pick up where<br /><em>you left off.</em></h2>
+                  <p>Continue with <b>{current?.title || 'your next question'}</b>{current?.topicName ? ` in ${current.topicName}` : ''}.</p>
+                  <button className="primary-button" onClick={() => setScreen('session')}>Continue this round <span>→</span></button>
+                </section>
+              ) : (
+                <>
+                  <div className="play-panel-top"><span className="mini-label">PICK UP A NEW THREAD</span><span className="session-size">5 <i>×</i> SMALL CHALLENGES</span></div>
+                  <h2>Where should we<br />start today?</h2>
+                  <p>Skip the course map. Choose what feels useful right now.</p>
+                  <div className="topic-grid">
+                    {TOPICS.map((topic) => <button key={topic.id} className={`topic-tile tone-${topic.tone}`} onClick={(event) => { pickerTriggerRef.current = event.currentTarget; setSelectedTopics([topic.id]); setShowPicker(true) }} aria-controls="session-picker" aria-expanded={showPicker}><span className="topic-icon">{topic.icon}</span><b>{topic.name}</b><small>{topic.description}</small><i>↗</i></button>)}
+                  </div>
+                  <div className="play-actions">
+                    <button className="primary-button" onClick={() => startSet(TOPICS.map((topic) => topic.id), 'mixed')} disabled={busy}>Quick play <span>→</span></button>
+                    <button className="text-button" onClick={surpriseMe} disabled={busy}>Surprise me <span>✦</span></button>
+                    <button className="text-button custom-link" onClick={(event) => { pickerTriggerRef.current = event.currentTarget; setSelectedTopics(TOPICS.map((topic) => topic.id)); setShowPicker((open) => !open) }} aria-controls="session-picker" aria-expanded={showPicker}>Make my own <span>⌄</span></button>
+                  </div>
+                  <div id="session-picker" className="picker-panel" role="region" aria-labelledby="session-picker-title" hidden={!showPicker}>
+                    <div className="picker-title"><b id="session-picker-title">Make a small set</b><button aria-label="Close session picker" onClick={closePicker}>×</button></div>
+                    <p>Pick one or more topics and a level. Narrow filters may return fewer than five questions; the set will say when the pool is small.</p>
+                    <fieldset className="topic-picker"><legend>TOPICS</legend><div className="picker-topics">{TOPICS.map((topic) => <label key={topic.id} className={selectedTopics.includes(topic.id) ? 'checked' : ''}><input type="checkbox" checked={selectedTopics.includes(topic.id)} onChange={() => toggleTopic(topic.id)} /><span className={`topic-icon tone-${topic.tone}`}>{topic.icon}</span>{topic.name}</label>)}</div></fieldset>
+                    {selectedTopics.length === 0 && <p className="picker-empty-state" role="status">Choose at least one topic to build your set.</p>}
+                    <fieldset className="level-picker"><legend>CHALLENGE LEVEL</legend>{LEVELS.map((level) => <label key={level.id} className={difficulty === level.id ? 'chosen' : ''}><input type="radio" name="difficulty" checked={difficulty === level.id} onChange={() => setDifficulty(level.id)} /><b>{level.label}</b><small>{level.note}</small></label>)}</fieldset>
+                    <button className="primary-button picker-submit" onClick={() => startSet()} disabled={busy || selectedTopics.length === 0}>Build my set <span>→</span></button>
+                  </div>
+                </>
+              )}
             </div>
             <aside className="progress-panel">
               <div className="progress-panel-head"><span className="mini-label">YOUR PRACTICE, OVER TIME</span><span className="progress-orbit">✦</span></div>
