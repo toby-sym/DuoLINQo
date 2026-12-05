@@ -322,7 +322,7 @@ a { color: inherit; }
   .question-card { padding: 22px 16px 19px; margin-top: 13px; border-radius: 13px; }
   .question-card h1 { font-size: 23px; letter-spacing: -.7px; }
   .question-prompt { font-size: 14px; }
-  .code-block { padding: 13px 11px; font-size: 11px; }
+  .code-block { padding: 13px 11px; font-size: 12px; }
   .topic-chip, .difficulty-chip { font-size: 10px; }
   .kind-label { max-width: 105px; text-align: right; font-size: 10px; }
   .session-counter small { font-size: 10px; }
@@ -342,7 +342,7 @@ a { color: inherit; }
   .feedback-card > p { font-size: 13px; }
   .review-checklist > span, .reference-label { font-size: 9px; }
   .review-checklist > div { font-size: 12px; }
-  .reference-code { font-size: 11px; }
+  .reference-code { font-size: 12px; }
   .review-button, .secondary-button { font-size: 12px; }
   .next-note { font-size: 12px; }
   .session-footer-note { font-size: 11px; }

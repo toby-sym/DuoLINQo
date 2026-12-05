@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Enlarged prompt and reference code on phone layouts from 11px to 12px.
+
 - Require a visible code blank in fill-in-the-blank questions in both bank validators.
 
 - Reworked the medium interface-dispatch card into a true fill-in-the-blank prompt and bumped the bank to 1.14.1.
