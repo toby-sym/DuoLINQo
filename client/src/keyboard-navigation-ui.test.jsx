@@ -113,6 +113,7 @@ describe('answer keyboard navigation in the practice UI', () => {
 
     try {
       render(<App />)
+      const user = userEvent.setup()
       const editor = await screen.findByRole('textbox', { name: 'Your C# method attempt' })
       fireEvent.change(editor, { target: { value: 'return 1;' } })
       editor.focus()
@@ -127,6 +128,9 @@ describe('answer keyboard navigation in the practice UI', () => {
       await waitFor(() => expect(editor.value).toBe('return 1;'))
       await waitFor(() => expect(editor.selectionStart).toBe(0))
       expect(document.activeElement).toBe(editor)
+
+      await user.keyboard('{Escape}{Tab}')
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: /Save my attempt & compare/ }))
     } finally {
       vi.unstubAllGlobals()
     }
@@ -168,9 +172,10 @@ describe('answer keyboard navigation in the practice UI', () => {
     try {
       render(<App />)
       const editor = await screen.findByRole('textbox', { name: 'Your C# method attempt' })
-      expect(editor.getAttribute('aria-describedby')).toBe('current-question-prompt current-question-code')
+      expect(editor.getAttribute('aria-describedby')).toBe('current-question-prompt current-question-code editor-keyboard-note')
       expect(document.getElementById('current-question-prompt').textContent).toContain('returns the total')
       expect(document.getElementById('current-question-code').textContent).toContain('static int Total')
+      expect(document.getElementById('editor-keyboard-note').textContent).toBe('Tab indents; Esc, then Tab leaves the editor.')
     } finally {
       vi.unstubAllGlobals()
     }

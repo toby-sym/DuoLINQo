@@ -123,6 +123,7 @@ function App() {
   const answerOptionsRef = useRef(null)
   const codeEditorRef = useRef(null)
   const pendingEditorSelection = useRef(null)
+  const leaveEditorOnNextTab = useRef(false)
   const pendingFinalHintFocus = useRef(null)
   const feedbackRef = useRef(null)
   const nextQuestionButtonRef = useRef(null)
@@ -514,6 +515,15 @@ function App() {
   }
 
   function handleCodeEditorKeyDown(event) {
+    if (event.key === 'Escape' && !event.isComposing) {
+      leaveEditorOnNextTab.current = true
+      return
+    }
+    if (event.key === 'Tab' && leaveEditorOnNextTab.current && !event.isComposing) {
+      leaveEditorOnNextTab.current = false
+      return
+    }
+    leaveEditorOnNextTab.current = false
     if (event.key !== 'Tab' || event.isComposing) return
     event.preventDefault()
     const editor = event.currentTarget
@@ -629,8 +639,8 @@ function App() {
             {current.type === 'write-method' ? (
               <div className="code-workspace">
                 <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>DRAFT SAVES WITH THIS ROUND</span></div>
-                <textarea ref={codeEditorRef} aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} onKeyDown={handleCodeEditorKeyDown} placeholder="Write a first pass here…" disabled={busy || current.hasResponse} spellCheck="false" />
-                <div className="editor-note"><span aria-hidden="true">↳</span><span>Drafts save as you work. Your code is never executed here.</span><span className={`draft-save-status ${draftSaveState}`} role="status" aria-live="polite">{draftSaveMessage(draftSaveState)}</span></div>
+                <textarea ref={codeEditorRef} aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code editor-keyboard-note" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} onKeyDown={handleCodeEditorKeyDown} onBlur={() => { leaveEditorOnNextTab.current = false }} placeholder="Write a first pass here…" disabled={busy || current.hasResponse} spellCheck="false" />
+                <div className="editor-note"><span aria-hidden="true">↳</span><span>Drafts save as you work. Your code is never executed here.</span><span id="editor-keyboard-note">Tab indents; Esc, then Tab leaves the editor.</span><span className={`draft-save-status ${draftSaveState}`} role="status" aria-live="polite">{draftSaveMessage(draftSaveState)}</span></div>
               </div>
             ) : (
               <div ref={answerOptionsRef} className="answer-options" role="radiogroup" aria-labelledby="current-question-title" aria-describedby="current-question-prompt current-question-code" onKeyDown={navigateOptions}>
