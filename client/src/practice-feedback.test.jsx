@@ -18,6 +18,42 @@ function practiceSession(question) {
 }
 
 describe('the practice feedback loop', () => {
+  it('announces the completion percentage and current question after a saved round resumes', async () => {
+    const question = {
+      id: 'restored-question',
+      topicId: 'linq',
+      topicName: 'LINQ',
+      difficulty: 'easy',
+      type: 'predict-output',
+      title: 'Keep the matching values',
+      prompt: 'What values remain?',
+      code: 'values.Where(value => value > 0)',
+      options: [{ id: 'positive', text: 'Positive values' }, { id: 'all', text: 'All values' }],
+      hintsAvailable: 1,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      hasResponse: false,
+      feedback: null,
+    }
+    const resumed = { ...practiceSession(question), position: 2 }
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: resumed }))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const progress = await screen.findByRole('progressbar', { name: 'Round progress' })
+      expect(progress.getAttribute('aria-valuenow')).toBe('33')
+      expect(progress.getAttribute('aria-valuetext')).toBe('33% complete; question 2 of 3')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('offers a hint before answering, explains a miss, then opens a fresh variation', async () => {
     const firstQuestion = {
       id: 'filter-values',

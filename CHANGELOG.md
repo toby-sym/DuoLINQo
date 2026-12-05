@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a regression check for accessible progress when a saved round resumes mid-session.
+
 - Added an accessible round progress indicator that announces completion and the current question.
 - Clarified the non-empty input assumption for a maximum-value question and bumped the bank to 1.14.0.
 
