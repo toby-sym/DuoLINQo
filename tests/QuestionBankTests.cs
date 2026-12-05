@@ -428,7 +428,8 @@ public sealed class QuestionBankTests
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, linqStretch.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }
@@ -625,12 +626,13 @@ public sealed class QuestionBankTests
             .Select(seed => SessionPlanner.Select(stretch, [], 5, new Random(seed)))
             .ToList();
 
-        Assert.Equal(7, stretch.Count);
+        Assert.True(stretch.Count >= 7, $"{topicId} needs at least seven cards for varied stretch rounds.");
+        var expectedFamilyCount = stretch.Select(question => question.VariantFamily).Distinct().Count();
         Assert.All(selections, selected =>
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(expectedFamilyCount, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
         Assert.True(selections.SelectMany(selected => selected).Select(question => question.Id).Distinct().Count() > 5);
