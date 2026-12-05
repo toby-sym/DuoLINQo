@@ -53,6 +53,27 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void BankValidatorRejectsDuplicateCodeAndAnswerContentWithDifferentWording()
+    {
+        var bank = LoadBank();
+        var original = bank.Questions[0];
+        var duplicate = bank.Questions[1];
+        duplicate.Id = "same-content-different-id";
+        duplicate.TopicId = original.TopicId;
+        duplicate.Difficulty = original.Difficulty;
+        duplicate.Type = original.Type;
+        duplicate.VariantFamily = original.VariantFamily;
+        duplicate.Code = original.Code;
+        duplicate.Prompt = original.Prompt + " Use the same snippet and choose again.";
+        duplicate.Options = original.Options.Select(option => new QuestionOption { Id = option.Id, Text = option.Text }).ToList();
+        duplicate.CorrectOptionId = original.CorrectOptionId;
+
+        var errors = QuestionBankValidator.Validate(bank);
+
+        Assert.Contains(errors, error => error.Contains("duplicate practice content", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void PlannerAvoidsRecentQuestionsAndVariesQuestionTypes()
     {
         var bank = LoadBank();

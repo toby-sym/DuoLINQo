@@ -36,6 +36,17 @@ describe('tagged question bank', () => {
     expect(validateQuestionBank(duplicate).some((error) => error.includes('duplicate prompt'))).toBe(true)
   })
 
+  it('rejects duplicated code and answer content when prompt wording changes', () => {
+    const duplicate = structuredClone(bank)
+    const copiedQuestion = structuredClone(duplicate.questions[0])
+    copiedQuestion.id = 'same-content-different-id'
+    copiedQuestion.title = 'A differently titled repeat'
+    copiedQuestion.prompt = `${copiedQuestion.prompt} Use the same snippet and choose again.`
+    duplicate.questions.push(copiedQuestion)
+
+    expect(validateQuestionBank(duplicate).some((error) => error.includes('duplicate practice content'))).toBe(true)
+  })
+
   it('includes representative and edge reference cases for every open-code prompt', () => {
     const openCode = bank.questions.filter((question) => question.type === 'write-method')
     expect(openCode).toHaveLength(12)

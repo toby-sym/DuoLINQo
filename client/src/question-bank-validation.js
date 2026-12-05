@@ -11,6 +11,22 @@ function normalizeChoice(value) {
   return value.trim().replace(/\s+/g, '')
 }
 
+function questionContentFingerprint(question) {
+  const correctAnswer = question.type === 'write-method'
+    ? question.referenceSolution.trim()
+    : question.options.find((option) => option.id === question.correctOptionId)?.text.trim() || ''
+  const referenceCases = [...(question.referenceCases || [])]
+    .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0))
+    .map(({ name, input, expected }) => ({ name, input, expected }))
+  return JSON.stringify({
+    type: question.type,
+    code: question.code?.trim() ? question.code.replace(/\r\n?/g, '\n').trim() : normalize(question.prompt),
+    correctAnswer,
+    reviewCriteria: [...(question.reviewCriteria || [])].sort(),
+    referenceCases,
+  })
+}
+
 export function validateQuestionBank(bank) {
   const errors = []
   if (!validator(bank)) {
@@ -22,6 +38,7 @@ export function validateQuestionBank(bank) {
   const topicIds = new Set(bank.topics.map((topic) => topic.id))
   const ids = new Set()
   const prompts = new Set()
+  const contentFingerprints = new Set()
   const families = new Map()
   const types = new Map()
   const coverage = new Map()
@@ -34,6 +51,9 @@ export function validateQuestionBank(bank) {
     const promptKey = normalize(question.prompt)
     if (prompts.has(promptKey)) errors.push(`${question.id}: duplicate prompt across the bank.`)
     prompts.add(promptKey)
+    const contentFingerprint = questionContentFingerprint(question)
+    if (contentFingerprints.has(contentFingerprint)) errors.push(`${question.id}: duplicate practice content.`)
+    contentFingerprints.add(contentFingerprint)
     const familyKey = `${question.topicId}|${question.variantFamily}`
     families.set(familyKey, (families.get(familyKey) || 0) + 1)
     types.set(question.type, (types.get(question.type) || 0) + 1)

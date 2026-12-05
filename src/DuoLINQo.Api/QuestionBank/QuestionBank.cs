@@ -89,6 +89,7 @@ public static class QuestionBankValidator
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var prompts = new HashSet<string>(StringComparer.Ordinal);
+        var contentFingerprints = new HashSet<string>(StringComparer.Ordinal);
         foreach (var question in bank.Questions)
         {
             var prefix = string.IsNullOrWhiteSpace(question.Id) ? "question" : question.Id;
@@ -111,6 +112,8 @@ public static class QuestionBankValidator
 
             var promptKey = Normalize(question.Prompt);
             if (!prompts.Add(promptKey)) errors.Add($"{prefix}: duplicate prompt across the bank");
+            if (!contentFingerprints.Add(ContentFingerprint(question)))
+                errors.Add($"{prefix}: duplicate practice content");
 
             if (question.Type == "write-method")
             {
@@ -146,4 +149,23 @@ public static class QuestionBankValidator
 
     private static string NormalizeChoice(string value) =>
         string.Concat(value.Where(character => !char.IsWhiteSpace(character)));
+
+    private static string ContentFingerprint(PracticeQuestion question)
+    {
+        var correctAnswer = question.Type == "write-method"
+            ? question.ReferenceSolution.Trim()
+            : question.Options.FirstOrDefault(option => option.Id == question.CorrectOptionId)?.Text.Trim() ?? "";
+        var fingerprint = new
+        {
+            question.Type,
+            code = string.IsNullOrWhiteSpace(question.Code)
+                ? Normalize(question.Prompt)
+                : question.Code.Replace("\r\n", "\n").Replace('\r', '\n').Trim(),
+            correctAnswer,
+            reviewCriteria = question.ReviewCriteria.OrderBy(value => value, StringComparer.Ordinal).ToArray(),
+            referenceCases = question.ReferenceCases.OrderBy(value => value.Name, StringComparer.Ordinal)
+                .Select(value => new { value.Name, value.Input, value.Expected }).ToArray()
+        };
+        return JsonSerializer.Serialize(fingerprint);
+    }
 }

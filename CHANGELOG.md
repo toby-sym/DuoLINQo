@@ -15,3 +15,4 @@
 - Expanded the bank to version 1.1.0 with close code-practice variants for all six write-method concepts.
 - Balanced Quick Play across question styles and topics when the authored pool allows it.
 - Expanded the bank to version 1.2.0 with same-topic sibling variants for every concept and kept retries within the learner's chosen topic and concept.
+- Extended question-bank validation to catch repeated code and answer content even when prompt wording changes.
