@@ -20,6 +20,25 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     public PracticeFlowTests(PracticeApiFactory factory) => this.factory = factory;
 
     [Fact]
+    public async Task PracticeEndpointsRejectAnonymousRequests()
+    {
+        using var client = factory.CreateClient();
+
+        var progress = await client.GetAsync("/api/progress");
+        Assert.Equal(HttpStatusCode.Unauthorized, progress.StatusCode);
+
+        var currentSession = await client.GetAsync("/api/sessions/current");
+        Assert.Equal(HttpStatusCode.Unauthorized, currentSession.StatusCode);
+
+        var startSession = await client.PostAsJsonAsync("/api/sessions", new
+        {
+            topicIds = new[] { "linq" },
+            difficulty = "easy"
+        });
+        Assert.Equal(HttpStatusCode.Unauthorized, startSession.StatusCode);
+    }
+
+    [Fact]
     public async Task AccountsCanResumeTheirOwnRoundButCannotReadAnotherAccountsProgress()
     {
         var adaEmail = $"ada-{Guid.NewGuid():N}@example.test";

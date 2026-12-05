@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added API regression coverage that anonymous clients cannot read progress or start a practice round.
+
 - Added a regression check for accessible progress when a saved round resumes mid-session.
 
 - Added an accessible round progress indicator that announces completion and the current question.
