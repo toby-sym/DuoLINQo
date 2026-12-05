@@ -153,6 +153,53 @@ describe('account restoration', () => {
     }
   })
 
+  it('keeps the account view available when sign-out fails', async () => {
+    const errorMessage = 'The connection was interrupted.'
+    const questionTitle = 'Ada’s saved practice'
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({
+        cardsAttempted: 1,
+        reviewedCodeCards: 0,
+        completedSessions: 0,
+        recentAttempts: [{
+          id: 'ada-private-attempt',
+          questionTitle,
+          topicName: 'LINQ',
+          difficulty: 'easy',
+          questionType: 'fill-blank',
+          correct: false,
+          reviewed: false,
+          hintsUsed: 1,
+          explanation: 'Filter the sequence before projecting values.',
+          yourAnswer: 'Select',
+          referenceSolution: 'Where',
+        }],
+      }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
+      if (path === '/api/auth/logout') return Promise.reject(new Error(errorMessage))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      expect(await screen.findByText('ada@example.test')).toBeTruthy()
+      expect(await screen.findByText(questionTitle)).toBeTruthy()
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: 'Sign out' }))
+
+      const alert = await screen.findByRole('alert')
+      expect(alert.textContent).toContain(errorMessage)
+      expect(screen.getByText('ada@example.test')).toBeTruthy()
+      expect(screen.getByText(questionTitle)).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy()
+      expect(fetchMock.mock.calls.some(([path, options]) => path === '/api/auth/logout' && options?.method === 'POST')).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('saves the latest method draft before completing sign-out', async () => {
     let finishDraftSave
     const events = []
