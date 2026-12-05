@@ -14,19 +14,37 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.32", bank.BankVersion);
-        Assert.Equal(116, bank.Questions.Count);
+        Assert.Equal("1.14.33", bank.BankVersion);
+        Assert.Equal(118, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(26, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(41, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(21, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(28, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(29, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
             foreach (var difficulty in new[] { "easy", "medium", "hard" })
                 Assert.True(bank.Questions.Count(question => question.TopicId == topic.Id && question.Difficulty == difficulty) >= 2);
+    }
+
+    [Fact]
+    public void AnyQuestionsCoverEmptySourcesAndBooleanResults()
+    {
+        var bank = LoadBank();
+        var empty = bank.Questions.Single(item => item.Id == "linq-easy-fill-any-empty-sequence");
+        var fix = bank.Questions.Single(item => item.Id == "linq-easy-fix-any-boolean");
+
+        Assert.Equal("linq-any-predicate", empty.VariantFamily);
+        Assert.Equal("Any", empty.Options.Single(option => option.Id == empty.CorrectOptionId).Text);
+        Assert.False(Array.Empty<int>().Any(number => number > 0));
+
+        Assert.Equal(empty.VariantFamily, fix.VariantFamily);
+        Assert.Equal("Replace Where with Any.", fix.Options.Single(option => option.Id == fix.CorrectOptionId).Text);
+        var tickets = new[] { true, false };
+        Assert.True(tickets.Any(ticketIsOpen => ticketIsOpen));
+        Assert.False(Array.Empty<bool>().Any(ticketIsOpen => ticketIsOpen));
     }
 
     [Fact]

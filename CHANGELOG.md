@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added paired easy LINQ Any practice for empty-sequence behavior and replacing a sequence result with a boolean check.
+
 - Register the draft-save visibility listener before paint so a fast tab switch cannot miss a pending save.
 
 - Add four-space Tab indent and Shift+Tab dedent to the C# scratchpad, including selected lines.

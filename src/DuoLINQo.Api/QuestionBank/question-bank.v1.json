@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.32",
+  "bankVersion": "1.14.33",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2820,6 +2820,80 @@
       ],
       "explanation": "Willow has 6 letters, so it matches. Maple has exactly 5 and does not; Any returns true because one word matches.",
       "referenceSolution": "The output is True."
+    },
+    {
+      "id": "linq-easy-fill-any-empty-sequence",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "linq-any-predicate",
+      "tags": [
+        "linq",
+        "any",
+        "predicate",
+        "empty-sequence"
+      ],
+      "title": "Check an empty sequence",
+      "prompt": "Choose the operator that returns a boolean even when the source has no values.",
+      "code": "var hasPositive = Array.Empty<int>().___(number => number > 0);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Any"
+        },
+        {
+          "id": "b",
+          "text": "First"
+        },
+        {
+          "id": "c",
+          "text": "Where"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The result needs to be one true-or-false value.",
+        "Choose a predicate operator that can decide without finding a first match."
+      ],
+      "explanation": "Any(predicate) returns false when the source is empty. First would throw because there is no match, while Where returns a sequence instead of a boolean.",
+      "referenceSolution": "hasPositive is false because Any(predicate) returns false for an empty source."
+    },
+    {
+      "id": "linq-easy-fix-any-boolean",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "linq-any-predicate",
+      "tags": [
+        "linq",
+        "any",
+        "where",
+        "boolean-result"
+      ],
+      "title": "Return whether a ticket is open",
+      "prompt": "This variable should store a bool indicating whether any ticket is open. Which change fixes the result type?",
+      "code": "var hasOpenTicket = tickets\n    .Where(ticket => ticket.IsOpen);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace Where with Any."
+        },
+        {
+          "id": "b",
+          "text": "Add ToList() after Where."
+        },
+        {
+          "id": "c",
+          "text": "Replace Where with Select."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Where returns a sequence of tickets, while this variable needs one boolean.",
+        "The correction should test for at least one match instead of returning all matches."
+      ],
+      "explanation": "Where returns the matching tickets as a sequence. Any(predicate) returns true if at least one ticket matches, and false if the source is empty.",
+      "referenceSolution": "var hasOpenTicket = tickets.Any(ticket => ticket.IsOpen);"
     },
     {
       "id": "linq-easy-fill-count-predicate",

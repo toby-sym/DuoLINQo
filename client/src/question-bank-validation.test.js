@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.32')
-    expect(bank.questions).toHaveLength(116)
+    expect(bank.bankVersion).toBe('1.14.33')
+    expect(bank.questions).toHaveLength(118)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -34,6 +34,26 @@ describe('tagged question bank', () => {
     expect(parity.options.find((option) => option.id === parity.correctOptionId).text).toBe('value % 2 == 0')
     expect(parity.referenceSolution).toContain('-5 % 2 as -1')
     expect(parity.hints.join(' ')).not.toContain('value % 2 == 0')
+  })
+
+  it('covers empty-sequence Any behavior and correcting a sequence to a boolean', () => {
+    const empty = bank.questions.find((item) => item.id === 'linq-easy-fill-any-empty-sequence')
+    const fix = bank.questions.find((item) => item.id === 'linq-easy-fix-any-boolean')
+
+    expect(empty.type).toBe('fill-blank')
+    expect(empty.variantFamily).toBe('linq-any-predicate')
+    expect(empty.code).toContain('Array.Empty<int>().___')
+    expect(empty.options.find((option) => option.id === empty.correctOptionId).text).toBe('Any')
+    expect(empty.referenceSolution).toContain('false')
+    expect(empty.referenceSolution).toContain('empty source')
+    expect(empty.hints.join(' ')).not.toMatch(/\bAny\b/i)
+
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(empty.variantFamily)
+    expect(fix.code).toContain('.Where(')
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toBe('Replace Where with Any.')
+    expect(fix.referenceSolution).toContain('.Any(')
+    expect(fix.hints.join(' ')).not.toMatch(/\bAny\b/i)
   })
 
   it('distinguishes read-only list and collection interface contracts', () => {
