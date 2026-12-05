@@ -352,9 +352,9 @@ function App() {
             <div className="auth-card-top"><span className="mini-label">YOUR PRACTICE SPACE</span><span className="csharp-badge">C# <i>01</i></span></div>
             <h2 id="auth-title">{authMode === 'register' ? 'Start with a small win.' : 'Good to see you again.'}</h2>
             <p>{authMode === 'register' ? 'Create an account to save your rounds and pick up where you left off.' : 'Sign in to continue your C# practice.'}</p>
-            <div className="auth-tabs" role="tablist" aria-label="Account access">
-              <button className={authMode === 'register' ? 'active' : ''} onClick={() => { setAuthMode('register'); setError('') }} role="tab" aria-selected={authMode === 'register'}>Create account</button>
-              <button className={authMode === 'login' ? 'active' : ''} onClick={() => { setAuthMode('login'); setError('') }} role="tab" aria-selected={authMode === 'login'}>Sign in</button>
+            <div className="auth-tabs" role="group" aria-label="Account access">
+              <button className={authMode === 'register' ? 'active' : ''} onClick={() => { setAuthMode('register'); setError('') }} aria-pressed={authMode === 'register'}>Create account</button>
+              <button className={authMode === 'login' ? 'active' : ''} onClick={() => { setAuthMode('login'); setError('') }} aria-pressed={authMode === 'login'}>Sign in</button>
             </div>
             <form onSubmit={submitAuth} className="auth-form">
               <label htmlFor="email">Email</label>

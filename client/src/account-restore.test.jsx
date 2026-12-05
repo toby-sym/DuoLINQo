@@ -67,7 +67,14 @@ describe('account restoration', () => {
     try {
       render(<App />)
       expect(screen.getByText('Checking your saved round and progress…')).toBeTruthy()
-      expect(await screen.findByRole('tab', { name: 'Create account' })).toBeTruthy()
+      const user = userEvent.setup()
+      const createAccount = await screen.findByRole('button', { name: 'Create account' })
+      const signIn = screen.getByRole('button', { name: 'Sign in' })
+      expect(createAccount.getAttribute('aria-pressed')).toBe('true')
+      expect(signIn.getAttribute('aria-pressed')).toBe('false')
+      await user.click(signIn)
+      expect(signIn.getAttribute('aria-pressed')).toBe('true')
+      expect(screen.getByRole('heading', { name: 'Good to see you again.' })).toBeTruthy()
     } finally {
       vi.unstubAllGlobals()
     }
