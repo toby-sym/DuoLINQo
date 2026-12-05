@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.28", bank.BankVersion);
-        Assert.Equal(108, bank.Questions.Count);
+        Assert.Equal("1.14.29", bank.BankVersion);
+        Assert.Equal(110, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(39, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(40, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(21, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(24, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(25, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -268,6 +268,37 @@ public sealed class QuestionBankTests
         Assert.False(MeetsThreshold(scores, 10, 5));
         Assert.True(MeetsThreshold(scores, 11, 5));
         Assert.False(MeetsThreshold(scores, 99, 5));
+    }
+
+    [Fact]
+    public void HardLinqSecondarySortKeepsThePrimaryKey()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "linq-hard-predict-secondary-order");
+        var correction = bank.Questions.Single(item => item.Id == "linq-hard-fix-primary-sort");
+
+        Assert.Equal("linq-secondary-ordering", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, correction.VariantFamily);
+        Assert.Equal("Alpha:2, Alpha:1, Beta:3", CorrectOptionText(prediction));
+        Assert.Equal("ThenByDescending(entry => entry.Score)", CorrectOptionText(correction));
+
+        var entries = new[]
+        {
+            (Team: "Beta", Score: 3),
+            (Team: "Alpha", Score: 1),
+            (Team: "Alpha", Score: 2)
+        };
+        var correctOrder = entries.OrderBy(entry => entry.Team)
+            .ThenByDescending(entry => entry.Score)
+            .Select(entry => $"{entry.Team}:{entry.Score}")
+            .ToArray();
+        Assert.Equal(new[] { "Alpha:2", "Alpha:1", "Beta:3" }, correctOrder);
+
+        var replacedPrimary = entries.OrderBy(entry => entry.Team)
+            .OrderByDescending(entry => entry.Score)
+            .Select(entry => $"{entry.Team}:{entry.Score}")
+            .ToArray();
+        Assert.Equal(new[] { "Beta:3", "Alpha:2", "Alpha:1" }, replacedPrimary);
     }
 
     [Fact]
