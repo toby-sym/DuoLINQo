@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Return focus to the answer control after the learner reveals the final hint.
+
 - Linked answer groups to their question title and prompt for screen readers.
 
 - Extended question-bank validation to reject objective hints that repeat the correct answer.

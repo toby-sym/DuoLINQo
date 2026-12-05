@@ -381,4 +381,46 @@ describe('the practice feedback loop', () => {
       vi.unstubAllGlobals()
     }
   })
+  it('returns focus to the answer choices after revealing the final hint', async () => {
+    const hint = 'Trace whether the predicate keeps or transforms each item.'
+    const question = {
+      id: 'last-hint-question',
+      topicId: 'linq',
+      topicName: 'LINQ',
+      difficulty: 'easy',
+      type: 'fill-blank',
+      title: 'Use the final hint, then answer',
+      prompt: 'Choose the filtering operator.',
+      code: 'values.___(value => value > 0)',
+      options: [{ id: 'where', text: 'Where' }, { id: 'select', text: 'Select' }],
+      hintsAvailable: 1,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      hasResponse: false,
+      feedback: null,
+    }
+    const active = { ...practiceSession(question), id: 'final-hint-session', total: 1 }
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: active }))
+      if (path === '/api/sessions/final-hint-session/hint') return Promise.resolve(response({ hint }))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const user = userEvent.setup()
+      const firstChoice = await screen.findByRole('radio', { name: 'Where' })
+      await user.click(screen.getByRole('button', { name: /Get a hint/ }))
+
+      expect(await screen.findByText(hint)).toBeTruthy()
+      await waitFor(() => expect(document.activeElement).toBe(firstChoice))
+      expect(screen.queryByRole('button', { name: /Get a hint|Another hint/ })).toBeNull()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
 })
