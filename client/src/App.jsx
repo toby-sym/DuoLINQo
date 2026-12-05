@@ -507,6 +507,12 @@ function App() {
     pickerTriggerRef.current?.focus()
   }
 
+  function handlePickerKeyDown(event) {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    closePicker()
+  }
+
   function handleCodeEditorKeyDown(event) {
     if (event.key !== 'Tab' || event.isComposing) return
     event.preventDefault()
@@ -727,7 +733,7 @@ function App() {
                     <button className="text-button" onClick={surpriseMe} disabled={busy}>Surprise me <span>✦</span></button>
                     <button className="text-button custom-link" onClick={(event) => { pickerTriggerRef.current = event.currentTarget; setSelectedTopics(TOPICS.map((topic) => topic.id)); setShowPicker((open) => !open) }} aria-controls="session-picker" aria-expanded={showPicker}>Make my own <span>⌄</span></button>
                   </div>
-                  <div id="session-picker" className="picker-panel" role="region" aria-labelledby="session-picker-title" hidden={!showPicker}>
+                  <div id="session-picker" className="picker-panel" role="region" aria-labelledby="session-picker-title" onKeyDown={handlePickerKeyDown} hidden={!showPicker}>
                     <div className="picker-title"><b id="session-picker-title">Make a small set</b><button aria-label="Close session picker" onClick={closePicker}>×</button></div>
                     <p>Pick one or more topics and a level. Narrow filters may return fewer than five questions; the set will say when the pool is small.</p>
                     <fieldset className="topic-picker"><legend>TOPICS</legend><div className="picker-topics">{TOPICS.map((topic) => <label key={topic.id} className={selectedTopics.includes(topic.id) ? 'checked' : ''}><input type="checkbox" checked={selectedTopics.includes(topic.id)} onChange={() => toggleTopic(topic.id)} /><span className={`topic-icon tone-${topic.tone}`}>{topic.icon}</span>{topic.name}</label>)}</div></fieldset>

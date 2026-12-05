@@ -67,6 +67,12 @@ describe('custom session picker', () => {
       expect(picker.hidden).toBe(true)
       expect(document.activeElement).toBe(makeOwnButton)
       await user.click(makeOwnButton)
+      await user.tab()
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close session picker' }))
+      await user.keyboard('{Escape}')
+      expect(picker.hidden).toBe(true)
+      expect(document.activeElement).toBe(makeOwnButton)
+      await user.click(makeOwnButton)
 
       const mixedLevel = screen.getByRole('radio', { name: /Mixed/ })
       expect(mixedLevel.checked).toBe(true)
