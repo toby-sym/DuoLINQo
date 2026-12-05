@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.26",
+  "bankVersion": "1.14.27",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2968,6 +2968,96 @@
       ],
       "explanation": "Zoe is not present, so TryGetValue returns false and assigns the default int value 0 to amount. The bool distinguishes a miss from a stored zero.",
       "referenceSolution": "The output is False: 0."
+    },
+    {
+      "id": "methods-easy-write-count-above",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "count-matching-values",
+      "tags": [
+        "methods",
+        "collections",
+        "loop",
+        "count",
+        "edge-case"
+      ],
+      "title": "Count values above a limit",
+      "prompt": "Implement CountAbove to return how many values are strictly greater than minimum. Return 0 when none qualify.",
+      "code": "static int CountAbove(IReadOnlyList<int> values, int minimum)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Use a running tally while you examine the list.",
+        "A value equal to minimum does not count; the comparison must be strictly greater."
+      ],
+      "explanation": "Start the tally at zero, add one for each value above minimum, and return the total after the loop.",
+      "referenceSolution": "static int CountAbove(IReadOnlyList<int> values, int minimum)\n{\n    var count = 0;\n    foreach (var value in values)\n    {\n        if (value > minimum)\n            count++;\n    }\n    return count;\n}",
+      "reviewCriteria": [
+        "Examines every value in the input list.",
+        "Counts only values strictly greater than minimum.",
+        "Returns zero for an empty list or when no values match."
+      ],
+      "referenceCases": [
+        {
+          "name": "several matches",
+          "input": "values [2, 6, 6, 8], minimum 5",
+          "expected": "3"
+        },
+        {
+          "name": "strict boundary",
+          "input": "values [2, 5, 1], minimum 5",
+          "expected": "0"
+        },
+        {
+          "name": "empty list",
+          "input": "values [], minimum 5",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "methods-easy-write-count-even",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "count-matching-values",
+      "tags": [
+        "methods",
+        "collections",
+        "loop",
+        "count",
+        "negative-values"
+      ],
+      "title": "Count even values",
+      "prompt": "Implement CountEven to return how many values are divisible by two. Negative even values count, and an empty list returns 0.",
+      "code": "static int CountEven(IReadOnlyList<int> values)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Use a running tally while you examine every value.",
+        "An even integer leaves no remainder when divided by two, including negative even integers."
+      ],
+      "explanation": "Check each value for divisibility by two, add one to the tally for each even value, then return the final total.",
+      "referenceSolution": "static int CountEven(IReadOnlyList<int> values)\n{\n    var count = 0;\n    foreach (var value in values)\n    {\n        if (value % 2 == 0)\n            count++;\n    }\n    return count;\n}",
+      "reviewCriteria": [
+        "Examines every value in the input list.",
+        "Counts both positive and negative values divisible by two.",
+        "Returns zero for an empty list."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "values [3, 4, 6, 7]",
+          "expected": "2"
+        },
+        {
+          "name": "negative even value",
+          "input": "values [-2, 1, 5]",
+          "expected": "1"
+        },
+        {
+          "name": "empty list",
+          "input": "values []",
+          "expected": "0"
+        }
+      ]
     },
     {
       "id": "interfaces-easy-fill-multiple-contracts",

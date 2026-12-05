@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.26", bank.BankVersion);
-        Assert.Equal(104, bank.Questions.Count);
+        Assert.Equal("1.14.27", bank.BankVersion);
+        Assert.Equal(106, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(24, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(39, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(20, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(23, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -446,7 +446,7 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
     }
 
     [Fact]
@@ -1220,6 +1220,33 @@ public sealed class QuestionBankTests
         Assert.Equal(7, found);
         Assert.False(prices.TryGetValue("Zoe", out var missing));
         Assert.Equal(0, missing);
+    }
+
+    [Fact]
+    public void MethodsEasyCountLoopVariantsMatchRepresentativeAndEdgeCases()
+    {
+        var bank = LoadBank();
+        var above = bank.Questions.Single(question => question.Id == "methods-easy-write-count-above");
+        var even = bank.Questions.Single(question => question.Id == "methods-easy-write-count-even");
+
+        Assert.Equal("count-matching-values", above.VariantFamily);
+        Assert.Equal(above.VariantFamily, even.VariantFamily);
+        Assert.Contains("count++", above.ReferenceSolution);
+        Assert.Contains("count++", even.ReferenceSolution);
+
+        Assert.Equal("3", above.ReferenceCases[0].Expected);
+        Assert.Equal(3, new[] { 2, 6, 6, 8 }.Count(value => value > 5));
+        Assert.Equal("0", above.ReferenceCases[1].Expected);
+        Assert.Equal(0, new[] { 2, 5, 1 }.Count(value => value > 5));
+        Assert.Equal("0", above.ReferenceCases[2].Expected);
+        Assert.Equal(0, Array.Empty<int>().Count(value => value > 5));
+
+        Assert.Equal("2", even.ReferenceCases[0].Expected);
+        Assert.Equal(2, new[] { 3, 4, 6, 7 }.Count(value => value % 2 == 0));
+        Assert.Equal("1", even.ReferenceCases[1].Expected);
+        Assert.Equal(1, new[] { -2, 1, 5 }.Count(value => value % 2 == 0));
+        Assert.Equal("0", even.ReferenceCases[2].Expected);
+        Assert.Equal(0, Array.Empty<int>().Count(value => value % 2 == 0));
     }
 
     [Fact]
