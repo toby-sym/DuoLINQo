@@ -10,7 +10,7 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.21')
+    expect(bank.bankVersion).toBe('1.14.22')
     expect(bank.questions).toHaveLength(98)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
@@ -196,6 +196,12 @@ describe('tagged question bank', () => {
     expect(question.title).not.toMatch(/\bCount\b/i)
     expect(question.prompt).not.toMatch(/\bCount\b/i)
     expect(question.hints.every((hint) => !/\bCount\b/i.test(hint))).toBe(true)
+  })
+
+  it('keeps list-removal hints from naming the answer method', () => {
+    const question = bank.questions.find((item) => item.id === 'foundations-medium-fix-remove-matching-values')
+    expect(question.hints[1]).toContain('one operation')
+    expect(question.hints.join(' ').toLowerCase()).not.toContain('removeall')
   })
 
   it('keeps the snapshot hint from naming the answer API', () => {

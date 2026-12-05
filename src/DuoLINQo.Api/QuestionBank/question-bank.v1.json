@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.21",
+  "bankVersion": "1.14.22",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1975,8 +1975,8 @@
       ],
       "correctOptionId": "a",
       "hints": [
-        "List<T> provides a collection operation that applies a predicate to its items.",
-        "RemoveAll removes the matching values without removing through the active foreach enumerator."
+        "The mutation happens from inside the same loop that is enumerating the list.",
+        "Look for one operation on the list that selects elements by a true-or-false condition."
       ],
       "explanation": "Calling Remove changes the list during enumeration. RemoveAll applies the same condition as one list operation and removes every negative value safely.",
       "referenceSolution": "values.RemoveAll(value => value < 0);"

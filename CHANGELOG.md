@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reworded the safe list-removal hint so it guides learners toward a predicate operation without naming the answer method.
+
 - Added a paired hard foundations family that widens integer operands before addition, with positive, negative, and zero reference checks.
 
 - Added a paired hard interfaces family for generic `IComparable<T>` constraints and comparisons, expanding the stretch pool beyond five fixed cards.
