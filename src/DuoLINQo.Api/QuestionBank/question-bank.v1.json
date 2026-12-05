@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.27",
+  "bankVersion": "1.14.28",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4077,6 +4077,81 @@
       ],
       "explanation": "HashSet<T>.Add returns true only for a new value. Using that result keeps one copy of each name in its first-seen order.",
       "referenceSolution": "if (uniqueNames.Add(name))\n    firstSeen.Add(name);"
+    },
+    {
+      "id": "foundations-easy-fill-remainder",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "foundations-integer-remainder",
+      "tags": [
+        "foundations",
+        "arithmetic",
+        "remainder",
+        "integer-division"
+      ],
+      "title": "Find the amount left over",
+      "prompt": "Choose the operator that stores the amount left over after dividing 17 by 5.",
+      "code": "int remainder = 17 ___ 5;",
+      "options": [
+        {
+          "id": "remainder",
+          "text": "%"
+        },
+        {
+          "id": "quotient",
+          "text": "/"
+        },
+        {
+          "id": "product",
+          "text": "*"
+        }
+      ],
+      "correctOptionId": "remainder",
+      "hints": [
+        "One operation gives the whole-number quotient; another gives what does not fit in those whole groups.",
+        "Write 17 as a multiple of 5 plus a leftover."
+      ],
+      "explanation": "17 is three groups of 5 with 2 left over, so the remainder is 2.",
+      "referenceSolution": "The remainder is 2 because 17 = 3 * 5 + 2."
+    },
+    {
+      "id": "foundations-easy-fix-negative-parity",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "foundations-integer-remainder",
+      "tags": [
+        "foundations",
+        "arithmetic",
+        "remainder",
+        "parity",
+        "negative-values"
+      ],
+      "title": "Check parity for negative values",
+      "prompt": "isEven should be correct for every integer. The sample uses -6. Which correction works for both positive and negative values?",
+      "code": "int value = -6;\nvar isEven = value % 2 == 1;\nConsole.WriteLine(isEven);",
+      "options": [
+        {
+          "id": "zero-remainder",
+          "text": "value % 2 == 0"
+        },
+        {
+          "id": "positive-remainder",
+          "text": "value % 2 == 1"
+        },
+        {
+          "id": "not-positive-remainder",
+          "text": "value % 2 != 1"
+        }
+      ],
+      "correctOptionId": "zero-remainder",
+      "hints": [
+        "A parity check depends on the remainder after dividing by two.",
+        "Think about which remainder is shared by all even integers, regardless of sign."
+      ],
+      "explanation": "The original comparison marks values with remainder 1 as even, so it fails for -6 and misclassifies positive odd values. In C#, negative odd values can have remainder -1, so evenness should be checked by whether the remainder is zero.",
+      "referenceSolution": "Use value % 2 == 0. Then -6 and 4 are even, while -5 and 5 are odd. C# evaluates -5 % 2 as -1."
     }
   ]
 }
