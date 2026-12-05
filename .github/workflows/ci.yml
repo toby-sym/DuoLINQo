@@ -211,7 +211,7 @@ jobs:
               --header 'Content-Type: application/json' --data "$answer_payload" \
               "$base_url/api/sessions/$session_id/answer" >/dev/null
             first_progress="$(curl --silent --show-error --fail --cookie "$first_cookies" "$base_url/api/progress")"
-            if ! printf '%s' "$first_progress" | jq --exit-status '.objectiveAttempts > 0' >/dev/null; then
+            if ! printf '%s' "$first_progress" | jq --exit-status '.cardsAttempted > 0' >/dev/null; then
               printf '%s\n' 'The first account attempt was not included in its progress.'
               exit 1
             fi
@@ -228,7 +228,7 @@ jobs:
             exit 1
           fi
           second_progress="$(curl --silent --show-error --fail --cookie "$second_cookies" "$base_url/api/progress")"
-          if ! printf '%s' "$second_progress" | jq --exit-status '.solvedCards == 0 and .reviewedCodeCards == 0 and .objectiveAttempts == 0 and .completedSessions == 0' >/dev/null; then
+          if ! printf '%s' "$second_progress" | jq --exit-status '.cardsAttempted == 0 and .reviewedCodeCards == 0 and .completedSessions == 0' >/dev/null; then
             printf '%s\n' 'The second account received another learner’s progress.'
             exit 1
           fi
