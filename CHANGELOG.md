@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pausing a round now waits for a pending method draft to save and keeps the editor open if saving fails.
+
 - Added paired hard foundations practice that distinguishes widening from checked overflow detection, with maximum-value reference coverage.
 
 - Added hard interface practice for inherited members, with reference coverage for reading and resetting a stored message.

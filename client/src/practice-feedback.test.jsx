@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -290,6 +290,108 @@ describe('the practice feedback loop', () => {
       expect(screen.queryByText(hint)).toBeNull()
       expect(fetchMock.mock.calls.some(([path]) => path === '/api/sessions/learning-session/retry')).toBe(true)
       await waitFor(() => expect(document.activeElement).toBe(nextHeading))
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('saves a pending method draft before pausing the round', async () => {
+    const question = {
+      id: 'pause-draft-card',
+      topicId: 'methods',
+      topicName: 'Methods & collections',
+      difficulty: 'medium',
+      type: 'write-method',
+      title: 'Pause after writing a method',
+      prompt: 'Write the method body.',
+      code: 'static int Count()',
+      options: [],
+      hintsAvailable: 0,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      draft: null,
+      hasResponse: false,
+      feedback: null,
+    }
+    const active = { ...practiceSession(question), id: 'pause-draft-session', topicIds: ['methods'] }
+    const events = []
+    let finishDraftSave
+    const fetchMock = vi.fn((path, options = {}) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') {
+        events.push('progress')
+        return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      }
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: active }))
+      if (path === '/api/sessions/pause-draft-session/draft') {
+        events.push('draft')
+        expect(options.body).toBe(JSON.stringify({ code: 'first draft' }))
+        return new Promise((resolve) => { finishDraftSave = resolve })
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const editor = await screen.findByLabelText('Your C# method attempt')
+      fireEvent.change(editor, { target: { value: 'first draft' } })
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: /Pause this round/ }))
+
+      await waitFor(() => expect(events).toEqual(['progress', 'draft']))
+      expect(screen.queryByText('YOUR ROUND IS PAUSED')).toBeNull()
+      expect(editor.disabled).toBe(true)
+
+      await act(async () => finishDraftSave(response(null, 204)))
+      expect(await screen.findByRole('heading', { name: 'Hi ada, ready?' })).toBeTruthy()
+      expect(events).toEqual(['progress', 'draft', 'progress'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('keeps the editor open when saving a draft before pausing fails', async () => {
+    const question = {
+      id: 'pause-failure-card',
+      topicId: 'methods',
+      topicName: 'Methods & collections',
+      difficulty: 'medium',
+      type: 'write-method',
+      title: 'Keep the unsaved method visible',
+      prompt: 'Write the method body.',
+      code: 'static int Count()',
+      options: [],
+      hintsAvailable: 0,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      draft: null,
+      hasResponse: false,
+      feedback: null,
+    }
+    const active = { ...practiceSession(question), id: 'pause-failure-session', topicIds: ['methods'] }
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: active }))
+      if (path === '/api/sessions/pause-failure-session/draft') return Promise.reject(new Error('Draft save failed.'))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const editor = await screen.findByLabelText('Your C# method attempt')
+      fireEvent.change(editor, { target: { value: 'keep this draft' } })
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: /Pause this round/ }))
+
+      const alert = await screen.findByRole('alert')
+      expect(alert.textContent).toContain('Draft save failed.')
+      expect(screen.getByRole('heading', { name: question.title })).toBeTruthy()
+      expect(screen.queryByText('YOUR ROUND IS PAUSED')).toBeNull()
+      expect(screen.getByLabelText('Your C# method attempt').value).toBe('keep this draft')
+      expect(fetchMock.mock.calls.filter(([path]) => path === '/api/progress')).toHaveLength(1)
     } finally {
       vi.unstubAllGlobals()
     }

@@ -435,13 +435,35 @@ function App() {
   }
 
   async function pauseRound() {
-    setScreen('home')
+    if (busy) return
+    const shouldSaveDraft = session?.id
+      && current?.type === 'write-method'
+      && !current.hasResponse
+      && ['pending', 'saving', 'error'].includes(draftSaveState)
+    setBusy(true)
+    setError('')
     try {
+      if (shouldSaveDraft) {
+        const saveRevision = draftRevision.current + 1
+        draftRevision.current = saveRevision
+        setDraftSaveState('saving')
+        try {
+          await enqueueDraftSave(session.id, codeDraft)
+        } catch (problem) {
+          if (draftRevision.current === saveRevision) setDraftSaveState('error')
+          setError(problem.message)
+          return
+        }
+        if (draftRevision.current === saveRevision) setDraftSaveState('saved')
+      }
+      setScreen('home')
       const stats = await api('/api/progress')
       setProgress(stats)
       setRecentAttempts(stats.recentAttempts || [])
     } catch (problem) {
       setError(problem.message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -553,7 +575,7 @@ function App() {
       {screen === 'session' && current ? (
         <main className="session-layout">
           <div className="session-topline">
-            <button className="back-button" onClick={pauseRound}><span>←</span> Pause this round</button>
+            <button className="back-button" onClick={pauseRound} disabled={busy}><span>←</span> Pause this round</button>
             <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>{session.total === 1 ? 'QUESTION' : 'QUESTIONS'}</small></div>
           </div>
           <div
@@ -581,7 +603,7 @@ function App() {
             {current.type === 'write-method' ? (
               <div className="code-workspace">
                 <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>DRAFT SAVES WITH THIS ROUND</span></div>
-                <textarea ref={codeEditorRef} aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
+                <textarea ref={codeEditorRef} aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={busy || current.hasResponse} spellCheck="false" />
                 <div className="editor-note"><span aria-hidden="true">↳</span><span>Drafts save as you work. Your code is never executed here.</span><span className={`draft-save-status ${draftSaveState}`} role="status" aria-live="polite">{draftSaveMessage(draftSaveState)}</span></div>
               </div>
             ) : (
