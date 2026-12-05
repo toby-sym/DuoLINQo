@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.8')
-    expect(bank.questions).toHaveLength(76)
+    expect(bank.bankVersion).toBe('1.14.9')
+    expect(bank.questions).toHaveLength(78)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -80,6 +80,15 @@ describe('tagged question bank', () => {
     expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain(', IScore')
   })
 
+  it('checks that TryAdd preserves existing values and inserts missing keys', () => {
+    const existing = bank.questions.find((item) => item.id === 'methods-medium-predict-try-add-existing')
+    const overwrite = bank.questions.find((item) => item.id === 'methods-medium-fix-try-add-overwrite')
+    expect(existing.variantFamily).toBe('methods-dictionary-try-add')
+    expect(existing.options.find((option) => option.id === existing.correctOptionId).text).toBe('False: 7')
+    expect(overwrite.variantFamily).toBe(existing.variantFamily)
+    expect(overwrite.options.find((option) => option.id === overwrite.correctOptionId).text).toContain('TryAdd')
+  })
+
   it('keeps audited hints from revealing the correct choice before submission', () => {
     const questionIds = [
       'interfaces-medium-fill-output',
@@ -88,6 +97,8 @@ describe('tagged question bank', () => {
       'interfaces-hard-predict-explicit-contract',
       'interfaces-easy-fill-multiple-contracts',
       'interfaces-easy-fix-multiple-contracts',
+      'methods-medium-predict-try-add-existing',
+      'methods-medium-fix-try-add-overwrite',
     ]
     for (const id of questionIds) {
       const question = bank.questions.find((item) => item.id === id)

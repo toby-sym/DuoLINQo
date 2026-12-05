@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.8",
+  "bankVersion": "1.14.9",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2892,6 +2892,79 @@
       ],
       "explanation": "Player has a Score property with the right shape, but C# does not infer implemented interfaces from matching member names. Declare IScore in Player's interface list alongside IName.",
       "referenceSolution": "Add `, IScore` after `IName` in the Player declaration."
+    },
+    {
+      "id": "methods-medium-predict-try-add-existing",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "methods-dictionary-try-add",
+      "tags": [
+        "methods",
+        "collections",
+        "dictionary"
+      ],
+      "title": "Keep the existing entry",
+      "prompt": "What does TryAdd return, and what score remains stored for Mia?",
+      "code": "var scores = new Dictionary<string, int> { [\"Mia\"] = 7 };\nvar added = scores.TryAdd(\"Mia\", 10);\nvar remaining = scores[\"Mia\"];\nConsole.WriteLine($\"{added}: {remaining}\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "True: 10"
+        },
+        {
+          "id": "b",
+          "text": "False: 7"
+        },
+        {
+          "id": "c",
+          "text": "False: 10"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Compare the key passed to the method with the existing dictionary key.",
+        "The method adds missing keys and returns whether it changed the dictionary."
+      ],
+      "explanation": "Mia is already in scores, so TryAdd returns false and leaves the existing value 7 unchanged. The output is False: 7.",
+      "referenceSolution": "The output is False: 7."
+    },
+    {
+      "id": "methods-medium-fix-try-add-overwrite",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "methods-dictionary-try-add",
+      "tags": [
+        "methods",
+        "collections",
+        "dictionary",
+        "overwrite"
+      ],
+      "title": "Keep a score already stored",
+      "prompt": "This registration overwrites Mia's existing score. Which edit keeps the old value without throwing for a duplicate key?",
+      "code": "var scores = new Dictionary<string, int> { [\"Mia\"] = 7 };\nscores[\"Mia\"] = 10;\nConsole.WriteLine(scores[\"Mia\"]);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace the indexer assignment with `scores.TryAdd(\"Mia\", 10);`"
+        },
+        {
+          "id": "b",
+          "text": "Replace it with `scores.Add(\"Mia\", 10);`"
+        },
+        {
+          "id": "c",
+          "text": "Change the assignment to `scores[\"Mia\"] += 10;`"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "An indexer assignment replaces the stored value when the key is already present.",
+        "Choose an insertion method designed to leave an existing key alone."
+      ],
+      "explanation": "TryAdd attempts an insertion only when the key is new and returns false for an existing key, leaving Mia's score at 7. Add would throw for a duplicate key, while the indexer overwrites it.",
+      "referenceSolution": "Use `scores.TryAdd(\"Mia\", 10);`."
     }
   ]
 }

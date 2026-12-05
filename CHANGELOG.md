@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a paired medium dictionary concept for preserving existing entries with `TryAdd`, including existing and new key checks.
+
+
 - Added paired beginner interface questions about declaring multiple contracts, with a compiled reference implementation and focused-round diversity coverage.
 
 - Added an escaped-brace interpolation question with a reference behavior check.

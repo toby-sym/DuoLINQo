@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.8", bank.BankVersion);
-        Assert.Equal(76, bank.Questions.Count);
+        Assert.Equal("1.14.9", bank.BankVersion);
+        Assert.Equal(78, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(33, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(34, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(17, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(18, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -172,6 +172,7 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
     }
 
     [Fact]
@@ -799,6 +800,24 @@ public sealed class QuestionBankTests
         Assert.Equal(7, found);
         Assert.False(prices.TryGetValue("Zoe", out var missing));
         Assert.Equal(0, missing);
+    }
+
+    [Fact]
+    public void MediumDictionaryTryAddPreservesExistingEntriesAndAddsMissingOnes()
+    {
+        var bank = LoadBank();
+        var existingKeyQuestion = bank.Questions.Single(item => item.Id == "methods-medium-predict-try-add-existing");
+        var overwriteQuestion = bank.Questions.Single(item => item.Id == "methods-medium-fix-try-add-overwrite");
+        var scores = new Dictionary<string, int> { ["Mia"] = 7 };
+
+        Assert.Equal("b", existingKeyQuestion.CorrectOptionId);
+        Assert.Equal("False: 7", CorrectOptionText(existingKeyQuestion));
+        Assert.Equal("a", overwriteQuestion.CorrectOptionId);
+        Assert.Contains("TryAdd", CorrectOptionText(overwriteQuestion));
+        Assert.False(scores.TryAdd("Mia", 10));
+        Assert.Equal(7, scores["Mia"]);
+        Assert.True(scores.TryAdd("Noah", 5));
+        Assert.Equal(5, scores["Noah"]);
     }
 
     [Fact]
