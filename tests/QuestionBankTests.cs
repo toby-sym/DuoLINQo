@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.22", bank.BankVersion);
-        Assert.Equal(98, bank.Questions.Count);
+        Assert.Equal("1.14.23", bank.BankVersion);
+        Assert.Equal(100, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(17, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(37, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(18, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(23, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -305,7 +305,7 @@ public sealed class QuestionBankTests
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }
@@ -429,6 +429,19 @@ public sealed class QuestionBankTests
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
         Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+    }
+
+    [Fact]
+    public void FoundationsMediumPairsNullConditionalAccessAndPrediction()
+    {
+        var bank = LoadBank();
+        var fill = bank.Questions.Single(question => question.Id == "foundations-medium-fill-null-conditional");
+        var prediction = bank.Questions.Single(question => question.Id == "foundations-medium-predict-null-chain");
+
+        Assert.Equal("foundations-null-conditional", fill.VariantFamily);
+        Assert.Equal("?.", CorrectOptionText(fill));
+        Assert.Equal(fill.VariantFamily, prediction.VariantFamily);
+        Assert.Equal("Guest", CorrectOptionText(prediction));
     }
 
     [Fact]
