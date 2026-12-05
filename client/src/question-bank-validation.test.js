@@ -10,7 +10,7 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.9')
+    expect(bank.bankVersion).toBe('1.14.10')
     expect(bank.questions).toHaveLength(78)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
@@ -87,6 +87,13 @@ describe('tagged question bank', () => {
     expect(overwrite.options.find((option) => option.id === overwrite.correctOptionId).text).toContain('TryAdd')
   })
 
+  it('keeps the LINQ predicate hint from repeating its answer word', () => {
+    const question = bank.questions.find((item) => item.id === 'linq-easy-fill-count-predicate')
+    expect(question.title).not.toMatch(/\bCount\b/i)
+    expect(question.prompt).not.toMatch(/\bCount\b/i)
+    expect(question.hints.every((hint) => !/\bCount\b/i.test(hint))).toBe(true)
+  })
+
   it('keeps audited hints from revealing the correct choice before submission', () => {
     const questionIds = [
       'interfaces-medium-fill-output',
@@ -97,6 +104,7 @@ describe('tagged question bank', () => {
       'interfaces-easy-fix-multiple-contracts',
       'methods-medium-predict-try-add-existing',
       'methods-medium-fix-try-add-overwrite',
+      'linq-easy-fill-count-predicate',
     ]
     for (const id of questionIds) {
       const question = bank.questions.find((item) => item.id === id)

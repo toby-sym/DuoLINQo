@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.9",
+  "bankVersion": "1.14.10",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2684,9 +2684,9 @@
         "count",
         "predicate"
       ],
-      "title": "Count orders that are ready",
-      "prompt": "Choose the operator that returns an integer count of orders where IsReady is true.",
-      "code": "int readyCount = orders.___(order => order.IsReady);",
+      "title": "Apply a predicate to orders",
+      "prompt": "Which LINQ operator completes the assignment to readyTotal?",
+      "code": "int readyTotal = orders.___(order => order.IsReady);",
       "options": [
         {
           "id": "a",
@@ -2704,7 +2704,7 @@
       "correctOptionId": "b",
       "hints": [
         "The result is how many orders match, not a yes-or-no value or a new sequence.",
-        "Choose the predicate operator that returns an integer count."
+        "The lambda is a predicate that tests each order's IsReady property."
       ],
       "explanation": "Count(predicate) returns the number of elements that pass the condition. Any returns a bool, while Select produces a sequence.",
       "referenceSolution": "Use orders.Count(order => order.IsReady)."

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Reworded the LINQ predicate fill-in to keep the correct operator name out of its title, prompt, and hints.
+
+
 - Added a paired medium dictionary concept for preserving existing entries with `TryAdd`, including existing and new key checks.
 
 
