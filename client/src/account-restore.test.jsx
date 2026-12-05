@@ -198,6 +198,55 @@ describe('account restoration', () => {
     }
   })
 
+  it('hides prior account progress and attempt history after sign-out', async () => {
+    const privateTitle = 'Private Ada question'
+    const privateExplanation = 'Private explanation from Ada’s attempt.'
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({
+        cardsAttempted: 1,
+        reviewedCodeCards: 0,
+        completedSessions: 1,
+        recentAttempts: [{
+          id: 'private-attempt',
+          questionTitle: privateTitle,
+          topicName: 'LINQ',
+          difficulty: 'easy',
+          questionType: 'fill-blank',
+          correct: false,
+          reviewed: false,
+          hintsUsed: 1,
+          explanation: privateExplanation,
+          yourAnswer: 'Select',
+          referenceSolution: 'Where',
+        }],
+      }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
+      if (path === '/api/auth/logout') return Promise.resolve(response({ authenticated: false }))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      expect(await screen.findByText('ada@example.test')).toBeTruthy()
+      const privateQuestion = await screen.findByText(privateTitle)
+      const user = userEvent.setup()
+      await user.click(privateQuestion)
+      expect(await screen.findByText(privateExplanation)).toBeTruthy()
+
+      await user.click(screen.getByRole('button', { name: 'Sign out' }))
+      await waitFor(() => {
+        expect(screen.queryByText('ada@example.test')).toBeNull()
+        expect(screen.queryByText(privateTitle)).toBeNull()
+        expect(screen.queryByText(privateExplanation)).toBeNull()
+      })
+      expect(fetchMock.mock.calls.some(([path, options]) => path === '/api/auth/logout' && options?.method === 'POST')).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('updates the hint count, announces each hint, and stops when hints run out', async () => {
     let hintCalls = 0
     const fetchMock = vi.fn((path) => {
