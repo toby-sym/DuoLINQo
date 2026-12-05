@@ -87,8 +87,19 @@ function App() {
   useEffect(() => {
     setHints(current?.hintsRevealed || [])
     setSelectedOption(current?.feedback?.submittedOptionId || '')
-    setCodeDraft(current?.feedback?.submittedCode || '')
-  }, [current?.id, current?.hintsUsed, current?.feedback?.submittedCode, current?.feedback?.submittedOptionId])
+    setCodeDraft(current?.feedback?.submittedCode || current?.draft || '')
+  }, [current?.id, current?.hintsUsed, current?.draft, current?.feedback?.submittedCode, current?.feedback?.submittedOptionId])
+
+  useEffect(() => {
+    if (!session?.id || current?.type !== 'write-method' || current.hasResponse) return undefined
+    const timer = window.setTimeout(() => {
+      api(`/api/sessions/${session.id}/draft`, {
+        method: 'POST',
+        body: JSON.stringify({ code: codeDraft }),
+      }).catch((problem) => setError(problem.message))
+    }, 700)
+    return () => window.clearTimeout(timer)
+  }, [session?.id, current?.id, current?.type, current?.hasResponse, codeDraft])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -361,9 +372,9 @@ function App() {
 
             {current.type === 'write-method' ? (
               <div className="code-workspace">
-                <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>WRITE A FIRST DRAFT</span></div>
+                <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>DRAFT SAVES WITH THIS ROUND</span></div>
                 <textarea aria-label="Your C# method attempt" value={codeDraft} onChange={(event) => setCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
-                <div className="editor-note"><span>↳</span> Your code stays in your practice history. It is never executed here.</div>
+                <div className="editor-note"><span>↳</span> Drafts save as you work. Your code is never executed here.</div>
               </div>
             ) : (
               <div className="answer-options" role="radiogroup" aria-label="Choose an answer" onKeyDown={navigateOptions}>

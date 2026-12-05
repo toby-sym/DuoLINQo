@@ -175,6 +175,28 @@ public static class ApiEndpoints
             return Results.Ok(new { hint, remaining = question.Hints.Count - row.HintsUsed });
         });
 
+        practice.MapPost("/sessions/{id:guid}/draft", async (Guid id, CodeDraftRequest request,
+            ClaimsPrincipal user, AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
+        {
+            var session = await LoadSession(db, id, UserId(user));
+            if (session is null || session.CompletedAt is not null) return Results.NotFound();
+            var row = CurrentQuestion(session);
+            var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            if (question.Type != "write-method")
+                return Results.BadRequest(new { message = "Only open-code practice saves a method draft." });
+            if (session.Attempts.Any(attempt => attempt.QuestionId == question.Id))
+                return Results.Conflict(new { message = "This question already has a saved response." });
+            if (request.Code is null || request.Code.Length > 20000)
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["code"] = ["Keep a method draft under 20,000 characters."]
+                });
+
+            row.CodeDraft = request.Code;
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.NoContent();
+        });
+
         practice.MapPost("/sessions/{id:guid}/answer", async (Guid id, AnswerRequest request,
             ClaimsPrincipal user, AppDbContext db, QuestionBankDocument bank, CancellationToken cancellationToken) =>
         {
@@ -245,6 +267,7 @@ public static class ApiEndpoints
                 Submission = request.Code,
                 HintsUsed = row.HintsUsed
             });
+            row.CodeDraft = null;
             await db.SaveChangesAsync(cancellationToken);
             return Results.Ok(new
             {
@@ -310,6 +333,7 @@ public static class ApiEndpoints
             }
             currentRow.QuestionId = candidate.Id;
             currentRow.HintsUsed = 0;
+            currentRow.CodeDraft = null;
             var orderedRows = session.Questions.OrderBy(row => row.Position).ToList();
             for (var position = 0; position < orderedRows.Count; position++)
                 orderedRows[position].Position = position;
@@ -403,6 +427,7 @@ public static class ApiEndpoints
                 hintsAvailable = question.Hints.Count,
                 hintsUsed = active.HintsUsed,
                 hintsRevealed = question.Hints.Take(active.HintsUsed).ToArray(),
+                draft = question.Type == "write-method" ? active.CodeDraft : null,
                 hasResponse = attempt is not null,
                 feedback = attempt is null ? null : new
                 {
@@ -437,4 +462,5 @@ public static class ApiEndpoints
     public sealed record StartSessionRequest(string[]? TopicIds, string? Difficulty);
     public sealed record AnswerRequest(string? OptionId);
     public sealed record CodePracticeRequest(string? Code);
+    public sealed record CodeDraftRequest(string? Code);
 }

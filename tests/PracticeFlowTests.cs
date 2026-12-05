@@ -43,6 +43,9 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.False(currentQuestion.TryGetProperty("correctOptionId", out _));
             var questionId = currentQuestion.GetProperty("id").GetString()!;
 
+            var wrongQuestionDraft = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/draft", new { code = "var draft = true;" });
+            Assert.Equal(HttpStatusCode.BadRequest, wrongQuestionDraft.StatusCode);
+
             var hintResponse = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/hint", new { });
             Assert.Equal(HttpStatusCode.OK, hintResponse.StatusCode);
             using var hintJson = JsonDocument.Parse(await hintResponse.Content.ReadAsStringAsync());
@@ -97,9 +100,19 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
 
                 if (question.Type == "write-method")
                 {
+                    const string codeDraft = "public decimal Apply(decimal price, decimal discount) => Math.Max(0m, price - discount);";
+                    var draftResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/draft", new { code = codeDraft });
+                    Assert.Equal(HttpStatusCode.NoContent, draftResponse.StatusCode);
+                    var resumedDraft = await grace.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+                    Assert.Equal(codeDraft, resumedDraft.GetProperty("session").GetProperty("currentQuestion").GetProperty("draft").GetString());
+                    var privateDraft = await ada.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/draft", new { code = "not yours" });
+                    Assert.Equal(HttpStatusCode.NotFound, privateDraft.StatusCode);
+                    var oversizedDraft = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/draft", new { code = new string('x', 20001) });
+                    Assert.Equal(HttpStatusCode.BadRequest, oversizedDraft.StatusCode);
+
                     var codeResponse = await grace.PostAsJsonAsync($"/api/sessions/{interfaceSessionId}/code", new
                     {
-                        code = "public decimal Apply(decimal price, decimal discount) => Math.Max(0m, price - discount);"
+                        code = codeDraft
                     });
                     Assert.Equal(HttpStatusCode.OK, codeResponse.StatusCode);
                     using var codeJson = JsonDocument.Parse(await codeResponse.Content.ReadAsStringAsync());

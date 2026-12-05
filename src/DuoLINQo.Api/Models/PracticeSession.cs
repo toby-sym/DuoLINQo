@@ -22,6 +22,7 @@ public sealed class SessionQuestion
     public string QuestionId { get; set; } = "";
     public int Position { get; set; }
     public int HintsUsed { get; set; }
+    public string? CodeDraft { get; set; }
 }
 
 public sealed class PracticeAttempt
