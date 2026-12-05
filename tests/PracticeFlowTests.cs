@@ -90,7 +90,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
 
             var startResponse = await ada.PostAsJsonAsync("/api/sessions", new
             {
-                topicIds = new[] { "linq" },
+                topicIds = new[] { "methods" },
                 difficulty = "easy"
             });
             Assert.Equal(HttpStatusCode.Created, startResponse.StatusCode);
@@ -98,6 +98,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             var startedSession = startedJson.RootElement.GetProperty("session");
             var sessionId = startedSession.GetProperty("id").GetString()!;
             var currentQuestion = startedSession.GetProperty("currentQuestion");
+            Assert.Equal("fix-bug", currentQuestion.GetProperty("type").GetString());
             Assert.False(currentQuestion.TryGetProperty("correctOptionId", out _));
             Assert.False(currentQuestion.TryGetProperty("explanation", out _));
             Assert.False(currentQuestion.TryGetProperty("referenceSolution", out _));
