@@ -325,6 +325,7 @@ a { color: inherit; }
   .auth-card > p { font-size: 13px; }
   .auth-tabs button { font-size: 13px; }
   .auth-form label, .password-label label { font-size: 13px; }
+  .auth-form input { height: 44px; min-height: 44px; font-size: 16px; }
   .password-label span, .account-foot { font-size: 11px; }
   .dashboard-layout { width: calc(100% - 36px); margin: 31px auto 35px; }
   .welcome-row { align-items: flex-start; margin-bottom: 21px; }

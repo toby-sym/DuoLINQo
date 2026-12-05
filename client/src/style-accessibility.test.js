@@ -148,6 +148,7 @@ const textColorPairs = [
 const mobileReadableFontSizes = [
   ['.hero-notes small', 12],
   ['.auth-card > p', 13],
+  ['.auth-form input', 16],
   ['.welcome-row > div:first-child > p', 12],
   ['.play-panel > p', 12],
   ['.resume-card p', 14],
@@ -195,6 +196,7 @@ const mobileTouchTargets = [
   '.back-button',
   '.signout-button',
   '.auth-tabs button',
+  '.auth-form input',
   '.text-button',
   '.picker-topics label',
   '.level-picker label',

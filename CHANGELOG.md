@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep mobile sign-in fields at 16px and 44px tall to prevent focus zoom and make them easier to tap.
+
 - Close the custom session picker with Escape and return focus to its opener.
 
 - Added paired easy LINQ Any practice for empty-sequence behavior and replacing a sequence result with a boolean check.
