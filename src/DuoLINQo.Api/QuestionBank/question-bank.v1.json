@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.12",
+  "bankVersion": "1.14.13",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2965,6 +2965,95 @@
       ],
       "explanation": "TryAdd attempts an insertion only when the key is new and returns false for an existing key, leaving Mia's score at 7. Add would throw for a duplicate key, while the indexer overwrites it.",
       "referenceSolution": "Use `scores.TryAdd(\"Mia\", 10);`."
+    },
+    {
+      "id": "methods-medium-write-try-add-score",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "methods-dictionary-try-add",
+      "tags": [
+        "methods",
+        "dictionary",
+        "tryadd",
+        "write-method"
+      ],
+      "title": "Insert a score only for a new name",
+      "prompt": "Write a method that adds a score only when the name is not already present, and reports whether it was inserted.",
+      "code": "static bool TryAddScore(Dictionary<string, int> scores, string name, int score)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "The method should report success separately from the value being added.",
+        "Use an insertion operation that leaves an existing name and score alone."
+      ],
+      "explanation": "Dictionary.TryAdd returns true for a new key and false for an existing one without replacing its value.",
+      "referenceSolution": "static bool TryAddScore(Dictionary<string, int> scores, string name, int score) => scores.TryAdd(name, score);",
+      "reviewCriteria": [
+        "Uses TryAdd to insert only a missing name.",
+        "Returns whether insertion succeeded.",
+        "Leaves an existing score unchanged."
+      ],
+      "referenceCases": [
+        {
+          "name": "new name",
+          "input": "scores={\"Mia\":7}, name=\"Noah\", score=5",
+          "expected": "true; scores[\"Noah\"]=5"
+        },
+        {
+          "name": "existing name",
+          "input": "scores={\"Mia\":7}, name=\"Mia\", score=10",
+          "expected": "false; scores[\"Mia\"]=7"
+        },
+        {
+          "name": "empty dictionary",
+          "input": "scores={}, name=\"Ada\", score=9",
+          "expected": "true; scores[\"Ada\"]=9"
+        }
+      ]
+    },
+    {
+      "id": "methods-medium-write-try-add-price",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "methods-dictionary-try-add",
+      "tags": [
+        "methods",
+        "dictionary",
+        "tryadd",
+        "decimal",
+        "write-method"
+      ],
+      "title": "Register a price without replacing one",
+      "prompt": "Write a method that registers a product price only when its ID is new. Preserve any price already stored.",
+      "code": "static bool TryAddPrice(Dictionary<int, decimal> prices, int productId, decimal price)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "The result must say whether insertion happened.",
+        "Choose a dictionary operation that does not overwrite an existing ID."
+      ],
+      "explanation": "TryAdd reports whether the product ID was newly inserted. A duplicate ID returns false and keeps its original price, including a valid zero price.",
+      "referenceSolution": "static bool TryAddPrice(Dictionary<int, decimal> prices, int productId, decimal price) => prices.TryAdd(productId, price);",
+      "reviewCriteria": [
+        "Uses TryAdd rather than an indexer assignment.",
+        "Returns true for a new ID and false for a duplicate.",
+        "Preserves the existing price on a duplicate."
+      ],
+      "referenceCases": [
+        {
+          "name": "new product",
+          "input": "prices={12:2.50}, productId=13, price=3.25",
+          "expected": "true; prices[13]=3.25"
+        },
+        {
+          "name": "duplicate product",
+          "input": "prices={12:2.50}, productId=12, price=9.00",
+          "expected": "false; prices[12]=2.50"
+        },
+        {
+          "name": "zero is a valid price",
+          "input": "prices={}, productId=12, price=0",
+          "expected": "true; prices[12]=0"
+        }
+      ]
     },
     {
       "id": "foundations-medium-predict-null-fallback",

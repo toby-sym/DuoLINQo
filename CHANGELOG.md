@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added two short dictionary `TryAdd` method variants with duplicate-key and zero-price reference cases.
+
 - Added inclusive-boundary LINQ cards and two short filter methods so LINQ warm-ups can cover all four question styles.
 
 - Return focus to the answer control after the learner reveals the final hint.

@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.12", bank.BankVersion);
-        Assert.Equal(84, bank.Questions.Count);
+        Assert.Equal("1.14.13", bank.BankVersion);
+        Assert.Equal(86, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(16, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(18, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(20, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -103,6 +103,31 @@ public sealed class QuestionBankTests
         Assert.Equal(new[] { "maple" }, words.Where(word => word.Length > 3).ToArray());
         Assert.Empty(Array.Empty<string>().Where(word => word.Length > 3));
         Assert.Equal(new[] { "cedar" }, new[] { "elm", "cedar" }.Where(word => word.Length > 3).ToArray());
+    }
+
+    [Fact]
+    public void TryAddMethodVariantsPreserveExistingDictionaryValues()
+    {
+        var bank = LoadBank();
+        var scoreMethod = bank.Questions.Single(item => item.Id == "methods-medium-write-try-add-score");
+        var priceMethod = bank.Questions.Single(item => item.Id == "methods-medium-write-try-add-price");
+
+        Assert.Equal("methods-dictionary-try-add", scoreMethod.VariantFamily);
+        Assert.Contains("scores.TryAdd", scoreMethod.ReferenceSolution);
+        Assert.Equal(3, scoreMethod.ReferenceCases.Count);
+        Assert.Equal("methods-dictionary-try-add", priceMethod.VariantFamily);
+        Assert.Contains("prices.TryAdd", priceMethod.ReferenceSolution);
+        Assert.Equal(3, priceMethod.ReferenceCases.Count);
+
+        var scores = new Dictionary<string, int> { ["Mia"] = 7 };
+        Assert.True(scores.TryAdd("Noah", 5));
+        Assert.False(scores.TryAdd("Mia", 10));
+        Assert.Equal(7, scores["Mia"]);
+
+        var prices = new Dictionary<int, decimal>();
+        Assert.True(prices.TryAdd(12, 0m));
+        Assert.False(prices.TryAdd(12, 9m));
+        Assert.Equal(0m, prices[12]);
     }
 
     [Fact]
@@ -203,11 +228,17 @@ public sealed class QuestionBankTests
             .Where(question => question.TopicId == "methods" && question.Difficulty == "medium")
             .ToList();
 
-        var selected = SessionPlanner.Select(methodsSteady, [], 5, new Random(12));
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(methodsSteady, [], 5, new Random(seed)))
+            .ToList();
 
-        Assert.Equal(5, selected.Count);
-        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
     }
 
     [Fact]
@@ -636,7 +667,7 @@ public sealed class QuestionBankTests
     public void EveryOpenCodePromptHasAReferenceAndReviewCases()
     {
         var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
-        Assert.Equal(16, questions.Count);
+        Assert.Equal(18, questions.Count);
         Assert.Equal(7, questions.GroupBy(question => question.VariantFamily).Count());
         Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
         Assert.All(questions, question =>
