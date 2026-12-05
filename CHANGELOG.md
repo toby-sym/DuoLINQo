@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the phone code scratchpad at 16px so focusing it does not trigger mobile browser zoom.
+
 - Let keyboard users leave the code scratchpad with Escape followed by Tab while keeping Tab indentation.
 
 - Keep mobile sign-in fields at 16px and 44px tall to prevent focus zoom and make them easier to tap.
