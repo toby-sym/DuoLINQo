@@ -324,6 +324,53 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     }
 
     [Fact]
+    public async Task StartingAFocusedRoundAvoidsTheLearnersRecentCardsWhenFreshCardsRemain()
+    {
+        var email = $"recent-round-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        using var client = factory.CreateClient();
+        var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+        var recentQuestions = bank.Questions
+            .Where(question => question.TopicId == "linq" && question.Difficulty == "easy")
+            .Take(5)
+            .ToList();
+        var recentIds = recentQuestions.Select(question => question.Id).ToHashSet(StringComparer.Ordinal);
+
+        try
+        {
+            var registration = await client.PostAsJsonAsync("/api/auth/register", new { email, password });
+            Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+            await SeedCompletedHistoryAsync(email, recentQuestions);
+
+            var start = await client.PostAsJsonAsync("/api/sessions", new
+            {
+                topicIds = new[] { "linq" },
+                difficulty = "easy"
+            });
+            Assert.Equal(HttpStatusCode.Created, start.StatusCode);
+            using var startJson = JsonDocument.Parse(await start.Content.ReadAsStringAsync());
+            Assert.False(startJson.RootElement.GetProperty("sparse").GetBoolean());
+            var sessionId = Guid.Parse(startJson.RootElement.GetProperty("session").GetProperty("id").GetString()!);
+
+            await using var scope = factory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var selectedIds = await db.SessionQuestions
+                .Where(question => question.SessionId == sessionId)
+                .OrderBy(question => question.Position)
+                .Select(question => question.QuestionId)
+                .ToListAsync();
+
+            Assert.Equal(5, selectedIds.Count);
+            Assert.Equal(5, selectedIds.Distinct(StringComparer.Ordinal).Count());
+            Assert.Empty(selectedIds.Where(recentIds.Contains));
+        }
+        finally
+        {
+            await DeleteUser(email);
+        }
+    }
+
+    [Fact]
     public async Task HistoryRetryStartsAnUnseenVariationOnlyForTheAttemptOwner()
     {
         var adaEmail = $"history-ada-{Guid.NewGuid():N}@example.test";
