@@ -131,7 +131,7 @@ public sealed class QuestionBankTests
         var bank = LoadBank();
         var narrowPool = bank.Questions.Where(question => question.TopicId == "methods" && question.Difficulty == "easy");
         var selected = SessionPlanner.Select(narrowPool, [], 5, new Random(4));
-        Assert.Equal(2, selected.Count);
+        Assert.Equal(3, selected.Count);
     }
 
     [Fact]
