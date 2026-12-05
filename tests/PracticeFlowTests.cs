@@ -296,6 +296,69 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
         }
     }
 
+    [Fact]
+    public async Task SparseRoundExplainsItsSizeAndEveryAvailableCardCanBeCompleted()
+    {
+        var email = $"sparse-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        var client = factory.CreateClient();
+        var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+        var availableQuestions = bank.Questions.Where(question => question.TopicId == "interfaces" && question.Difficulty == "easy").ToList();
+        Assert.InRange(availableQuestions.Count, 1, 4);
+
+        try
+        {
+            var registration = await client.PostAsJsonAsync("/api/auth/register", new { email, password });
+            Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+            var start = await client.PostAsJsonAsync("/api/sessions", new
+            {
+                topicIds = new[] { "interfaces" },
+                difficulty = "easy"
+            });
+            Assert.Equal(HttpStatusCode.Created, start.StatusCode);
+            using var startJson = JsonDocument.Parse(await start.Content.ReadAsStringAsync());
+            Assert.True(startJson.RootElement.GetProperty("sparse").GetBoolean());
+            var session = startJson.RootElement.GetProperty("session");
+            var sessionId = session.GetProperty("id").GetString()!;
+            Assert.Equal(availableQuestions.Count, session.GetProperty("total").GetInt32());
+
+            for (var position = 0; position < availableQuestions.Count; position++)
+            {
+                var liveSession = await client.GetFromJsonAsync<JsonElement>($"/api/sessions/{sessionId}");
+                var current = liveSession.GetProperty("currentQuestion");
+                var question = bank.Questions.Single(item => item.Id == current.GetProperty("id").GetString());
+                Assert.Equal("interfaces", question.TopicId);
+                Assert.Equal("easy", question.Difficulty);
+
+                if (question.Type == "write-method")
+                {
+                    var code = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/code", new { code = question.ReferenceSolution });
+                    Assert.Equal(HttpStatusCode.OK, code.StatusCode);
+                    var review = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/review", new { });
+                    Assert.Equal(HttpStatusCode.OK, review.StatusCode);
+                }
+                else
+                {
+                    var answer = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new { optionId = question.CorrectOptionId });
+                    Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+                }
+
+                var advance = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/advance", new { });
+                Assert.Equal(HttpStatusCode.OK, advance.StatusCode);
+            }
+
+            var completed = await client.GetFromJsonAsync<JsonElement>($"/api/sessions/{sessionId}");
+            Assert.True(completed.GetProperty("completed").GetBoolean());
+            var progress = await client.GetFromJsonAsync<JsonElement>("/api/progress");
+            Assert.Equal(1, progress.GetProperty("completedSessions").GetInt32());
+        }
+        finally
+        {
+            await DeleteUser(email);
+            client.Dispose();
+        }
+    }
+
     private async Task DeleteUser(string email)
     {
         await using var scope = factory.Services.CreateAsyncScope();

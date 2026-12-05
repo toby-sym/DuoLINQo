@@ -55,6 +55,7 @@ describe('account restoration', () => {
       })
 
       expect(await screen.findByRole('heading', { name: 'Restore this saved card' })).toBeTruthy()
+      expect(screen.getByText(/this set has 1 card\./)).toBeTruthy()
       expect(screen.queryByText('Where should we start today?')).toBeNull()
     } finally {
       vi.unstubAllGlobals()

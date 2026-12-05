@@ -382,7 +382,7 @@ function App() {
             <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>QUESTIONS</small></div>
           </div>
           <div className="progress-track"><span style={{ width: `${roundPercent}%` }} /></div>
-          {session.total < 5 && <p className="sparse-note">A small curated pool: this set has {session.total} cards. Add topics next time for a fuller round.</p>}
+          {session.total < 5 && <p className="sparse-note">A small curated pool: this set has {session.total} {session.total === 1 ? 'card' : 'cards'}. Add topics next time for a fuller round.</p>}
           <section className="question-card">
             <div className="question-meta">
               <span className={`topic-chip tone-${TOPICS.find((topic) => topic.id === current.topicId)?.tone || 'mint'}`}>{current.topicName}</span>
