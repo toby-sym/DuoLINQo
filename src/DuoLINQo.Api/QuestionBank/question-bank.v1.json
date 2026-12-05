@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.3",
+  "bankVersion": "1.14.4",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1573,6 +1573,42 @@
       ],
       "explanation": "An array of length three has valid indexes 0, 1, and 2. Length is 3, so the last item is at Length - 1.",
       "referenceSolution": "var last = colors[colors.Length - 1];"
+    },
+    {
+      "id": "foundations-easy-predict-index-from-length",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "zero-based-index",
+      "tags": [
+        "foundations",
+        "arrays",
+        "indexing"
+      ],
+      "title": "Read the final color",
+      "prompt": "What does this print?",
+      "code": "var colors = new[] { \"red\", \"amber\", \"teal\", \"violet\" };\nvar finalIndex = colors.Length - 1;\nConsole.WriteLine(colors[finalIndex]);",
+      "options": [
+        {
+          "id": "a",
+          "text": "red"
+        },
+        {
+          "id": "b",
+          "text": "teal"
+        },
+        {
+          "id": "c",
+          "text": "violet"
+        }
+      ],
+      "correctOptionId": "c",
+      "hints": [
+        "An array's Length counts items, while its last index is one less.",
+        "There are four colors, so the final index is 3."
+      ],
+      "explanation": "Length is 4, so finalIndex is 3. Zero-based index 3 reads violet, which is printed.",
+      "referenceSolution": "The output is violet."
     },
     {
       "id": "foundations-hard-predict-short-circuit-success",

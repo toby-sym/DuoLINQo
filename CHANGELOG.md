@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a third zero-based-index card that practices finding the final item with `Length - 1`.
+
 - Fixed the session counter label for focused one-question retries.
 
 - Added a focused one-question retry from recent practice history when an unseen variant is available.
