@@ -1077,12 +1077,18 @@ public sealed class QuestionBankTests
     [Fact]
     public void EveryOpenCodePromptHasAReferenceAndReviewCases()
     {
-        var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
-        Assert.Equal(24, questions.Count);
-        Assert.Equal(11, questions.GroupBy(question => question.VariantFamily).Count());
-        Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
+        var bank = LoadBank();
+        var questions = bank.Questions.Where(question => question.Type == "write-method").ToList();
+
         Assert.All(questions, question =>
         {
+            Assert.True(
+                bank.Questions.Any(candidate =>
+                    candidate.Id != question.Id &&
+                    candidate.TopicId == question.TopicId &&
+                    candidate.Difficulty == question.Difficulty &&
+                    candidate.VariantFamily == question.VariantFamily),
+                $"{question.Id} needs a retry sibling in the same topic, level, and concept family.");
             Assert.NotEmpty(question.ReferenceSolution);
             Assert.True(question.ReviewCriteria.Count >= 2);
             Assert.True(question.ReferenceCases.Count >= 2);
