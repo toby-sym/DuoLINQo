@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.7.0",
+  "bankVersion": "1.8.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2066,6 +2066,82 @@
           "expected": "30"
         }
       ]
+    },
+    {
+      "id": "linq-medium-predict-filter-then-take",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "linq-where-take-select",
+      "tags": [
+        "linq",
+        "where",
+        "take",
+        "select",
+        "operator-order"
+      ],
+      "title": "Filter before taking",
+      "prompt": "What sequence does this query produce?",
+      "code": "var result = new[] { 2, 5, 8, 11 }\n    .Where(value => value > 4)\n    .Take(2)\n    .Select(value => value * 10);",
+      "options": [
+        {
+          "id": "a",
+          "text": "50, 80, 110"
+        },
+        {
+          "id": "b",
+          "text": "50, 80"
+        },
+        {
+          "id": "c",
+          "text": "50"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Where removes values at or below 4 before Take counts any items.",
+        "Take keeps the first two matches, then Select multiplies each by 10."
+      ],
+      "explanation": "Where leaves 5, 8, and 11. Take keeps 5 and 8, and Select turns them into 50 and 80.",
+      "referenceSolution": "The result is 50, 80."
+    },
+    {
+      "id": "linq-medium-fill-take-after-filter",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "linq-where-take-select",
+      "tags": [
+        "linq",
+        "where",
+        "take",
+        "select",
+        "operator-order"
+      ],
+      "title": "Take matching scores before shaping",
+      "prompt": "Which count keeps 8 and 11 but stops before 13?",
+      "code": "var result = new[] { 1, 3, 7, 10, 12 }\n    .Where(score => score >= 6)\n    .Take(____)\n    .Select(score => score + 1);",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Where leaves 7, 10, and 12 before Take sees the sequence.",
+        "Take counts matching scores; Select adds one after that count is applied."
+      ],
+      "explanation": "Take(2) keeps 7 and 10 from the filtered sequence, then Select adds one to produce 8 and 11.",
+      "referenceSolution": "Fill the blank with 2."
     }
   ]
 }

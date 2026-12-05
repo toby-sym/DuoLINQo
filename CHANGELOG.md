@@ -28,3 +28,4 @@
 - Added two methods-and-collections warm-up cards, completing its five-card pool while retaining prediction, filling, bug fixing, and code-writing practice.
 - Added a nonempty-average code prompt for Foundations warm-up; all four topic warm-up pools now support full five-question rounds.
 - Added three medium interface questions across prediction, bug fixing, and code writing; Interfaces steady can now fill a full five-card round.
+- Added two LINQ steady questions about Where, Take, and Select order; LINQ steady now has a full five-card pool with a fill-in retry variant.

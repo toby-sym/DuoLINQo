@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.7.0", bank.BankVersion);
-        Assert.Equal(54, bank.Questions.Count);
+        Assert.Equal("1.8.0", bank.BankVersion);
+        Assert.Equal(56, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(20, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(7, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(21, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(8, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(13, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -37,6 +37,20 @@ public sealed class QuestionBankTests
             .ToList();
 
         var selected = SessionPlanner.Select(linqWarmup, [], 5, new Random(12));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void LinqSteadyHasEnoughDistinctCardsForAFocusedRound()
+    {
+        var bank = LoadBank();
+        var linqSteady = bank.Questions
+            .Where(question => question.TopicId == "linq" && question.Difficulty == "medium")
+            .ToList();
+
+        var selected = SessionPlanner.Select(linqSteady, [], 5, new Random(12));
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
@@ -214,6 +228,22 @@ public sealed class QuestionBankTests
         var valid = int.TryParse("12", out var number) && number > 0;
         Assert.True(valid);
         Assert.Equal(12, number);
+
+        var filterThenTake = Question(bank, "linq-medium-predict-filter-then-take");
+        Assert.Equal("50, 80", CorrectOptionText(filterThenTake));
+        var shapedScores = new[] { 2, 5, 8, 11 }
+            .Where(value => value > 4)
+            .Take(2)
+            .Select(value => value * 10);
+        Assert.Equal("50, 80", string.Join(", ", shapedScores));
+
+        var takeAfterFilter = Question(bank, "linq-medium-fill-take-after-filter");
+        Assert.Equal("2", CorrectOptionText(takeAfterFilter));
+        var limitedScores = new[] { 1, 3, 7, 10, 12 }
+            .Where(scoreValue => scoreValue >= 6)
+            .Take(int.Parse(CorrectOptionText(takeAfterFilter), CultureInfo.InvariantCulture))
+            .Select(scoreValue => scoreValue + 1);
+        Assert.Equal("8, 11", string.Join(", ", limitedScores));
 
         var caseSensitiveContains = Question(bank, "methods-easy-predict-contains-case");
         Assert.Equal("False", CorrectOptionText(caseSensitiveContains));
