@@ -51,3 +51,4 @@
 - Confirmed session and hint-resume responses hide solutions until the learner submits an attempt.
 - Verified a second answer on the same card is rejected and does not turn a miss into a solved question.
 - Exercised Identity sign-out and password login while confirming the learner's in-flight round resumes.
+- Bumped the bank to 1.13.0 and fixed the nonempty-average reference to convert values before summing; added an integer-overflow edge case.

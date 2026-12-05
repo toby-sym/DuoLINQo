@@ -14,7 +14,7 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.12.0", bank.BankVersion);
+        Assert.Equal("1.13.0", bank.BankVersion);
         Assert.Equal(66, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
@@ -616,6 +616,8 @@ public sealed class QuestionBankTests
         Assert.Equal(1.5d, Average([1, 2]));
         Assert.Equal("7", nonEmptyAverageQuestion.ReferenceCases[2].Expected);
         Assert.Equal(7d, Average([7]));
+        Assert.Equal("2147483647", nonEmptyAverageQuestion.ReferenceCases[3].Expected);
+        Assert.Equal((double)int.MaxValue, Average([int.MaxValue, int.MaxValue]));
 
         var averageZeroQuestion = bank.Questions.Single(question => question.Id == "foundations-medium-write-average-or-zero");
         Assert.Equal("2.5", averageZeroQuestion.ReferenceCases[0].Expected);

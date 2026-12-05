@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.12.0",
+  "bankVersion": "1.13.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2183,14 +2183,14 @@
       "code": "static class Stats\n{\n    public static double Average(IReadOnlyList<int> values)\n    {\n        // Write the method body.\n    }\n}",
       "hints": [
         "Add every value and divide by the number of values.",
-        "Convert to double before division so an average such as 1.5 is preserved."
+        "Convert each value to double as you sum it; this preserves fractional averages and avoids integer overflow."
       ],
-      "explanation": "The caller guarantees at least one value, so sum divided by Count is defined. Casting before division keeps the mean of [1, 2] at 1.5.",
-      "referenceSolution": "public static double Average(IReadOnlyList<int> values)\n{\n    return values.Sum() / (double)values.Count;\n}",
+      "explanation": "Sum as doubles before dividing by Count. That preserves fractional means and avoids overflowing an integer sum.",
+      "referenceSolution": "public static double Average(IReadOnlyList<int> values)\n{\n    return values.Sum(value => (double)value) / values.Count;\n}",
       "reviewCriteria": [
         "Keeps the public static double Average(IReadOnlyList<int> values) signature.",
         "Adds all values and divides by values.Count.",
-        "Converts to double before division so fractional averages are not truncated."
+        "Converts each value to double before summing, avoiding int overflow while preserving fractional averages."
       ],
       "referenceCases": [
         {
@@ -2207,6 +2207,11 @@
           "name": "single value",
           "input": "[7]",
           "expected": "7"
+        },
+        {
+          "name": "repeated maximum integers",
+          "input": "[int.MaxValue, int.MaxValue]",
+          "expected": "2147483647"
         }
       ]
     },
