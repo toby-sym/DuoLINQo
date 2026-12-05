@@ -39,3 +39,4 @@
 - Clarified custom session selection with a selectable Mixed level and guidance when no topics are selected.
 - Enlarged core phone controls to a 44px minimum tap area and added checks for control height and close-button width.
 - Added rendered practice coverage for arrow, Home, and End keyboard navigation in the answer radio group.
+- Replaced the duplicate sparse-round toast with persistent, singular-aware pool-size guidance announced politely to screen readers.

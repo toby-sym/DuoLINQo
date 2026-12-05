@@ -211,7 +211,6 @@ function App() {
       setSession(result.session)
       setScreen(result.session.completed ? 'complete' : 'session')
       setShowPicker(false)
-      if (result.sparse) setToast(`A small set this time: ${result.session.total} curated cards match.`)
     } catch (problem) {
       setError(problem.message)
     } finally {
@@ -412,7 +411,7 @@ function App() {
             <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>QUESTIONS</small></div>
           </div>
           <div className="progress-track"><span style={{ width: `${roundPercent}%` }} /></div>
-          {session.total < 5 && <p className="sparse-note">A small curated pool: this set has {session.total} {session.total === 1 ? 'card' : 'cards'}. Add topics next time for a fuller round.</p>}
+          {session.total < 5 && <p className="sparse-note" aria-live="polite">The pool is small: {session.total} curated {session.total === 1 ? 'card is' : 'cards are'} available for these filters. Add topics for more variety next time.</p>}
           <section className="question-card">
             <div className="question-meta">
               <span className={`topic-chip tone-${TOPICS.find((topic) => topic.id === current.topicId)?.tone || 'mint'}`}>{current.topicName}</span>

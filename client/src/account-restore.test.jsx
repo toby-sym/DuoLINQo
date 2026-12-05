@@ -79,7 +79,7 @@ describe('account restoration', () => {
       })
 
       const restoredHeading = await screen.findByRole('heading', { name: 'Restore this saved card' })
-      expect(screen.getByText(/this set has 2 cards\./)).toBeTruthy()
+      expect(screen.getByText(/The pool is small: 2 curated cards are available for these filters\./)).toBeTruthy()
       expect(screen.getByText('Where keeps matching values for this question.')).toBeTruthy()
       expect(screen.queryByText('Where should we start today?')).toBeNull()
       await waitFor(() => expect(document.activeElement).toBe(restoredHeading))
