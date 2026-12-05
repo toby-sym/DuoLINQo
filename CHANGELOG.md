@@ -33,3 +33,5 @@
 - Added a safe list-removal prediction variant; Foundations steady now has a full five-card pool while stretch rounds continue to disclose their shorter pools.
 - Expanded each topic's stretch pool with a reference-checked fifth card; every topic and difficulty now supports a full round, and sparse-round API coverage uses a narrowed test bank.
 - Added database-backed resume checks for revealed hints and incorrect-answer explanations, plus UI coverage that shows a restored hint.
+- Added a production-image CI smoke check that migrates a clean Postgres database and verifies the health and same-origin UI routes.
+- Added a learner-flow UI test for hint-first practice, explanatory miss feedback, fresh concept retries, and focus moving to the new question.
