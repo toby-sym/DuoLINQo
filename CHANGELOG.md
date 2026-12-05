@@ -20,3 +20,4 @@
 - Replaced incomplete sign-in tab semantics with an accessible account-mode toggle group.
 - Kept keyboard and screen-reader focus on the current question, answer feedback, and next step as a round changes.
 - Refined duplicate choice checks to ignore formatting spaces while preserving meaningful spaces and case-sensitive C# outputs.
+- Increased contrast for practice instructions, metadata, hints, feedback, and small-screen labels; added an automated WCAG AA color check.
