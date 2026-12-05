@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 11533)
-Total output lines: 1242
-
 {
   "bankVersion": "1.1.0",
   "schemaVersion": 1,
@@ -575,7 +572,162 @@ Total output lines: 1242
         }
       ],
       "correctOptionId": "a",
-      "hints":…1533 tokens truncated…"explanation": "The language variable contributes C#, and minutes + 1 evaluates to 6.",
+      "hints": [
+        "The implementation is missing a parameter.",
+        "The method name, return type, and parameter list all need to match."
+      ],
+      "explanation": "The interface declares Save(string text). A parameterless method is a different signature and cannot satisfy it.",
+      "referenceSolution": "public void Save(string text) { /* write text */ }"
+    },
+    {
+      "id": "interfaces-medium-fill-output",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "interface-polymorphic-call",
+      "tags": [
+        "interfaces",
+        "polymorphism",
+        "dispatch"
+      ],
+      "title": "Choose the implementation",
+      "prompt": "A formatter variable points to UpperFormatter. Choose the output for Format(\"practice\").",
+      "code": "interface IFormatter { string Format(string value); }\nsealed class UpperFormatter : IFormatter\n{\n    public string Format(string value) => value.ToUpperInvariant();\n}\nIFormatter formatter = new UpperFormatter();\nvar output = formatter.Format(\"practice\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "practice"
+        },
+        {
+          "id": "b",
+          "text": "PRACTICE"
+        },
+        {
+          "id": "c",
+          "text": "IFormatter"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The variable's interface type does not erase the object's method behavior.",
+        "UpperFormatter converts the supplied string to invariant uppercase."
+      ],
+      "explanation": "Calls made through the interface dispatch to the object's UpperFormatter implementation.",
+      "referenceSolution": "output is PRACTICE."
+    },
+    {
+      "id": "interfaces-hard-fix-default-method",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "explicit-contract-access",
+      "tags": [
+        "interfaces",
+        "explicit-implementation",
+        "accessibility"
+      ],
+      "title": "Use the interface view",
+      "prompt": "The compiler rejects writer.Save(\"ready\"). Which explanation and fix are correct?",
+      "code": "interface IWriter { void Save(string text); }\nsealed class MemoryWriter : IWriter\n{\n    void IWriter.Save(string text) { /* store text */ }\n}\nvar writer = new MemoryWriter();\nwriter.Save(\"ready\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "The implementation is explicit; call Save through an IWriter variable."
+        },
+        {
+          "id": "b",
+          "text": "Interfaces cannot be implemented by classes."
+        },
+        {
+          "id": "c",
+          "text": "Add the static keyword to the call."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The method is qualified with IWriter inside the class.",
+        "An explicit implementation is accessed through the interface, not the concrete class."
+      ],
+      "explanation": "Explicit implementations are not public members of the concrete class. Assign the instance to IWriter, then call Save.",
+      "referenceSolution": "IWriter writer = new MemoryWriter();\nwriter.Save(\"ready\");"
+    },
+    {
+      "id": "interfaces-hard-write-price-rule",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "interface-rule-contract",
+      "tags": [
+        "interfaces",
+        "methods",
+        "edge-case"
+      ],
+      "title": "Apply a safe price rule",
+      "prompt": "Implement Apply so negative prices and discounts count as zero, and the result stays between zero and the non-negative price.",
+      "code": "interface IPriceRule { decimal Apply(decimal price, decimal discount); }\nsealed class ClearanceRule : IPriceRule\n{\n    public decimal Apply(decimal price, decimal discount)\n    {\n        // Write the method body.\n    }\n}",
+      "hints": [
+        "A negative price should not produce a negative result.",
+        "Clamp the discount to zero or greater, then clamp the result to zero."
+      ],
+      "explanation": "Keep the implementation public with the exact interface signature, then clamp the calculated amount to the allowed range.",
+      "referenceSolution": "public decimal Apply(decimal price, decimal discount)\n{\n    var safePrice = Math.Max(0m, price);\n    var safeDiscount = Math.Max(0m, discount);\n    return Math.Max(0m, safePrice - safeDiscount);\n}",
+      "reviewCriteria": [
+        "Keeps the public signature required by IPriceRule.",
+        "Treats a negative price or discount as zero.",
+        "Never returns a value below zero or above the original non-negative price."
+      ],
+      "referenceCases": [
+        {
+          "name": "normal discount",
+          "input": "price=20, discount=5",
+          "expected": "15"
+        },
+        {
+          "name": "oversized discount",
+          "input": "price=5, discount=12",
+          "expected": "0"
+        },
+        {
+          "name": "negative price",
+          "input": "price=-7, discount=3",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "foundations-easy-predict-interpolation",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "string-interpolation",
+      "tags": [
+        "foundations",
+        "strings",
+        "interpolation"
+      ],
+      "title": "Read the interpolated value",
+      "prompt": "What does this line print?",
+      "code": "var language = \"C#\";\nvar minutes = 5;\nConsole.WriteLine($\"{language}: {minutes + 1} minute rounds\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "{language}: {minutes + 1} minute rounds"
+        },
+        {
+          "id": "b",
+          "text": "C#: 6 minute rounds"
+        },
+        {
+          "id": "c",
+          "text": "C#: 5 minute rounds"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The dollar sign enables interpolation in the string.",
+        "Expressions inside braces are evaluated before the line is printed."
+      ],
+      "explanation": "The language variable contributes C#, and minutes + 1 evaluates to 6.",
       "referenceSolution": "The output is C#: 6 minute rounds."
     },
     {
