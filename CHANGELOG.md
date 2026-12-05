@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Raised key phone topic, difficulty, and question-type labels to 12 px for easier scanning.
+
 - Extended question-bank validation to catch symbolic answer tokens repeated in hints.
 
 - Added a medium foundations family for null-conditional member access, with blank and output-prediction variants.

@@ -337,7 +337,7 @@ a { color: inherit; }
   .resume-card p { font-size: 14px; }
   .topic-grid { gap: 7px; margin-top: 18px; }
   .topic-tile { min-height: 85px; grid-template-columns: 23px 1fr; gap: 3px 7px; padding: 11px 9px; }
-  .topic-tile b { font-size: 11px; }.topic-tile small { font-size: 10px; }.topic-tile > i { top: 8px; right: 8px; }
+  .topic-tile b { font-size: 12px; }.topic-tile small { font-size: 12px; }.topic-tile > i { top: 8px; right: 8px; }
   .topic-icon { width: 23px; height: 23px; font-size: 11px; }
   .play-actions { flex-wrap: wrap; gap: 9px 15px; margin-top: 15px; }
   .play-actions .primary-button { flex: 1 0 100%; }
@@ -374,8 +374,8 @@ a { color: inherit; }
   .question-prompt { font-size: 14px; }
   .code-block { padding: 13px 11px; font-size: 12px; }
   .code-block, .reference-code { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .topic-chip, .difficulty-chip { font-size: 10px; }
-  .kind-label { max-width: 105px; text-align: right; font-size: 10px; }
+  .topic-chip, .difficulty-chip { font-size: 12px; }
+  .kind-label { max-width: 105px; text-align: right; font-size: 12px; }
   .session-counter small { font-size: 10px; }
   .option-card { align-items: flex-start; font-size: 14px; }
   .option-key { width: 22px; height: 22px; font-size: 11px; }
@@ -410,8 +410,8 @@ a { color: inherit; }
   .level-picker { flex-wrap: wrap; }
   .level-picker label { min-width: 30%; padding: 7px 4px; }
   .level-picker legend { font-size: 10px; }
-  .level-picker b { font-size: 11px; }
-  .level-picker small { font-size: 10px; }
+  .level-picker b { font-size: 12px; }
+  .level-picker small { font-size: 12px; }
   .complete-layout { margin: 48px auto 55px; }
   .complete-summary { padding: 15px 6px; }
   .complete-summary b { font-size: 20px; }
