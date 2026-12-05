@@ -269,7 +269,7 @@ describe('the practice feedback loop', () => {
       expect(progress.getAttribute('aria-valuetext')).toBe('0% complete; question 1 of 3')
       const user = userEvent.setup()
       const hint = 'Think about whether each value is kept or changed.'
-      const firstChoice = screen.getByRole('radio', { name: 'Where' })
+      const firstChoice = screen.getByRole('radio', { name: /Where/ })
       await user.click(await screen.findByRole('button', { name: /Get a hint/ }))
       expect((await screen.findByRole('status')).textContent).toContain(hint)
       await waitFor(() => expect(document.activeElement).toBe(firstChoice))
