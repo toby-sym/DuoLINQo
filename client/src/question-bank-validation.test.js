@@ -68,6 +68,14 @@ describe('tagged question bank', () => {
     expect(question.options.find((option) => option.id === question.correctOptionId).text).toBe('Format')
   })
 
+  it('rejects fill-in-the-blank questions without a visible code marker', () => {
+    const missingBlank = structuredClone(bank)
+    const question = missingBlank.questions.find((item) => item.type === 'fill-blank')
+    question.code = question.code.replace(/_+/g, '')
+
+    expect(validateQuestionBank(missingBlank).some((error) => error.includes('visible blank marker in code'))).toBe(true)
+  })
+
   it('rejects duplicate prompts even when they are assigned to different topics', () => {
     const duplicate = structuredClone(bank)
     duplicate.questions[1].prompt = duplicate.questions[0].prompt.toUpperCase()

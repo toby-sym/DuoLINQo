@@ -99,6 +99,8 @@ public static class QuestionBankValidator
                 errors.Add($"{prefix}: unknown topic");
             if (!DifficultiesAllowed.Contains(question.Difficulty)) errors.Add($"{prefix}: invalid difficulty");
             if (!TypesAllowed.Contains(question.Type)) errors.Add($"{prefix}: invalid question type");
+            if (question.Type == "fill-blank" && !(question.Code?.Contains("___", StringComparison.Ordinal) ?? false))
+                errors.Add($"{prefix}: fill-blank question needs a visible blank marker in code");
             if (string.IsNullOrWhiteSpace(question.VariantFamily)) errors.Add($"{prefix}: variantFamily is required");
             if (question.Tags.Count == 0 || question.Tags.Any(string.IsNullOrWhiteSpace)) errors.Add($"{prefix}: tags are required");
             if (question.Tags.Distinct(StringComparer.Ordinal).Count() != question.Tags.Count)

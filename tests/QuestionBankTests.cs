@@ -184,6 +184,18 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void BankValidatorRejectsFillBlankQuestionsWithoutAVisibleCodeMarker()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.First(item => item.Type == "fill-blank");
+        question.Code = question.Code?.Replace("_", "", StringComparison.Ordinal);
+
+        var errors = QuestionBankValidator.Validate(bank);
+
+        Assert.Contains(errors, error => error.Contains("visible blank marker in code", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void BankValidatorRejectsAConceptWithoutARetrySibling()
     {
         var bank = LoadBank();

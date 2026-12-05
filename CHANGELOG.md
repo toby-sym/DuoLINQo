@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Require a visible code blank in fill-in-the-blank questions in both bank validators.
+
 - Reworked the medium interface-dispatch card into a true fill-in-the-blank prompt and bumped the bank to 1.14.1.
 
 - Added API regression coverage that anonymous clients cannot read progress or start a practice round.

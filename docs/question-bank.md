@@ -2,11 +2,11 @@
 
 The API loads a static, versioned bank from `src/DuoLINQo.Api/QuestionBank/question-bank.v1.json`. Each card has a stable `id`, `topicId`, `difficulty`, `type`, `variantFamily`, and tags. The bank's `bankVersion` and `schemaVersion` let later batches evolve without making question generation part of normal play.
 
-Bank version 1.14.0 contains 66 cards across LINQ, methods and collections, interfaces, and foundations. Every topic-and-difficulty pool has at least five cards for a full round. All four card types appear, and every topic, concept family, and difficulty combination has an authored sibling variant for a focused retry. If a future filtered pool contains fewer than five cards, the API marks that round as sparse and uses the available cards; the integration suite exercises this with a narrowed test bank.
+Bank version 1.14.1 contains 66 cards across LINQ, methods and collections, interfaces, and foundations. Every topic-and-difficulty pool has at least five cards for a full round. All four card types appear, and every topic, concept family, and difficulty combination has an authored sibling variant for a focused retry. If a future filtered pool contains fewer than five cards, the API marks that round as sparse and uses the available cards; the integration suite exercises this with a narrowed test bank.
 
 ## Answer and feedback rules
 
-`predict-output`, `fill-blank`, and `fix-bug` use named options and one `correctOptionId`. The API returns choices without the answer key, then records the selected option and returns the explanation after submission. The bank checker rejects duplicate IDs, repeated prompts, duplicate code-and-answer content, duplicate choice wording, invalid answer keys, missing hints, and missing topic/level coverage.
+`predict-output`, `fill-blank`, and `fix-bug` use named options and one `correctOptionId`. Every `fill-blank` code snippet uses a visible `___` marker at the gap. The API returns choices without the answer key, then records the selected option and returns the explanation after submission. The bank checkers reject missing blank markers, duplicate IDs, repeated prompts, duplicate code-and-answer content, duplicate choice wording, invalid answer keys, missing hints, and missing topic/level coverage.
 
 `write-method` has no correct choice and never receives an automatic pass/fail result. It provides an editor, ordered hints, review criteria, a reference approach, and representative and edge reference cases. Submitted code is stored with the account's attempt history but is not executed. Only marking the comparison as reviewed updates that separate progress counter.
 

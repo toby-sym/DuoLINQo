@@ -59,6 +59,10 @@ export function validateQuestionBank(bank) {
     types.set(question.type, (types.get(question.type) || 0) + 1)
     coverage.set(`${question.topicId}|${question.difficulty}`, (coverage.get(`${question.topicId}|${question.difficulty}`) || 0) + 1)
 
+    if (question.type === 'fill-blank' && !question.code.includes('___')) {
+      errors.push(`${question.id}: fill-blank question needs a visible blank marker in code.`)
+    }
+
     if (question.type === 'write-method') {
       const names = new Set(question.referenceCases.map((example) => normalize(example.name)))
       if (names.size !== question.referenceCases.length) errors.push(`${question.id}: reference case names must be unique.`)
