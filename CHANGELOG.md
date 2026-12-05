@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added paired easy foundations practice for integer remainders, including a negative odd-value check for parity.
+
 - Added paired easy loop-counting practice with repeated-match, strict-boundary, negative-even, and empty-input references.
 
 - Clarified negative input behavior in the hard capped-price exercise and added a regression check.
