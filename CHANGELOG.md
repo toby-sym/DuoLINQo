@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an accessible round progress indicator that announces completion and the current question.
+
 - Added the first C# practice loop with four topic areas, three challenge levels, hints, explanations, fresh retries, saved sessions, and account-scoped progress.
 - Added a versioned question bank with offline templates and validation; open-code responses are self-reviewed and never executed.
 - Added local Docker Compose development, root-built same-origin production Docker configuration, deployment guidance, and unit plus API flow coverage.
