@@ -27,6 +27,7 @@ function mediaContents(query) {
 }
 
 const rules = parseRules(css)
+const desktopRules = parseRules(css.slice(0, css.indexOf('@media')))
 const mobileRules = parseRules(mediaContents('@media (max-width: 700px)'))
 
 function declarationValue(ruleSet, selector, property) {
@@ -139,6 +140,7 @@ const mobileReadableFontSizes = [
   ['.option-card', 14],
   ['.question-prompt', 14],
   ['.code-block', 12],
+  ['.code-workspace textarea', 14],
   ['.kind-label', 10],
   ['.hint-button', 13],
   ['.hint-list p', 13],
@@ -201,6 +203,14 @@ describe('accessible text contrast', () => {
       }
     }
     expect(failures).toEqual([])
+  })
+
+  it('gives the desktop code editor readable text and room for a method body', () => {
+    const font = declarationValue(desktopRules, '.code-workspace textarea', 'font')
+    const fontSize = Number.parseFloat(font || '')
+    const minHeight = declarationValue(desktopRules, '.code-workspace textarea', 'min-height')
+    expect(fontSize).toBeGreaterThanOrEqual(14)
+    expect(Number.parseFloat(minHeight || '')).toBeGreaterThanOrEqual(180)
   })
 
   it('keeps core phone controls at least 44 pixels tall', () => {

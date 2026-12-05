@@ -195,7 +195,7 @@ a { color: inherit; }
 .editor-heading > span:first-child { display: flex; align-items: center; gap: 7px; }
 .editor-heading > span:last-child { color: var(--readable-muted); font-size: 7px; letter-spacing: .9px; }
 .editor-dot { width: 7px; height: 7px; border-radius: 50%; background: #77bd98; }
-.code-workspace textarea { display: block; width: 100%; min-height: 120px; resize: vertical; padding: 15px; border: 0; outline: 0; background: transparent; color: #34433f; font: 11px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.code-workspace textarea { display: block; width: 100%; min-height: 180px; resize: vertical; padding: 15px; border: 0; outline: 0; background: transparent; color: #34433f; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .code-workspace textarea:focus-visible { outline: 2px solid #80b99d; outline-offset: -3px; }
 .code-workspace textarea::placeholder { color: var(--readable-muted); }
 .editor-note { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 13px; border-top: 1px solid #e6ebe4; color: var(--readable-muted); font-size: 9px; }
@@ -330,7 +330,7 @@ a { color: inherit; }
   .option-key { width: 22px; height: 22px; font-size: 11px; }
   .editor-heading { font-size: 11px; }
   .editor-heading > span:last-child { font-size: 9px; }
-  .code-workspace textarea { font-size: 13px; }
+  .code-workspace textarea { min-height: 140px; font-size: 14px; }
   .editor-note { font-size: 12px; }
   .draft-save-status { font-size: 11px; }
   .hint-button { font-size: 13px; }
