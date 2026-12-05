@@ -188,7 +188,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             var adaHistory = adaProgress.GetProperty("recentAttempts");
             Assert.Equal(2, adaHistory.GetArrayLength());
             Assert.Contains(adaHistory.EnumerateArray(), attempt =>
-                attempt.GetProperty("questionTitle").GetString() == retryQuestion.Title && attempt.GetProperty("correct").GetBoolean()));
+                attempt.GetProperty("questionTitle").GetString() == retryQuestion.Title && attempt.GetProperty("correct").GetBoolean());
 
             var graceRegistration = await grace.PostAsJsonAsync("/api/auth/register", new { email = graceEmail, password });
             Assert.Equal(HttpStatusCode.OK, graceRegistration.StatusCode);
