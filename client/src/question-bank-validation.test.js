@@ -239,7 +239,8 @@ describe('tagged question bank', () => {
     expect(fill.hints.join(' ').toLowerCase()).not.toContain('long')
     expect(fix.variantFamily).toBe(fill.variantFamily)
     expect(fix.type).toBe('fix-bug')
-    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('(long)left + right')
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('Cast left to long')
+    expect(fix.referenceSolution).toContain('(long)left + right')
     expect(fix.hints.join(' ').toLowerCase()).not.toContain('long')
   })
 
