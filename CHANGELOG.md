@@ -49,3 +49,4 @@
 - Verified that a completed round's five questions are avoided in the next Postgres-backed round.
 - Covered the least-recently-seen fallback when an eligible pool has no fresh questions left.
 - Confirmed session and hint-resume responses hide solutions until the learner submits an attempt.
+- Verified a second answer on the same card is rejected and does not turn a miss into a solved question.\n

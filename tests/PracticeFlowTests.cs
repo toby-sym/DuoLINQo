@@ -83,6 +83,15 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(0, missedProgress.GetProperty("solvedCards").GetInt32());
             Assert.Equal(1, missedProgress.GetProperty("objectiveAttempts").GetInt32());
 
+            var secondChoice = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new
+            {
+                optionId = originalQuestion.CorrectOptionId
+            });
+            Assert.Equal(HttpStatusCode.Conflict, secondChoice.StatusCode);
+            var afterRejectedGuess = await ada.GetFromJsonAsync<JsonElement>("/api/progress");
+            Assert.Equal(0, afterRejectedGuess.GetProperty("solvedCards").GetInt32());
+            Assert.Equal(1, afterRejectedGuess.GetProperty("objectiveAttempts").GetInt32());
+
             var retryResponse = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/retry", new { });
             Assert.Equal(HttpStatusCode.OK, retryResponse.StatusCode);
             using var retryJson = JsonDocument.Parse(await retryResponse.Content.ReadAsStringAsync());
