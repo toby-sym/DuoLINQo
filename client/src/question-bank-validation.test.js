@@ -10,7 +10,7 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.questions).toHaveLength(26)
+    expect(bank.questions).toHaveLength(32)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(2)
@@ -37,9 +37,10 @@ describe('tagged question bank', () => {
 
   it('includes representative and edge reference cases for every open-code prompt', () => {
     const openCode = bank.questions.filter((question) => question.type === 'write-method')
-    expect(openCode).toHaveLength(6)
+    expect(openCode).toHaveLength(12)
     expect(openCode.every((question) => question.reviewCriteria.length >= 2 && question.referenceCases.length >= 2)).toBe(true)
-    expect(new Set(openCode.map((question) => question.variantFamily)).size).toBeGreaterThan(0)
+    const familyCounts = Object.groupBy(openCode, (question) => question.variantFamily)
+    expect(Object.values(familyCounts).every((family) => family.length >= 2)).toBe(true)
   })
 
   it('contains reusable variant families for retrying concepts', () => {

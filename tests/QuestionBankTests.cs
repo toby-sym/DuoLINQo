@@ -14,9 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal(26, bank.Questions.Count);
+        Assert.Equal("1.1.0", bank.BankVersion);
+        Assert.Equal(32, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(6, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(12, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(8, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(6, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(6, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -63,7 +64,9 @@ public sealed class QuestionBankTests
     public void EveryOpenCodePromptHasAReferenceAndReviewCases()
     {
         var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
-        Assert.Equal(6, questions.Count);
+        Assert.Equal(12, questions.Count);
+        Assert.Equal(6, questions.GroupBy(question => question.VariantFamily).Count());
+        Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
         Assert.All(questions, question =>
         {
             Assert.NotEmpty(question.ReferenceSolution);
@@ -121,11 +124,23 @@ public sealed class QuestionBankTests
         Assert.Equal("0", sumQuestion.ReferenceCases[1].Expected);
         Assert.Equal(0, Array.Empty<int>().Where(value => value > 10).Sum());
 
+        var evenSumQuestion = bank.Questions.Single(question => question.Id == "linq-hard-write-sum-even-under-limit");
+        Assert.Equal("6", evenSumQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(6, SumEvenBelow([2, 4, 5, 10], 10));
+        Assert.Equal("0", evenSumQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(0, SumEvenBelow([1, 3, 8, 10], 8));
+
         var firstLabelQuestion = bank.Questions.Single(question => question.Id == "methods-easy-write-first-match");
         Assert.Equal("Maple", firstLabelQuestion.ReferenceCases[0].Expected);
         Assert.Equal("Maple", FirstLabel([null, " ", "Maple", "Pine"]));
         Assert.Equal("null", firstLabelQuestion.ReferenceCases[1].Expected);
         Assert.Null(FirstLabel([null, "", "   "]));
+
+        var positiveIndexQuestion = bank.Questions.Single(question => question.Id == "methods-easy-write-first-positive-index");
+        Assert.Equal("2", positiveIndexQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(2, FirstPositiveIndex([0, -3, 4, 8]));
+        Assert.Equal("-1", positiveIndexQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(-1, FirstPositiveIndex([-1, 0, -4]));
 
         var countLabelsQuestion = bank.Questions.Single(question => question.Id == "methods-hard-write-count-words");
         var counts = CountLabels(["Maple", " maple ", "Pine"]);
@@ -134,11 +149,24 @@ public sealed class QuestionBankTests
         Assert.Equal("empty dictionary", countLabelsQuestion.ReferenceCases[1].Expected);
         Assert.Empty(CountLabels([null, "  "]));
 
+        var initialsQuestion = bank.Questions.Single(question => question.Id == "methods-hard-write-count-initials");
+        var initials = CountInitials(["Maple", " maple ", "Pine"]);
+        Assert.Equal("M=2, P=1", initialsQuestion.ReferenceCases[0].Expected);
+        Assert.Equal("M=2, P=1", string.Join(", ", initials.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key}={pair.Value}")));
+        Assert.Equal("empty dictionary", initialsQuestion.ReferenceCases[1].Expected);
+        Assert.Empty(CountInitials([null, "  "]));
+
         var averageQuestion = bank.Questions.Single(question => question.Id == "foundations-medium-write-safe-average");
         Assert.Equal("1.5", averageQuestion.ReferenceCases[0].Expected);
         Assert.Equal(1.5d, Average([1, 2]));
         Assert.Equal("null", averageQuestion.ReferenceCases[1].Expected);
         Assert.Null(Average([]));
+
+        var averageZeroQuestion = bank.Questions.Single(question => question.Id == "foundations-medium-write-average-or-zero");
+        Assert.Equal("2.5", averageZeroQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(2.5d, AverageOrZero([2, 3]));
+        Assert.Equal("0", averageZeroQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(0d, AverageOrZero([]));
 
         var ruleQuestion = bank.Questions.Single(question => question.Id == "interfaces-hard-write-price-rule");
         Assert.Equal("15", ruleQuestion.ReferenceCases[0].Expected);
@@ -148,15 +176,41 @@ public sealed class QuestionBankTests
         Assert.Equal("0", ruleQuestion.ReferenceCases[2].Expected);
         Assert.Equal(0m, ApplyPriceRule(-7m, 3m));
 
+        var cappedRuleQuestion = bank.Questions.Single(question => question.Id == "interfaces-hard-write-capped-price-rule");
+        Assert.Equal("75", cappedRuleQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(75m, ApplyCappedPriceRule(100m, 40m));
+        Assert.Equal("100", cappedRuleQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(100m, ApplyCappedPriceRule(100m, -2m));
+        Assert.Equal("0", cappedRuleQuestion.ReferenceCases[2].Expected);
+        Assert.Equal(0m, ApplyCappedPriceRule(-5m, 2m));
+
         var ratioQuestion = bank.Questions.Single(question => question.Id == "foundations-hard-write-safe-ratio");
         Assert.Equal("0.25", ratioQuestion.ReferenceCases[0].Expected);
         Assert.Equal(0.25m, CompletionRatio(1, 4));
         Assert.Equal("null", ratioQuestion.ReferenceCases[1].Expected);
         Assert.Null(CompletionRatio(0, 0));
+
+        var percentQuestion = bank.Questions.Single(question => question.Id == "foundations-hard-write-safe-percent-complete");
+        Assert.Equal("25", percentQuestion.ReferenceCases[0].Expected);
+        Assert.Equal(25m, PercentComplete(1, 4));
+        Assert.Equal("100", percentQuestion.ReferenceCases[1].Expected);
+        Assert.Equal(100m, PercentComplete(3, 3));
+        Assert.Equal("null", percentQuestion.ReferenceCases[2].Expected);
+        Assert.Null(PercentComplete(0, 0));
     }
 
     private static string? FirstLabel(IEnumerable<string?> labels) =>
         labels.FirstOrDefault(label => !string.IsNullOrWhiteSpace(label));
+
+    private static int SumEvenBelow(IEnumerable<int> values, int limit) =>
+        values.Where(value => value % 2 == 0 && value < limit).Sum();
+
+    private static int FirstPositiveIndex(IReadOnlyList<int> values)
+    {
+        for (var index = 0; index < values.Count; index++)
+            if (values[index] > 0) return index;
+        return -1;
+    }
 
     private static Dictionary<string, int> CountLabels(IEnumerable<string?> labels)
     {
@@ -170,12 +224,37 @@ public sealed class QuestionBankTests
         return counts;
     }
 
+    private static Dictionary<char, int> CountInitials(IEnumerable<string?> labels)
+    {
+        var counts = new Dictionary<char, int>();
+        foreach (var label in labels)
+        {
+            if (string.IsNullOrWhiteSpace(label)) continue;
+            var initial = char.ToUpperInvariant(label.Trim()[0]);
+            counts[initial] = counts.GetValueOrDefault(initial) + 1;
+        }
+        return counts;
+    }
+
     private static double? Average(IReadOnlyCollection<int> values) =>
         values.Count == 0 ? null : values.Average(value => (double)value);
+
+    private static double AverageOrZero(IReadOnlyCollection<int> values) =>
+        values.Count == 0 ? 0 : values.Average(value => (double)value);
 
     private static decimal ApplyPriceRule(decimal price, decimal discount) =>
         Math.Max(0m, Math.Max(0m, price) - Math.Max(0m, discount));
 
+    private static decimal ApplyCappedPriceRule(decimal price, decimal discount)
+    {
+        var safePrice = Math.Max(0m, price);
+        var safeDiscount = Math.Max(0m, discount);
+        return safePrice - Math.Min(safeDiscount, safePrice / 4m);
+    }
+
     private static decimal? CompletionRatio(int completed, int total) =>
         total == 0 ? null : (decimal)completed / total;
+
+    private static decimal? PercentComplete(int completed, int total) =>
+        total == 0 ? null : (decimal)completed * 100m / total;
 }
