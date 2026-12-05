@@ -52,6 +52,19 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void PlannerSpreadsQuickPlayAcrossTopicsWhenEveryTopicHasFreshStyles()
+    {
+        var bank = LoadBank();
+
+        for (var seed = 0; seed < 25; seed++)
+        {
+            var selected = SessionPlanner.Select(bank.Questions, [], 5, new Random(seed));
+            Assert.Equal(4, selected.Take(4).Select(question => question.Type).Distinct().Count());
+            Assert.Equal(4, selected.Take(4).Select(question => question.TopicId).Distinct().Count());
+        }
+    }
+
+    [Fact]
     public void PlannerUsesTheAvailablePoolWhenItIsSmallerThanFive()
     {
         var bank = LoadBank();
