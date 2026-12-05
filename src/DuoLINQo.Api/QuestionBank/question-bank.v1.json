@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.14",
+  "bankVersion": "1.14.15",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3379,6 +3379,96 @@
           "name": "no students",
           "input": "scoresByStudent=[]",
           "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "interfaces-easy-write-read-name",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "interface-member-method",
+      "tags": [
+        "interfaces",
+        "contract",
+        "property",
+        "member-access",
+        "write-method"
+      ],
+      "title": "Read a name through a contract",
+      "prompt": "Write a method that returns the Name provided through the IName contract.",
+      "code": "interface IName { string Name { get; } }\nstatic string ReadName(IName person)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "A parameter can promise a member through its declared interface.",
+        "Return the property provided by that contract."
+      ],
+      "explanation": "The parameter is typed as IName, so ReadName can use its Name property without knowing the concrete class that implements the interface.",
+      "referenceSolution": "static string ReadName(IName person) => person.Name;",
+      "reviewCriteria": [
+        "Reads Name through the IName parameter.",
+        "Returns the property value as a string.",
+        "Does not cast to a concrete implementation."
+      ],
+      "referenceCases": [
+        {
+          "name": "named person",
+          "input": "person=NamedPerson(\"Mina\")",
+          "expected": "\"Mina\""
+        },
+        {
+          "name": "different implementation",
+          "input": "person=AliasPerson(\"Ada\")",
+          "expected": "\"Ada\""
+        },
+        {
+          "name": "empty name",
+          "input": "person=NamedPerson(\"\")",
+          "expected": "\"\""
+        }
+      ]
+    },
+    {
+      "id": "interfaces-easy-write-format-name",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "interface-member-method",
+      "tags": [
+        "interfaces",
+        "contract",
+        "method-call",
+        "dispatch",
+        "write-method"
+      ],
+      "title": "Format a name through a contract",
+      "prompt": "Write a method that returns the supplied formatter's result for the given name.",
+      "code": "interface IMessageFormatter { string Format(string name); }\nstatic string FormatName(IMessageFormatter formatter, string name)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "The interface exposes an operation that produces the final string.",
+        "Pass the provided name to that operation and return its result."
+      ],
+      "explanation": "The formatter parameter is already typed as IMessageFormatter. Calling its Format member lets any implementation supply its own behavior.",
+      "referenceSolution": "static string FormatName(IMessageFormatter formatter, string name) => formatter.Format(name);",
+      "reviewCriteria": [
+        "Calls Format through the IMessageFormatter parameter.",
+        "Passes the supplied name to the formatter.",
+        "Returns the value produced by the interface member."
+      ],
+      "referenceCases": [
+        {
+          "name": "friendly formatter",
+          "input": "formatter=FriendlyFormatter, name=\"Ada\"",
+          "expected": "\"Hello, Ada!\""
+        },
+        {
+          "name": "alternate implementation",
+          "input": "formatter=BracketFormatter, name=\"Mia\"",
+          "expected": "\"[Mia]\""
+        },
+        {
+          "name": "empty name",
+          "input": "formatter=FriendlyFormatter, name=\"\"",
+          "expected": "\"Hello, !\""
         }
       ]
     }

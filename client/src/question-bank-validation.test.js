@@ -8,10 +8,10 @@ const bankPath = resolve(process.cwd(), '../src/DuoLINQo.Api/QuestionBank/questi
 const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 
 describe('tagged question bank', () => {
-  it('matches its schema and covers four question styles at each topic and level', () => {
+  it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.14')
-    expect(bank.questions).toHaveLength(88)
+    expect(bank.bankVersion).toBe('1.14.15')
+    expect(bank.questions).toHaveLength(90)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -88,6 +88,20 @@ describe('tagged question bank', () => {
     expect(priceMethod.type).toBe('write-method')
     expect(priceMethod.variantFamily).toBe(scoreMethod.variantFamily)
     expect(priceMethod.referenceCases[2].expected).toContain('=0')
+  })
+
+  it('offers interface-member methods with alternate implementations', () => {
+    const readName = bank.questions.find((item) => item.id === 'interfaces-easy-write-read-name')
+    const formatName = bank.questions.find((item) => item.id === 'interfaces-easy-write-format-name')
+
+    expect(readName.type).toBe('write-method')
+    expect(readName.variantFamily).toBe('interface-member-method')
+    expect(readName.referenceSolution).toContain('person.Name')
+    expect(readName.referenceCases).toHaveLength(3)
+    expect(formatName.type).toBe('write-method')
+    expect(formatName.variantFamily).toBe(readName.variantFamily)
+    expect(formatName.referenceSolution).toContain('formatter.Format(name)')
+    expect(formatName.referenceCases).toHaveLength(3)
   })
 
   it('offers medium SelectMany methods with ordering and empty-sequence cases', () => {
@@ -206,7 +220,7 @@ describe('tagged question bank', () => {
 
   it('includes representative and edge reference cases for every open-code prompt', () => {
     const openCode = bank.questions.filter((question) => question.type === 'write-method')
-    expect(openCode).toHaveLength(20)
+    expect(openCode).toHaveLength(22)
     expect(openCode.every((question) => question.reviewCriteria.length >= 2 && question.referenceCases.length >= 2)).toBe(true)
     const familyCounts = Object.groupBy(openCode, (question) => question.variantFamily)
     expect(Object.values(familyCounts).every((family) => family.length >= 2)).toBe(true)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added two easy interface method-writing variants that read a property or call a method through the supplied interface contract.
+
 - Added two medium LINQ method-writing variants that flatten nested sequences with SelectMany, including empty-group and order-preservation cases.
 
 - Added two short dictionary `TryAdd` method variants with duplicate-key and zero-price reference cases.

@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.14", bank.BankVersion);
-        Assert.Equal(88, bank.Questions.Count);
+        Assert.Equal("1.14.15", bank.BankVersion);
+        Assert.Equal(90, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(20, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(20, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -154,6 +154,31 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void EasyInterfaceMethodVariantsUseTheSuppliedContract()
+    {
+        var bank = LoadBank();
+        var readName = bank.Questions.Single(item => item.Id == "interfaces-easy-write-read-name");
+        var formatName = bank.Questions.Single(item => item.Id == "interfaces-easy-write-format-name");
+
+        Assert.Equal("interface-member-method", readName.VariantFamily);
+        Assert.Contains("person.Name", readName.ReferenceSolution);
+        Assert.Equal(3, readName.ReferenceCases.Count);
+        Assert.Equal("interface-member-method", formatName.VariantFamily);
+        Assert.Contains("formatter.Format(name)", formatName.ReferenceSolution);
+        Assert.Equal(3, formatName.ReferenceCases.Count);
+
+        static string ReadName(INameContract person) => person.Name;
+        static string FormatName(IMessageFormatterContract formatter, string name) => formatter.Format(name);
+
+        Assert.Equal("Mina", ReadName(new NamedPerson("Mina")));
+        Assert.Equal("Ada", ReadName(new AliasPerson("Ada")));
+        Assert.Equal(string.Empty, ReadName(new NamedPerson(string.Empty)));
+        Assert.Equal("Hello, Ada!", FormatName(new FriendlyMessageFormatter(), "Ada"));
+        Assert.Equal("[Mia]", FormatName(new BracketMessageFormatter(), "Mia"));
+        Assert.Equal("Hello, !", FormatName(new FriendlyMessageFormatter(), string.Empty));
+    }
+
+    [Fact]
     public void EveryFocusedConceptHasAnUnseenSiblingAtTheSameDifficulty()
     {
         var bank = LoadBank();
@@ -214,11 +239,17 @@ public sealed class QuestionBankTests
             .Where(question => question.TopicId == "interfaces" && question.Difficulty == "easy")
             .ToList();
 
-        var selected = SessionPlanner.Select(interfacesWarmup, [], 5, new Random(12));
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(interfacesWarmup, [], 5, new Random(seed)))
+            .ToList();
 
-        Assert.Equal(5, selected.Count);
-        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
     }
 
     [Fact]
@@ -683,6 +714,30 @@ public sealed class QuestionBankTests
         public int Score => 8;
     }
 
+    private interface INameContract
+    {
+        string Name { get; }
+    }
+
+    private sealed record NamedPerson(string Name) : INameContract;
+
+    private sealed record AliasPerson(string Name) : INameContract;
+
+    private interface IMessageFormatterContract
+    {
+        string Format(string name);
+    }
+
+    private sealed class FriendlyMessageFormatter : IMessageFormatterContract
+    {
+        public string Format(string name) => $"Hello, {name}!";
+    }
+
+    private sealed class BracketMessageFormatter : IMessageFormatterContract
+    {
+        public string Format(string name) => $"[{name}]";
+    }
+
     private interface IPriceRule
     {
         decimal Total(decimal price, decimal taxRate);
@@ -697,8 +752,8 @@ public sealed class QuestionBankTests
     public void EveryOpenCodePromptHasAReferenceAndReviewCases()
     {
         var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
-        Assert.Equal(20, questions.Count);
-        Assert.Equal(9, questions.GroupBy(question => question.VariantFamily).Count());
+        Assert.Equal(22, questions.Count);
+        Assert.Equal(10, questions.GroupBy(question => question.VariantFamily).Count());
         Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
         Assert.All(questions, question =>
         {
