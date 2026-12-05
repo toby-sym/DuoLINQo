@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added paired medium interface practice that compares indexed and count-only read-only collection contracts.
+
+
 - Flush pending method drafts when the browser tab becomes hidden.
 
 - Raised key phone topic, difficulty, and question-type labels to 12 px for easier scanning.

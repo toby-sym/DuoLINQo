@@ -10,13 +10,29 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.23')
-    expect(bank.questions).toHaveLength(100)
+    expect(bank.bankVersion).toBe('1.14.24')
+    expect(bank.questions).toHaveLength(102)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('distinguishes read-only list and collection interface contracts', () => {
+    const indexed = bank.questions.find((item) => item.id === 'interfaces-medium-fill-readonly-list')
+    const counted = bank.questions.find((item) => item.id === 'interfaces-medium-predict-readonly-count')
+
+    expect(indexed.type).toBe('fill-blank')
+    expect(indexed.variantFamily).toBe('readonly-collection-contract')
+    expect(indexed.code).toContain('___<string>')
+    expect(indexed.options.find((option) => option.id === indexed.correctOptionId).text).toBe('IReadOnlyList')
+    expect(indexed.hints.join(' ')).not.toMatch(/\bIReadOnlyList\b/i)
+
+    expect(counted.type).toBe('predict-output')
+    expect(counted.variantFamily).toBe(indexed.variantFamily)
+    expect(counted.options.find((option) => option.id === counted.correctOptionId).text).toBe('3')
+    expect(counted.hints.join(' ')).not.toMatch(/\b3\b/)
   })
 
   it('states the non-empty input assumption for loop-based maximum questions', () => {
@@ -295,7 +311,7 @@ describe('tagged question bank', () => {
     for (const id of questionIds) {
       const question = bank.questions.find((item) => item.id === id)
       const correctAnswer = question.options.find((option) => option.id === question.correctOptionId).text
-      const answerWord = new RegExp(`\\b${correctAnswer}\\b`, 'i')
+      const answerWord = new RegExp(`\b${correctAnswer}\b`, 'i')
       expect(question.hints.every((hint) => !answerWord.test(hint))).toBe(true)
     }
     expect(bank.questions.find((item) => item.id === 'interfaces-medium-fill-output').hints[1]).toContain('capitalization')

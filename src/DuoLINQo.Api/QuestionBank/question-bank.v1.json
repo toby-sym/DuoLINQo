@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.23",
+  "bankVersion": "1.14.24",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3843,6 +3843,78 @@
       ],
       "explanation": "With ||, any found key makes the result true even when its score is too low. && requires the lookup to succeed and the score to meet the threshold.",
       "referenceSolution": "return scores.TryGetValue(playerId, out var score) && score >= threshold;"
+    },
+    {
+      "id": "interfaces-medium-fill-readonly-list",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "readonly-collection-contract",
+      "tags": [
+        "interfaces",
+        "collections",
+        "read-only"
+      ],
+      "title": "Read through a list contract",
+      "prompt": "Choose the read-only collection interface that provides both a Count property and an indexer.",
+      "code": "___<string> names = new List<string> { \"Mira\", \"Ada\" };\nConsole.WriteLine(names[1]);",
+      "options": [
+        {
+          "id": "read-only-list",
+          "text": "IReadOnlyList"
+        },
+        {
+          "id": "read-only-collection",
+          "text": "IReadOnlyCollection"
+        },
+        {
+          "id": "enumerable",
+          "text": "IEnumerable"
+        }
+      ],
+      "correctOptionId": "read-only-list",
+      "hints": [
+        "This reference needs a way to count items and a zero-based indexer.",
+        "An enumerable sequence can be read in order, but it does not guarantee indexed access."
+      ],
+      "explanation": "IReadOnlyList<T> exposes Count and indexed reads through this variable. The underlying List<T> can still change through another reference.",
+      "referenceSolution": "IReadOnlyList<string> names = new List<string> { \"Mira\", \"Ada\" }; // Ada"
+    },
+    {
+      "id": "interfaces-medium-predict-readonly-count",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "readonly-collection-contract",
+      "tags": [
+        "interfaces",
+        "collections",
+        "read-only"
+      ],
+      "title": "Count through a collection contract",
+      "prompt": "What value is written by this Count property access?",
+      "code": "IReadOnlyCollection<int> points = new List<int> { 4, 9, 12 };\nConsole.WriteLine(points.Count);",
+      "options": [
+        {
+          "id": "three",
+          "text": "3"
+        },
+        {
+          "id": "sum",
+          "text": "25"
+        },
+        {
+          "id": "missing",
+          "text": "This interface has no Count property."
+        }
+      ],
+      "correctOptionId": "three",
+      "hints": [
+        "Count gives the number of stored items, not the largest value.",
+        "This interface allows reading the collection size even though it does not expose an indexer."
+      ],
+      "explanation": "IReadOnlyCollection<T> exposes Count, which reports how many items are in the collection: 3.",
+      "referenceSolution": "The output is 3."
     }
   ]
 }

@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.23", bank.BankVersion);
-        Assert.Equal(100, bank.Questions.Count);
+        Assert.Equal("1.14.24", bank.BankVersion);
+        Assert.Equal(102, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(37, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(18, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(38, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(19, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(23, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -27,6 +27,23 @@ public sealed class QuestionBankTests
         foreach (var topic in bank.Topics)
             foreach (var difficulty in new[] { "easy", "medium", "hard" })
                 Assert.True(bank.Questions.Count(question => question.TopicId == topic.Id && question.Difficulty == difficulty) >= 2);
+    }
+
+    [Fact]
+    public void ReadOnlyCollectionContractsExposeCountAndIndexedReads()
+    {
+        var bank = LoadBank();
+        var indexed = bank.Questions.Single(item => item.Id == "interfaces-medium-fill-readonly-list");
+        var counted = bank.Questions.Single(item => item.Id == "interfaces-medium-predict-readonly-count");
+
+        Assert.Equal("IReadOnlyList", indexed.Options.Single(option => option.Id == indexed.CorrectOptionId).Text);
+        IReadOnlyList<string> names = new List<string> { "Mira", "Ada" };
+        Assert.Equal(2, names.Count);
+        Assert.Equal("Ada", names[1]);
+
+        Assert.Equal("3", counted.Options.Single(option => option.Id == counted.CorrectOptionId).Text);
+        IReadOnlyCollection<int> points = new List<int> { 4, 9, 12 };
+        Assert.Equal(3, points.Count);
     }
 
     [Fact]
