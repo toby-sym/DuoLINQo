@@ -42,6 +42,7 @@ function Logo({ compact = false }) {
 
 function App() {
   const [identity, setIdentity] = useState(null)
+  const [accountLoading, setAccountLoading] = useState(true)
   const [progress, setProgress] = useState(null)
   const [session, setSession] = useState(null)
   const [screen, setScreen] = useState('home')
@@ -76,6 +77,8 @@ function App() {
       if (active.session) setScreen(active.session.completed ? 'complete' : 'session')
     } catch (problem) {
       setError(problem.message)
+    } finally {
+      setAccountLoading(false)
     }
   }, [])
 
@@ -98,6 +101,7 @@ function App() {
   async function submitAuth(event) {
     event.preventDefault()
     setBusy(true)
+    setAccountLoading(true)
     setError('')
     const form = new FormData(event.currentTarget)
     try {
@@ -116,11 +120,13 @@ function App() {
       setError(problem.message)
     } finally {
       setBusy(false)
+      setAccountLoading(false)
     }
   }
 
   async function signOut() {
     setBusy(true)
+    setAccountLoading(true)
     try {
       await api('/api/auth/logout', { method: 'POST', body: '{}' })
       setIdentity(null)
@@ -131,6 +137,7 @@ function App() {
       setError(problem.message)
     } finally {
       setBusy(false)
+      setAccountLoading(false)
     }
   }
 
@@ -275,6 +282,20 @@ function App() {
     const next = options[nextIndex]
     setSelectedOption(next.dataset.optionId)
     next.focus()
+  }
+
+  if (accountLoading) {
+    return (
+      <div className="page-shell app-shell" id="top">
+        <Header />
+        <main className="complete-layout" aria-live="polite">
+          <div className="eyebrow"><span className="eyebrow-dot" /> YOUR PRACTICE SPACE</div>
+          <h1>Finding your<br /><em>place.</em></h1>
+          <p className="complete-lead">Checking your saved round and progress…</p>
+        </main>
+        <Footer />
+      </div>
+    )
   }
 
   if (!identity) {

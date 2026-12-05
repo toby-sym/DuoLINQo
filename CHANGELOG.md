@@ -8,3 +8,4 @@
 - Fixed the root Docker build context so it validates the same question bank used by the API before publishing the UI.
 - Added roving focus and arrow, Home, and End keyboard navigation for answer choices.
 - Disabled HTTP caching on API responses so account-specific practice data stays out of shared caches.
+- Added an account-restoration screen that keeps saved progress hidden until the current session loads.
