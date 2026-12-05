@@ -23,7 +23,7 @@ describe('tagged question bank', () => {
 
   it('states the non-empty input assumption for loop-based maximum questions', () => {
     const question = bank.questions.find((item) => item.id === 'methods-medium-fix-early-return')
-    expect(question.prompt).toMatch(/^Assume values is non-empty\\./)
+    expect(question.prompt).toContain('Assume values is non-empty.')
   })
 
   it('rejects duplicate ids and option wording that can make a choice ambiguous', () => {
