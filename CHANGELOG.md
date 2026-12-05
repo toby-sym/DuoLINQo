@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added two medium LINQ method-writing variants that flatten nested sequences with SelectMany, including empty-group and order-preservation cases.
+
 - Added two short dictionary `TryAdd` method variants with duplicate-key and zero-price reference cases.
 
 - Added inclusive-boundary LINQ cards and two short filter methods so LINQ warm-ups can cover all four question styles.

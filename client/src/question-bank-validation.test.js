@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.13')
-    expect(bank.questions).toHaveLength(86)
+    expect(bank.bankVersion).toBe('1.14.14')
+    expect(bank.questions).toHaveLength(88)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -88,6 +88,20 @@ describe('tagged question bank', () => {
     expect(priceMethod.type).toBe('write-method')
     expect(priceMethod.variantFamily).toBe(scoreMethod.variantFamily)
     expect(priceMethod.referenceCases[2].expected).toContain('=0')
+  })
+
+  it('offers medium SelectMany methods with ordering and empty-sequence cases', () => {
+    const tags = bank.questions.find((item) => item.id === 'linq-medium-write-flatten-tags')
+    const scores = bank.questions.find((item) => item.id === 'linq-medium-write-flatten-scores')
+
+    expect(tags.type).toBe('write-method')
+    expect(tags.variantFamily).toBe('linq-select-many-flatten')
+    expect(tags.referenceSolution).toContain('SelectMany')
+    expect(tags.referenceCases).toHaveLength(3)
+    expect(scores.type).toBe('write-method')
+    expect(scores.variantFamily).toBe(tags.variantFamily)
+    expect(scores.referenceSolution).toContain('SelectMany')
+    expect(scores.referenceCases).toHaveLength(3)
   })
 
   it('checks that TryAdd preserves existing values and inserts missing keys', () => {
@@ -192,7 +206,7 @@ describe('tagged question bank', () => {
 
   it('includes representative and edge reference cases for every open-code prompt', () => {
     const openCode = bank.questions.filter((question) => question.type === 'write-method')
-    expect(openCode).toHaveLength(18)
+    expect(openCode).toHaveLength(20)
     expect(openCode.every((question) => question.reviewCriteria.length >= 2 && question.referenceCases.length >= 2)).toBe(true)
     const familyCounts = Object.groupBy(openCode, (question) => question.variantFamily)
     expect(Object.values(familyCounts).every((family) => family.length >= 2)).toBe(true)

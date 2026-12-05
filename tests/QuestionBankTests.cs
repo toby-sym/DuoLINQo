@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.13", bank.BankVersion);
-        Assert.Equal(86, bank.Questions.Count);
+        Assert.Equal("1.14.14", bank.BankVersion);
+        Assert.Equal(88, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(18, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(20, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(20, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -106,6 +106,29 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void LinqSelectManyVariantsFlattenNestedSequencesInOrder()
+    {
+        var bank = LoadBank();
+        var tags = bank.Questions.Single(item => item.Id == "linq-medium-write-flatten-tags");
+        var scores = bank.Questions.Single(item => item.Id == "linq-medium-write-flatten-scores");
+
+        Assert.Equal("linq-select-many-flatten", tags.VariantFamily);
+        Assert.Contains("SelectMany", tags.ReferenceSolution);
+        Assert.Equal(3, tags.ReferenceCases.Count);
+        Assert.Equal("linq-select-many-flatten", scores.VariantFamily);
+        Assert.Contains("SelectMany", scores.ReferenceSolution);
+        Assert.Equal(3, scores.ReferenceCases.Count);
+
+        var tagGroups = new[] { Array.Empty<string>(), new[] { "LINQ", "C#" }, new[] { "API" } };
+        Assert.Equal(new[] { "LINQ", "C#", "API" }, tagGroups.SelectMany(group => group).ToArray());
+        Assert.Empty(Array.Empty<string[]>().SelectMany(group => group));
+
+        var scoresByStudent = new[] { new[] { 6, 9 }, Array.Empty<int>(), new[] { 8 } };
+        Assert.Equal(new[] { 6, 9, 8 }, scoresByStudent.SelectMany(scores => scores).ToArray());
+        Assert.Empty(Array.Empty<int[]>().SelectMany(scores => scores));
+    }
+
+    [Fact]
     public void TryAddMethodVariantsPreserveExistingDictionaryValues()
     {
         var bank = LoadBank();
@@ -170,10 +193,17 @@ public sealed class QuestionBankTests
             .Where(question => question.TopicId == "linq" && question.Difficulty == "medium")
             .ToList();
 
-        var selected = SessionPlanner.Select(linqSteady, [], 5, new Random(12));
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(linqSteady, [], 5, new Random(seed)))
+            .ToList();
 
-        Assert.Equal(5, selected.Count);
-        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
     }
 
     [Fact]
@@ -667,8 +697,8 @@ public sealed class QuestionBankTests
     public void EveryOpenCodePromptHasAReferenceAndReviewCases()
     {
         var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
-        Assert.Equal(18, questions.Count);
-        Assert.Equal(8, questions.GroupBy(question => question.VariantFamily).Count());
+        Assert.Equal(20, questions.Count);
+        Assert.Equal(9, questions.GroupBy(question => question.VariantFamily).Count());
         Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
         Assert.All(questions, question =>
         {

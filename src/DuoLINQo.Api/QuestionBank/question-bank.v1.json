@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.13",
+  "bankVersion": "1.14.14",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3290,6 +3290,95 @@
           "name": "length boundary",
           "input": "words=[\"elm\",\"cedar\"], minimumLength=3",
           "expected": "[\"cedar\"]"
+        }
+      ]
+    },
+    {
+      "id": "linq-medium-write-flatten-tags",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "linq-select-many-flatten",
+      "tags": [
+        "linq",
+        "selectmany",
+        "flatten",
+        "write-method"
+      ],
+      "title": "Flatten grouped tags",
+      "prompt": "Write a method that returns every tag in group order, preserving the order within each group.",
+      "code": "static string[] FlattenTags(IEnumerable<IEnumerable<string>> groups)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Each item in the input is itself a sequence; the result should contain the items inside those sequences.",
+        "Use an operation that combines the nested sequences into one flat sequence while keeping their order."
+      ],
+      "explanation": "SelectMany flattens each group's tags into one sequence. It keeps the group order and each group's item order, while empty groups add nothing.",
+      "referenceSolution": "static string[] FlattenTags(IEnumerable<IEnumerable<string>> groups) => groups.SelectMany(group => group).ToArray();",
+      "reviewCriteria": [
+        "Returns one flat sequence of tags rather than nested groups.",
+        "Preserves both the group order and the item order.",
+        "Handles empty groups and an empty outer sequence."
+      ],
+      "referenceCases": [
+        {
+          "name": "two groups",
+          "input": "groups=[[\"LINQ\",\"C#\"],[\"API\"]]",
+          "expected": "[\"LINQ\",\"C#\",\"API\"]"
+        },
+        {
+          "name": "empty groups",
+          "input": "groups=[[],[\"C#\"],[]]",
+          "expected": "[\"C#\"]"
+        },
+        {
+          "name": "no groups",
+          "input": "groups=[]",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "linq-medium-write-flatten-scores",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "linq-select-many-flatten",
+      "tags": [
+        "linq",
+        "selectmany",
+        "flatten",
+        "collections",
+        "write-method"
+      ],
+      "title": "Flatten scores by student",
+      "prompt": "Write a method that returns every score in student order, preserving the order of each student's scores.",
+      "code": "static int[] FlattenScores(IEnumerable<IEnumerable<int>> scoresByStudent)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Each student contributes a sequence of scores, and the result should be one sequence.",
+        "Use an operation that combines the inner score sequences without reordering their values."
+      ],
+      "explanation": "SelectMany combines the students' score sequences into one flat sequence and preserves their original order. An empty student's sequence contributes no scores.",
+      "referenceSolution": "static int[] FlattenScores(IEnumerable<IEnumerable<int>> scoresByStudent) => scoresByStudent.SelectMany(scores => scores).ToArray();",
+      "reviewCriteria": [
+        "Returns one flat sequence of scores rather than nested sequences.",
+        "Preserves student order and each student's score order.",
+        "Handles students with no scores and an empty outer sequence."
+      ],
+      "referenceCases": [
+        {
+          "name": "several students",
+          "input": "scoresByStudent=[[6,9],[8]]",
+          "expected": "[6,9,8]"
+        },
+        {
+          "name": "student without scores",
+          "input": "scoresByStudent=[[],[10,12],[]]",
+          "expected": "[10,12]"
+        },
+        {
+          "name": "no students",
+          "input": "scoresByStudent=[]",
+          "expected": "[]"
         }
       ]
     }
