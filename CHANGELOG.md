@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added paired foundations questions about null-coalescing fallbacks, with null and non-null reference checks.
+
+
 - Added a paired medium dictionary concept for preserving existing entries with `TryAdd`, including existing and new key checks.
 
 
