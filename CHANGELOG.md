@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reworked the medium interface-dispatch card into a true fill-in-the-blank prompt and bumped the bank to 1.14.1.
+
 - Added API regression coverage that anonymous clients cannot read progress or start a practice round.
 
 - Added a regression check for accessible progress when a saved round resumes mid-session.

@@ -10,7 +10,7 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.0')
+    expect(bank.bankVersion).toBe('1.14.1')
     expect(bank.questions).toHaveLength(66)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
@@ -57,6 +57,15 @@ describe('tagged question bank', () => {
     const question = bank.questions.find((item) => item.id === 'interfaces-medium-fill-output')
     expect(question.options[0].text.toLocaleLowerCase('en')).toBe(question.options[1].text.toLocaleLowerCase('en'))
     expect(validateQuestionBank(bank)).toEqual([])
+  })
+
+  it('shows the interface dispatch item as a real fill-in-the-blank', () => {
+    const question = bank.questions.find((item) => item.id === 'interfaces-medium-fill-output')
+    expect(question.type).toBe('fill-blank')
+    expect(question.prompt).toContain('belongs in the blank')
+    expect(question.code).toContain('formatter.____("practice")')
+    expect(question.options.map((option) => option.text)).toEqual(['Format', 'format', 'ToUpperInvariant'])
+    expect(question.options.find((option) => option.id === question.correctOptionId).text).toBe('Format')
   })
 
   it('rejects duplicate prompts even when they are assigned to different topics', () => {

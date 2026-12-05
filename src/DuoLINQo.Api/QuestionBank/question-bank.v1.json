@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.0",
+  "bankVersion": "1.14.1",
   "schemaVersion": 1,
   "topics": [
     {
@@ -666,30 +666,30 @@
         "polymorphism",
         "dispatch"
       ],
-      "title": "Choose the implementation",
-      "prompt": "A formatter variable points to UpperFormatter. Choose the output for Format(\"practice\").",
-      "code": "interface IFormatter { string Format(string value); }\nsealed class UpperFormatter : IFormatter\n{\n    public string Format(string value) => value.ToUpperInvariant();\n}\nIFormatter formatter = new UpperFormatter();\nvar output = formatter.Format(\"practice\");",
+      "title": "Fill the interface call",
+      "prompt": "A variable named formatter has the interface type IFormatter and refers to an UpperFormatter. Which method name belongs in the blank?",
+      "code": "interface IFormatter { string Format(string value); }\nsealed class UpperFormatter : IFormatter\n{\n    public string Format(string value) => value.ToUpperInvariant();\n}\nIFormatter formatter = new UpperFormatter();\nvar output = formatter.____(\"practice\");",
       "options": [
         {
           "id": "a",
-          "text": "practice"
+          "text": "Format"
         },
         {
           "id": "b",
-          "text": "PRACTICE"
+          "text": "format"
         },
         {
           "id": "c",
-          "text": "IFormatter"
+          "text": "ToUpperInvariant"
         }
       ],
-      "correctOptionId": "b",
+      "correctOptionId": "a",
       "hints": [
-        "The variable's interface type does not erase the object's method behavior.",
-        "UpperFormatter converts the supplied string to invariant uppercase."
+        "IFormatter declares a method with an uppercase F in its name.",
+        "The interface call dispatches to UpperFormatter.Format, which converts the value to invariant uppercase."
       ],
-      "explanation": "Calls made through the interface dispatch to the object's UpperFormatter implementation.",
-      "referenceSolution": "output is PRACTICE."
+      "explanation": "The blank must be Format because that member is declared by IFormatter. Runtime dispatch calls UpperFormatter.Format, so the returned value is PRACTICE.",
+      "referenceSolution": "var output = formatter.Format(\"practice\"); // PRACTICE"
     },
     {
       "id": "interfaces-hard-fix-default-method",
