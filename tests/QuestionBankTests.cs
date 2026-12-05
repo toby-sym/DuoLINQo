@@ -236,7 +236,21 @@ public sealed class QuestionBankTests
             var selected = SessionPlanner.Select(bank.Questions, [], 5, new Random(seed));
             Assert.Equal(4, selected.Take(4).Select(question => question.Type).Distinct().Count());
             Assert.Equal(4, selected.Take(4).Select(question => question.TopicId).Distinct().Count());
+            Assert.Equal(5, selected.Select(question => (question.TopicId, question.VariantFamily)).Distinct().Count());
         }
+    }
+
+    [Fact]
+    public void PlannerRepeatsAConceptOnlyWhenTheFilteredPoolHasNoAlternative()
+    {
+        var bank = LoadBank();
+        var sameConceptPool = bank.Questions.Where(question =>
+            question.TopicId == "foundations" && question.Difficulty == "easy" && question.VariantFamily == "safe-average").ToList();
+
+        var selected = SessionPlanner.Select(sameConceptPool, [], 5, new Random(4));
+
+        Assert.Equal(sameConceptPool.Count, selected.Count);
+        Assert.All(selected, question => Assert.Equal("safe-average", question.VariantFamily));
     }
 
     [Fact]

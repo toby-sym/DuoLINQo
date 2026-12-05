@@ -23,6 +23,7 @@ public static class SessionPlanner
         var candidates = fresh.Concat(old).ToList();
         var result = new List<PracticeQuestion>();
         var usedTypes = new HashSet<string>(StringComparer.Ordinal);
+        var usedConcepts = new HashSet<(string TopicId, string VariantFamily)>();
         var topicCounts = new Dictionary<string, int>(StringComparer.Ordinal);
         var take = Math.Min(requestedCount, candidates.Count);
 
@@ -34,12 +35,16 @@ public static class SessionPlanner
             var freshAvailable = available.Where(question => !recentRank.ContainsKey(question.Id)).ToList();
             if (freshAvailable.Count > 0) available = freshAvailable;
 
+            var newConcepts = available.Where(question => !usedConcepts.Contains((question.TopicId, question.VariantFamily))).ToList();
+            if (newConcepts.Count > 0) available = newConcepts;
+
             var fewestFromTopic = available.Min(question => topicCounts.GetValueOrDefault(question.TopicId));
             available = available.Where(question => topicCounts.GetValueOrDefault(question.TopicId) == fewestFromTopic).ToList();
 
             var next = available[0];
             result.Add(next);
             usedTypes.Add(next.Type);
+            usedConcepts.Add((next.TopicId, next.VariantFamily));
             topicCounts[next.TopicId] = topicCounts.GetValueOrDefault(next.TopicId) + 1;
             candidates.Remove(next);
         }
