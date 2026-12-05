@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reworded the hard LINQ snapshot hint so it teaches the separate-collection idea without naming the answer APIs.
+
 - Added hard dictionary lookup practice for short-circuiting on missing keys and rejecting values below a threshold.
 
 - Added two hard LINQ `GroupBy` blanks for counting records and summing grouped points, with repeated-key and empty-input reference coverage.

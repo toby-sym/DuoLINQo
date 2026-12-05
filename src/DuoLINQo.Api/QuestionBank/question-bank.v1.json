@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.17",
+  "bankVersion": "1.14.18",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1753,7 +1753,7 @@
       "correctOptionId": "a",
       "hints": [
         "Where creates a deferred query, so enumeration reads from records while it is being changed.",
-        "Create a snapshot before removing any item; ToArray() or ToList() materializes the matches."
+        "Build a separate collection of matching records before the loop changes the original list."
       ],
       "explanation": "The deferred Where query reads from records during the foreach. Materializing the matches first makes a separate snapshot that can be removed from the original list safely.",
       "referenceSolution": "var archived = records.Where(record => record.IsArchived).ToArray();\nforeach (var record in archived)\n    records.Remove(record);"
