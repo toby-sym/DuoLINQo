@@ -310,11 +310,14 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
 
             var types = new List<string>();
             var topics = new List<string>();
+            var questionIds = new List<string>();
             for (var position = 0; position < total; position++)
             {
                 var liveSession = await client.GetFromJsonAsync<JsonElement>($"/api/sessions/{sessionId}");
                 var currentQuestion = liveSession.GetProperty("currentQuestion");
-                var question = bank.Questions.Single(item => item.Id == currentQuestion.GetProperty("id").GetString());
+                var questionId = currentQuestion.GetProperty("id").GetString()!;
+                questionIds.Add(questionId);
+                var question = bank.Questions.Single(item => item.Id == questionId);
                 types.Add(question.Type);
                 topics.Add(question.TopicId);
 
@@ -361,6 +364,27 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(objectiveCount, progress.GetProperty("objectiveAttempts").GetInt32());
             Assert.Equal(codeCount, progress.GetProperty("reviewedCodeCards").GetInt32());
             Assert.Equal(1, progress.GetProperty("completedSessions").GetInt32());
+
+            var nextStart = await client.PostAsJsonAsync("/api/sessions", new
+            {
+                topicIds = new[] { "linq", "methods", "interfaces", "foundations" },
+                difficulty = "mixed"
+            });
+            Assert.Equal(HttpStatusCode.Created, nextStart.StatusCode);
+            using var nextStartJson = JsonDocument.Parse(await nextStart.Content.ReadAsStringAsync());
+            var nextSession = nextStartJson.RootElement.GetProperty("session");
+            var nextSessionId = Guid.Parse(nextSession.GetProperty("id").GetString()!);
+            Assert.NotEqual(Guid.Parse(sessionId), nextSessionId);
+
+            await using var verifyScope = factory.Services.CreateAsyncScope();
+            var db = verifyScope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var nextQuestionIds = await db.PracticeSessions
+                .Where(session => session.Id == nextSessionId)
+                .SelectMany(session => session.Questions)
+                .Select(question => question.QuestionId)
+                .ToListAsync();
+            Assert.Equal(5, nextQuestionIds.Count);
+            Assert.Empty(questionIds.Intersect(nextQuestionIds, StringComparer.Ordinal));
         }
         finally
         {

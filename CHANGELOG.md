@@ -46,3 +46,4 @@
 - Replaced biased Surprise Me topic shuffling with uniform sampling and added exhaustive pair-distribution coverage.
 - Added a C# regression check that rejects cross-level-only retry siblings.
 - Made in-flight session starts idempotent per account, including simultaneous requests.
+- Verified that a completed round's five questions are avoided in the next Postgres-backed round.
