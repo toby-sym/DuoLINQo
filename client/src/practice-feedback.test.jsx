@@ -269,8 +269,11 @@ describe('the practice feedback loop', () => {
       expect(progress.getAttribute('aria-valuetext')).toBe('0% complete; question 1 of 3')
       const user = userEvent.setup()
       const hint = 'Think about whether each value is kept or changed.'
+      const firstChoice = screen.getByRole('radio', { name: 'Where' })
       await user.click(await screen.findByRole('button', { name: /Get a hint/ }))
       expect((await screen.findByRole('status')).textContent).toContain(hint)
+      await waitFor(() => expect(document.activeElement).toBe(firstChoice))
+      expect(screen.queryByRole('button', { name: /Get a hint|Another hint/ })).toBeNull()
 
       await user.click(screen.getByRole('radio', { name: /Select/ }))
       await user.click(screen.getByRole('button', { name: /Check this answer/ }))
@@ -387,6 +390,7 @@ describe('the practice feedback loop', () => {
         return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: progressReads > 1 ? 1 : 0, completedSessions: progressReads > 1 ? 1 : 0 }))
       }
       if (path === '/api/sessions/current') return Promise.resolve(response({ session: initialSession }))
+      if (path === '/api/sessions/open-code-session/hint') return Promise.resolve(response({ hint: 'Think about one small step in the method before you type it.' }))
       if (path === '/api/sessions/open-code-session/code') {
         expect(JSON.parse(options.body).code).toBe(submittedCode)
         return Promise.resolve(response({ openResponse: true, codingExecutionEnabled: false, session: submittedSession }))
@@ -404,6 +408,9 @@ describe('the practice feedback loop', () => {
       expect(await screen.findByText(/The pool is small: 1 curated card is available/)).toBeTruthy()
       const editor = await screen.findByRole('textbox', { name: 'Your C# method attempt' })
       expect(editor.disabled).toBe(false)
+      await user.click(screen.getByRole('button', { name: /Get a hint/ }))
+      expect(await screen.findByText('Think about one small step in the method before you type it.')).toBeTruthy()
+      await waitFor(() => expect(document.activeElement).toBe(editor))
       fireEvent.change(editor, { target: { value: submittedCode } })
       await user.click(screen.getByRole('button', { name: /Save my attempt & compare/ }))
 
