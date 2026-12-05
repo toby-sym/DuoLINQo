@@ -34,7 +34,8 @@ export function validateQuestionBank(bank) {
     const promptKey = normalize(question.prompt)
     if (prompts.has(promptKey)) errors.push(`${question.id}: duplicate prompt across the bank.`)
     prompts.add(promptKey)
-    families.set(question.variantFamily, (families.get(question.variantFamily) || 0) + 1)
+    const familyKey = `${question.topicId}|${question.variantFamily}`
+    families.set(familyKey, (families.get(familyKey) || 0) + 1)
     types.set(question.type, (types.get(question.type) || 0) + 1)
     coverage.set(`${question.topicId}|${question.difficulty}`, (coverage.get(`${question.topicId}|${question.difficulty}`) || 0) + 1)
 
@@ -60,6 +61,8 @@ export function validateQuestionBank(bank) {
   for (const type of ['predict-output', 'fill-blank', 'fix-bug', 'write-method']) {
     if (!types.has(type)) errors.push(`The bank is missing ${type} questions.`)
   }
-  if (![...families.values()].some((count) => count > 1)) errors.push('Add at least one shared variant family for fresh-concept retries.')
+  for (const [family, count] of families) {
+    if (count < 2) errors.push(`${family}: add a sibling question in the same topic for a fresh-concept retry.`)
+  }
   return errors
 }

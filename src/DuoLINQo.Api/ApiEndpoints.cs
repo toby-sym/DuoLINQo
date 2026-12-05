@@ -233,7 +233,7 @@ public static class ApiEndpoints
                 correct,
                 explanation = question.Explanation,
                 referenceSolution = question.ReferenceSolution,
-                canRetry = bank.Questions.Any(item => item.VariantFamily == question.VariantFamily && item.Id != question.Id),
+                canRetry = !correct && HasUnseenVariant(session, question, bank),
                 session = ToSessionView(session, bank)
             });
         });
@@ -310,16 +310,11 @@ public static class ApiEndpoints
                 return Results.Conflict(new { message = "You already solved this one. Move on to the next question." });
 
             var attemptedIds = session.Attempts.Select(attempt => attempt.QuestionId).ToHashSet(StringComparer.Ordinal);
-            var alternatives = bank.Questions.Where(item => item.Id != current.Id &&
+            var alternatives = bank.Questions.Where(item => item.Id != current.Id && item.TopicId == current.TopicId &&
+                (session.Difficulty == "mixed" || item.Difficulty == current.Difficulty) &&
                 item.VariantFamily == current.VariantFamily && !attemptedIds.Contains(item.Id)).ToList();
             if (alternatives.Count == 0)
-                alternatives = bank.Questions.Where(item => item.Id != current.Id && item.TopicId == current.TopicId &&
-                    item.Tags.Intersect(current.Tags, StringComparer.Ordinal).Any() && !attemptedIds.Contains(item.Id)).ToList();
-            if (alternatives.Count == 0)
-                alternatives = bank.Questions.Where(item => item.Id != current.Id && item.TopicId == current.TopicId &&
-                    !attemptedIds.Contains(item.Id)).ToList();
-            if (alternatives.Count == 0)
-                return Results.Ok(new { available = false, message = "That topic has no unseen variant in this bank yet.", session = ToSessionView(session, bank) });
+                return Results.Ok(new { available = false, message = "That topic and difficulty have no unseen variation for this concept in the bank yet.", session = ToSessionView(session, bank) });
 
             var recentIds = await db.PracticeAttempts.Where(attempt => attempt.UserId == userId)
                 .OrderByDescending(attempt => attempt.CreatedAt).Select(attempt => attempt.QuestionId)
@@ -391,6 +386,15 @@ public static class ApiEndpoints
     private static SessionQuestion CurrentQuestion(PracticeSession session) =>
         session.Questions.Single(question => question.Position == session.CurrentPosition);
 
+    private static bool HasUnseenVariant(PracticeSession session, PracticeQuestion question, QuestionBankDocument bank)
+    {
+        var attemptedIds = session.Attempts.Select(attempt => attempt.QuestionId).ToHashSet(StringComparer.Ordinal);
+        return bank.Questions.Any(item => item.TopicId == question.TopicId &&
+            (session.Difficulty == "mixed" || item.Difficulty == question.Difficulty) &&
+            item.VariantFamily == question.VariantFamily &&
+            item.Id != question.Id && !attemptedIds.Contains(item.Id));
+    }
+
     private static Task<PracticeSession?> LoadCurrentSession(AppDbContext db, string userId) =>
         db.PracticeSessions.Include(session => session.Questions).Include(session => session.Attempts)
             .Where(session => session.UserId == userId && session.CompletedAt == null)
@@ -434,6 +438,7 @@ public static class ApiEndpoints
                     correct = attempt.IsCorrect,
                     openResponse = attempt.Outcome == "open-response",
                     reviewed = attempt.ReviewedAt is not null,
+                    canRetry = attempt.IsCorrect != true && HasUnseenVariant(session, question, bank),
                     explanation = question.Explanation,
                     referenceSolution = question.ReferenceSolution,
                     reviewCriteria = question.ReviewCriteria,

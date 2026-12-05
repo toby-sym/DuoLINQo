@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.1.0",
+  "bankVersion": "1.2.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -33,7 +33,7 @@
       "topicId": "linq",
       "difficulty": "easy",
       "type": "predict-output",
-      "variantFamily": "filter-then-project",
+      "variantFamily": "linq-where-select",
       "tags": [
         "linq",
         "where",
@@ -584,7 +584,7 @@
       "topicId": "interfaces",
       "difficulty": "medium",
       "type": "fill-blank",
-      "variantFamily": "interface-polymorphic-call",
+      "variantFamily": "interface-dispatch",
       "tags": [
         "interfaces",
         "polymorphism",
@@ -1237,6 +1237,338 @@
           "expected": "null"
         }
       ]
+    },
+    {
+      "id": "linq-medium-predict-top-score-tie",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "descending-first",
+      "tags": [
+        "linq",
+        "orderby",
+        "first",
+        "collections"
+      ],
+      "title": "Pick the first top score",
+      "prompt": "Two entries share the highest score. What value is stored in top?",
+      "code": "var scores = new[] { 5, 9, 9, 3 };\nvar top = scores.OrderByDescending(score => score).FirstOrDefault();",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "9"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "OrderByDescending places the largest values at the beginning.",
+        "FirstOrDefault returns the first value; the tied 9s do not change the value returned."
+      ],
+      "explanation": "Descending order starts with 9. Both top entries have that value, so FirstOrDefault returns 9.",
+      "referenceSolution": "The value stored in top is 9."
+    },
+    {
+      "id": "methods-medium-fix-maximum-negative-values",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "loop-maximum",
+      "tags": [
+        "methods",
+        "loops",
+        "maximum",
+        "edge-case"
+      ],
+      "title": "Find a maximum below zero",
+      "prompt": "Assume scores is non-empty. This method should return the largest score even when every score is negative. Which change fixes it?",
+      "code": "static int Largest(int[] scores)\n{\n    var largest = 0;\n    foreach (var score in scores)\n        if (score > largest) largest = score;\n    return largest;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep largest at 0 and change the comparison to score < largest."
+        },
+        {
+          "id": "b",
+          "text": "Initialize largest from scores[0], then compare the remaining values."
+        },
+        {
+          "id": "c",
+          "text": "Initialize largest to int.MaxValue and keep the comparison."
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Try the input [-7, -3, -5]; no item is greater than zero.",
+        "Start from a real value in the non-empty input so an all-negative list can replace the initial maximum."
+      ],
+      "explanation": "Zero is not a safe starting maximum when every score is negative. Starting from the first score lets the loop find -3, the largest value in this list.",
+      "referenceSolution": "Initialize largest from scores[0], then return the greatest value found after checking the remaining scores."
+    },
+    {
+      "id": "methods-hard-predict-out-not-found",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "out-parameter-count",
+      "tags": [
+        "methods",
+        "out-parameter",
+        "loops",
+        "edge-case"
+      ],
+      "title": "Read an out value after a miss",
+      "prompt": "The target is missing from the array. What values are printed, in order?",
+      "code": "static bool TryFind(int[] values, int target, out int index)\n{\n    for (var i = 0; i < values.Length; i++)\n        if (values[i] == target) { index = i; return true; }\n    index = -1;\n    return false;\n}\n\nvar found = TryFind(new[] { 4, 7, 4 }, 9, out var index);\nConsole.WriteLine(found);\nConsole.WriteLine(index);",
+      "options": [
+        {
+          "id": "a",
+          "text": "false, then -1"
+        },
+        {
+          "id": "b",
+          "text": "false, then 0"
+        },
+        {
+          "id": "c",
+          "text": "true, then -1"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "None of the array entries equals 9, so the loop finishes without returning true.",
+        "The method assigns index = -1 immediately before returning false."
+      ],
+      "explanation": "The search finds no match. Before returning false, TryFind assigns -1 to its out parameter, so the two lines print false and then -1.",
+      "referenceSolution": "The output is false, then -1."
+    },
+    {
+      "id": "interfaces-hard-predict-explicit-contract",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "explicit-contract-access",
+      "tags": [
+        "interfaces",
+        "explicit-implementation",
+        "dispatch"
+      ],
+      "title": "Call an explicit implementation",
+      "prompt": "The object implements IKey explicitly. What does the call print?",
+      "code": "interface IKey { string Read(); }\nsealed class Key : IKey\n{\n    string IKey.Read() => \"gold\";\n}\nIKey key = new Key();\nConsole.WriteLine(key.Read());",
+      "options": [
+        {
+          "id": "a",
+          "text": "gold"
+        },
+        {
+          "id": "b",
+          "text": "Key"
+        },
+        {
+          "id": "c",
+          "text": "The call does not compile through the interface."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "An explicit interface member is available through an interface-typed reference.",
+        "The implementation returns the string gold."
+      ],
+      "explanation": "The variable is typed as IKey, so it can call the explicit IKey.Read implementation. That implementation returns gold.",
+      "referenceSolution": "The call prints gold."
+    },
+    {
+      "id": "foundations-easy-predict-interpolated-plural",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "string-interpolation",
+      "tags": [
+        "foundations",
+        "strings",
+        "interpolation",
+        "conditional"
+      ],
+      "title": "Build a plural label",
+      "prompt": "What text is printed when count is 3?",
+      "code": "var count = 3;\nvar label = $\"{count} item{(count == 1 ? \"\" : \"s\")}\";\nConsole.WriteLine(label);",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 item"
+        },
+        {
+          "id": "b",
+          "text": "3 items"
+        },
+        {
+          "id": "c",
+          "text": "{count} items"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The expression inside braces is evaluated before the text is printed.",
+        "Since count is not 1, the conditional expression contributes the letter s."
+      ],
+      "explanation": "The interpolated string inserts 3 and adds s because count is not 1. The printed text is 3 items.",
+      "referenceSolution": "The output is 3 items."
+    },
+    {
+      "id": "foundations-easy-fix-index-last-item",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "zero-based-index",
+      "tags": [
+        "foundations",
+        "arrays",
+        "indexing",
+        "edge-case"
+      ],
+      "title": "Read the last array item",
+      "prompt": "colors is non-empty, but this line throws an index error. Choose the correction that reads the last item.",
+      "code": "var colors = new[] { \"blue\", \"gold\", \"mint\" };\nvar last = colors[colors.Length];",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use colors[colors.Length - 1]."
+        },
+        {
+          "id": "b",
+          "text": "Use colors[colors.Length]."
+        },
+        {
+          "id": "c",
+          "text": "Use colors[colors.Length + 1]."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The first array index is zero, so length is one past the final valid index.",
+        "Subtract one from Length to get the last valid index."
+      ],
+      "explanation": "An array of length three has valid indexes 0, 1, and 2. Length is 3, so the last item is at Length - 1.",
+      "referenceSolution": "var last = colors[colors.Length - 1];"
+    },
+    {
+      "id": "foundations-hard-predict-short-circuit-success",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "short-circuit-tryparse",
+      "tags": [
+        "foundations",
+        "boolean-logic",
+        "tryparse",
+        "short-circuit"
+      ],
+      "title": "Follow a successful parse",
+      "prompt": "This time raw contains a positive integer. What values are printed, in order?",
+      "code": "var raw = \"12\";\nvar valid = int.TryParse(raw, out var number) && number > 0;\nConsole.WriteLine(valid);\nConsole.WriteLine(number);",
+      "options": [
+        {
+          "id": "a",
+          "text": "true, then 12"
+        },
+        {
+          "id": "b",
+          "text": "false, then 0"
+        },
+        {
+          "id": "c",
+          "text": "true, then 0"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "TryParse succeeds when the whole string can be read as an integer.",
+        "After a successful parse, the right side of && checks whether the parsed number is positive."
+      ],
+      "explanation": "Parsing 12 succeeds and assigns 12 to number. The right side of && runs and is true because 12 is positive.",
+      "referenceSolution": "The output is true, then 12."
+    },
+    {
+      "id": "linq-hard-fix-materialized-snapshot",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "materialize-before-mutation",
+      "tags": [
+        "linq",
+        "deferred-execution",
+        "collections",
+        "mutation"
+      ],
+      "title": "Snapshot before removing records",
+      "prompt": "This query is evaluated while the loop runs, but the loop also changes records. Which correction makes the removal safe?",
+      "code": "var archived = records.Where(record => record.IsArchived);\nforeach (var record in archived)\n{\n    records.Remove(record);\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Materialize the matches with ToArray() before the loop, then remove the snapshot items."
+        },
+        {
+          "id": "b",
+          "text": "Replace Where with Select and keep the same loop."
+        },
+        {
+          "id": "c",
+          "text": "Put each Remove call inside Task.Run()."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Where creates a deferred query, so enumeration reads from records while it is being changed.",
+        "Create a snapshot before removing any item; ToArray() or ToList() materializes the matches."
+      ],
+      "explanation": "The deferred Where query reads from records during the foreach. Materializing the matches first makes a separate snapshot that can be removed from the original list safely.",
+      "referenceSolution": "var archived = records.Where(record => record.IsArchived).ToArray();\nforeach (var record in archived)\n    records.Remove(record);"
+    },
+    {
+      "id": "foundations-medium-fix-remove-matching-values",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "safe-list-removal",
+      "tags": [
+        "foundations",
+        "lists",
+        "mutation",
+        "collections"
+      ],
+      "title": "Remove matching values safely",
+      "prompt": "Choose a safe way to remove every negative number from values without changing the list during its active enumeration.",
+      "code": "foreach (var value in values)\n{\n    if (value < 0) values.Remove(value);\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use values.RemoveAll(value => value < 0)."
+        },
+        {
+          "id": "b",
+          "text": "Add each negative value back to values after removing it."
+        },
+        {
+          "id": "c",
+          "text": "Wrap the same foreach in a try/catch block."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "List<T> provides a collection operation that applies a predicate to its items.",
+        "RemoveAll removes the matching values without removing through the active foreach enumerator."
+      ],
+      "explanation": "Calling Remove changes the list during enumeration. RemoveAll applies the same condition as one list operation and removes every negative value safely.",
+      "referenceSolution": "values.RemoveAll(value => value < 0);"
     }
   ]
 }

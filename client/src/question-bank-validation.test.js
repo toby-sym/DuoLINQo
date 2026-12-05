@@ -10,7 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.questions).toHaveLength(32)
+    expect(bank.bankVersion).toBe('1.2.0')
+    expect(bank.questions).toHaveLength(41)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(2)
@@ -43,9 +44,12 @@ describe('tagged question bank', () => {
     expect(Object.values(familyCounts).every((family) => family.length >= 2)).toBe(true)
   })
 
-  it('contains reusable variant families for retrying concepts', () => {
-    const counts = Object.groupBy(bank.questions, (question) => question.variantFamily)
-    expect(Object.values(counts).some((family) => family.length > 1)).toBe(true)
+  it('gives every concept family an unseen sibling for retries', () => {
+    const counts = Object.groupBy(bank.questions, (question) => `${question.topicId}|${question.variantFamily}`)
+    expect(Object.values(counts).every((family) => family.length >= 2)).toBe(true)
+    const singleton = structuredClone(bank)
+    singleton.questions[0].variantFamily = 'unpaired-concept'
+    expect(validateQuestionBank(singleton).some((error) => error.includes('unpaired-concept'))).toBe(true)
   })
 
   it('materializes offline parameterized variants and checks their answer keys against reference behavior', async () => {

@@ -14,13 +14,14 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.1.0", bank.BankVersion);
-        Assert.Equal(32, bank.Questions.Count);
+        Assert.Equal("1.2.0", bank.BankVersion);
+        Assert.Equal(41, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(8, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(13, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(6, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(6, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(10, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
             foreach (var difficulty in new[] { "easy", "medium", "hard" })
@@ -38,6 +39,17 @@ public sealed class QuestionBankTests
         var errors = QuestionBankValidator.Validate(bank);
 
         Assert.Contains(errors, error => error.Contains("duplicate prompt across the bank", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void BankValidatorRejectsAConceptWithoutARetrySibling()
+    {
+        var bank = LoadBank();
+        bank.Questions[0].VariantFamily = "unpaired-concept";
+
+        var errors = QuestionBankValidator.Validate(bank);
+
+        Assert.Contains(errors, error => error.Contains("unpaired-concept", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -71,6 +83,82 @@ public sealed class QuestionBankTests
         var narrowPool = bank.Questions.Where(question => question.TopicId == "interfaces" && question.Difficulty == "easy");
         var selected = SessionPlanner.Select(narrowPool, [], 5, new Random(4));
         Assert.Equal(2, selected.Count);
+    }
+
+    [Fact]
+    public void ObjectiveVariantReferenceAnswersMatchCSharpBehavior()
+    {
+        var bank = LoadBank();
+
+        var tiedTop = Question(bank, "linq-medium-predict-top-score-tie");
+        Assert.Equal("9", CorrectOptionText(tiedTop));
+        Assert.Equal(9, new[] { 5, 9, 9, 3 }.OrderByDescending(score => score).FirstOrDefault());
+
+        var negativeMaximum = Question(bank, "methods-medium-fix-maximum-negative-values");
+        Assert.Contains("scores[0]", CorrectOptionText(negativeMaximum));
+        Assert.Equal(-3, LargestNonEmpty([-7, -3, -5]));
+
+        var missingOutValue = Question(bank, "methods-hard-predict-out-not-found");
+        Assert.Equal("false, then -1", CorrectOptionText(missingOutValue));
+        Assert.False(TryFind([4, 7, 4], 9, out var index));
+        Assert.Equal(-1, index);
+
+        var explicitContract = Question(bank, "interfaces-hard-predict-explicit-contract");
+        Assert.Equal("gold", CorrectOptionText(explicitContract));
+        IExplicitKey key = new ExplicitKey();
+        Assert.Equal("gold", key.Read());
+
+        var plural = Question(bank, "foundations-easy-predict-interpolated-plural");
+        Assert.Equal("3 items", CorrectOptionText(plural));
+        var count = 3;
+        Assert.Equal("3 items", $"{count} item{(count == 1 ? "" : "s")}");
+
+        var lastIndex = Question(bank, "foundations-easy-fix-index-last-item");
+        Assert.Contains("Length - 1", CorrectOptionText(lastIndex));
+        var colors = new[] { "blue", "gold", "mint" };
+        Assert.Equal("mint", colors[colors.Length - 1]);
+
+        var successfulParse = Question(bank, "foundations-hard-predict-short-circuit-success");
+        Assert.Equal("true, then 12", CorrectOptionText(successfulParse));
+        var valid = int.TryParse("12", out var number) && number > 0;
+        Assert.True(valid);
+        Assert.Equal(12, number);
+    }
+
+    private static PracticeQuestion Question(QuestionBankDocument bank, string id) =>
+        bank.Questions.Single(question => question.Id == id);
+
+    private static string CorrectOptionText(PracticeQuestion question) =>
+        question.Options.Single(option => option.Id == question.CorrectOptionId).Text;
+
+    private static int LargestNonEmpty(int[] scores)
+    {
+        var largest = scores[0];
+        for (var index = 1; index < scores.Length; index++)
+            if (scores[index] > largest) largest = scores[index];
+        return largest;
+    }
+
+    private static bool TryFind(int[] values, int target, out int index)
+    {
+        for (var current = 0; current < values.Length; current++)
+        {
+            if (values[current] != target) continue;
+            index = current;
+            return true;
+        }
+        index = -1;
+        return false;
+    }
+
+    private interface IExplicitKey
+    {
+        string Read();
+    }
+
+    private sealed class ExplicitKey : IExplicitKey
+    {
+        string IExplicitKey.Read() => "gold";
     }
 
     [Fact]

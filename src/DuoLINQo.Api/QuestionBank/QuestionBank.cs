@@ -133,6 +133,11 @@ public static class QuestionBankValidator
                     errors.Add($"{prefix}: correctOptionId does not match a choice");
             }
         }
+        foreach (var family in bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }))
+        {
+            if (family.Count() < 2)
+                errors.Add($"{family.Key.TopicId}/{family.Key.VariantFamily}: variantFamily must include a sibling question in the same topic for retries");
+        }
         return errors;
     }
 

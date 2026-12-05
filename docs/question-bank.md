@@ -2,7 +2,7 @@
 
 The API loads a static, versioned bank from `src/DuoLINQo.Api/QuestionBank/question-bank.v1.json`. Each card has a stable `id`, `topicId`, `difficulty`, `type`, `variantFamily`, and tags. The bank's `bankVersion` and `schemaVersion` let later batches evolve without making question generation part of normal play.
 
-The first bank contains 32 cards across LINQ, methods and collections, interfaces, and foundations. Every topic has questions at warm-up, steady, and stretch difficulty. All four card types appear, and each open-code concept has an authored sibling variant for a focused retry. A selected pool may contain fewer than five cards; the app says so and uses the cards that exist.
+Bank version 1.2.0 contains 41 cards across LINQ, methods and collections, interfaces, and foundations. Every topic has questions at warm-up, steady, and stretch difficulty. All four card types appear, and every topic-and-concept family has an authored sibling variant for a focused retry. A selected pool may contain fewer than five cards; the app says so and uses the cards that exist.
 
 ## Answer and feedback rules
 
@@ -29,4 +29,4 @@ npm test --prefix client
 dotnet test tests/DuoLINQo.Api.Tests.csproj
 ```
 
-Shared `variantFamily` values let a learner retry a missed concept with an unseen card. `tags` support future review or filtering. The API avoids the last 30 distinct questions when enough alternatives exist; when the pool is smaller, it uses older questions and reports the shorter set. Runtime question selection is deterministic in shape and randomized only among authored cards—there is no runtime LLM call or template expansion.
+Shared `variantFamily` values let a learner retry a missed concept with an unseen card from the same topic and concept family. Fixed-level rounds keep retries at the current level; mixed rounds may use any level in that topic family. The validator rejects a topic-and-concept family without a sibling, and the API reports when a learner has used every eligible unseen family member rather than switching topics or concepts. `tags` support future review or filtering. The API avoids the last 30 distinct questions when enough alternatives exist; when the pool is smaller, it uses older questions and reports the shorter set. Runtime question selection is deterministic in shape and randomized only among authored cards—there is no runtime LLM call or template expansion.
