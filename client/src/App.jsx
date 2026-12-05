@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nextOptionIndex } from './option-keyboard.js'
+import { createDraftSaveQueue } from './draft-save-queue.js'
 
 const TOPICS = [
   { id: 'linq', name: 'LINQ', icon: '↗', tone: 'mint', description: 'Query and shape sequences' },
@@ -57,6 +58,10 @@ function App() {
   const [selectedOption, setSelectedOption] = useState('')
   const [codeDraft, setCodeDraft] = useState('')
   const [draftSaveState, setDraftSaveState] = useState('idle')
+  const enqueueDraftSave = useMemo(() => createDraftSaveQueue((sessionId, code) => api(`/api/sessions/${sessionId}/draft`, {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  })), [])
   const draftRevision = useRef(0)
   const authHeadingRef = useRef(null)
   const dashboardHeadingRef = useRef(null)
@@ -109,10 +114,7 @@ function App() {
     const timer = window.setTimeout(() => {
       if (draftRevision.current !== revision) return
       setDraftSaveState('saving')
-      api(`/api/sessions/${session.id}/draft`, {
-        method: 'POST',
-        body: JSON.stringify({ code: codeDraft }),
-      }).then(() => {
+      enqueueDraftSave(session.id, codeDraft).then(() => {
         if (draftRevision.current === revision) setDraftSaveState('saved')
       }).catch((problem) => {
         if (draftRevision.current === revision) {
@@ -122,7 +124,7 @@ function App() {
       })
     }, 700)
     return () => window.clearTimeout(timer)
-  }, [session?.id, current?.id, current?.type, current?.hasResponse, codeDraft, draftSaveState])
+  }, [session?.id, current?.id, current?.type, current?.hasResponse, codeDraft, draftSaveState, enqueueDraftSave])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -172,15 +174,23 @@ function App() {
   }
 
   async function signOut() {
+    const shouldSaveDraft = session?.id && current?.type === 'write-method' && !current.hasResponse && draftSaveState !== 'saved'
     setBusy(true)
     setAccountLoading(true)
     try {
+      if (shouldSaveDraft) {
+        draftRevision.current += 1
+        setDraftSaveState('saving')
+        await enqueueDraftSave(session.id, codeDraft)
+        setDraftSaveState('saved')
+      }
       await api('/api/auth/logout', { method: 'POST', body: '{}' })
       setIdentity(null)
       setSession(null)
       setProgress(null)
       setScreen('home')
     } catch (problem) {
+      if (shouldSaveDraft) setDraftSaveState('error')
       setError(problem.message)
     } finally {
       setBusy(false)
