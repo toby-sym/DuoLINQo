@@ -83,6 +83,11 @@ describe('the practice feedback loop', () => {
 
     try {
       render(<App />)
+      const progress = await screen.findByRole('progressbar', { name: 'Round progress' })
+      expect(progress.getAttribute('aria-valuemin')).toBe('0')
+      expect(progress.getAttribute('aria-valuemax')).toBe('100')
+      expect(progress.getAttribute('aria-valuenow')).toBe('0')
+      expect(progress.getAttribute('aria-valuetext')).toBe('0% complete; question 1 of 3')
       const user = userEvent.setup()
       const hint = 'Think about whether each value is kept or changed.'
       await user.click(await screen.findByRole('button', { name: /Get a hint/ }))

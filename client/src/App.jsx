@@ -410,7 +410,17 @@ function App() {
             <button className="back-button" onClick={() => setScreen('home')}><span>←</span> Leave round</button>
             <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>QUESTIONS</small></div>
           </div>
-          <div className="progress-track"><span style={{ width: `${roundPercent}%` }} /></div>
+          <div
+            className="progress-track"
+            role="progressbar"
+            aria-label="Round progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={roundPercent}
+            aria-valuetext={`${roundPercent}% complete; question ${session.position} of ${session.total}`}
+          >
+            <span style={{ width: `${roundPercent}%` }} />
+          </div>
           {session.total < 5 && <p className="sparse-note" aria-live="polite">The pool is small: {session.total} curated {session.total === 1 ? 'card is' : 'cards are'} available for these filters. Add topics for more variety next time.</p>}
           <section className="question-card">
             <div className="question-meta">
