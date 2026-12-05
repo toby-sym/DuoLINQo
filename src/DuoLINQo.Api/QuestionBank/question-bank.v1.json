@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.6",
+  "bankVersion": "1.14.7",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2745,6 +2745,81 @@
       ],
       "explanation": "Eight and eleven are greater than 5; five is equal to the threshold and does not match. The count is 2.",
       "referenceSolution": "The output is 2."
+    },
+    {
+      "id": "methods-easy-fill-try-get-price",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "methods-dictionary-try-get",
+      "tags": [
+        "methods",
+        "dictionary",
+        "trygetvalue",
+        "out-parameter"
+      ],
+      "title": "Get a value only when found",
+      "prompt": "Choose the dictionary method that reports whether the key exists and assigns its value to price.",
+      "code": "if (prices.___(sku, out var price))\n{\n    return price;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "GetValueOrDefault"
+        },
+        {
+          "id": "b",
+          "text": "TryGetValue"
+        },
+        {
+          "id": "c",
+          "text": "Add"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The condition needs a bool and the method must write the found value through out.",
+        "Choose the dictionary lookup method that returns success and an out value."
+      ],
+      "explanation": "TryGetValue returns true when the key exists and assigns its value to price. GetValueOrDefault does not report success through an out parameter, and Add inserts a new key.",
+      "referenceSolution": "Use prices.TryGetValue(sku, out var price)."
+    },
+    {
+      "id": "methods-easy-predict-try-get-missing",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "methods-dictionary-try-get",
+      "tags": [
+        "methods",
+        "dictionary",
+        "trygetvalue",
+        "out-parameter",
+        "edge-case"
+      ],
+      "title": "Read a missing price",
+      "prompt": "What text is written when Zoe is not in the dictionary?",
+      "code": "var prices = new Dictionary<string, int> { [\"Mia\"] = 7 };\nvar found = prices.TryGetValue(\"Zoe\", out var amount);\nConsole.WriteLine($\"{found}: {amount}\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "False: 0"
+        },
+        {
+          "id": "b",
+          "text": "True: 0"
+        },
+        {
+          "id": "c",
+          "text": "True: 7"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Check whether Zoe is a key; the out int gets a default value when no key exists.",
+        "The lookup returns success separately from the value assigned to amount."
+      ],
+      "explanation": "Zoe is not present, so TryGetValue returns false and assigns the default int value 0 to amount. The bool distinguishes a miss from a stored zero.",
+      "referenceSolution": "The output is False: 0."
     }
   ]
 }

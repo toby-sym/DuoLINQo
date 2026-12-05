@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.6", bank.BankVersion);
-        Assert.Equal(72, bank.Questions.Count);
+        Assert.Equal("1.14.7", bank.BankVersion);
+        Assert.Equal(74, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(32, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(10, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(33, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(11, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(16, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -156,6 +156,7 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
     }
 
     [Fact]
@@ -754,6 +755,23 @@ public sealed class QuestionBankTests
         Assert.True(prices.TryGetValue("FREE", out var zeroPrice));
         Assert.Equal(0m, zeroPrice);
         Assert.False(prices.TryGetValue("MISSING", out _));
+    }
+
+    [Fact]
+    public void EasyDictionaryLookupReportsMissesSeparatelyFromOutValues()
+    {
+        var bank = LoadBank();
+        var fillQuestion = bank.Questions.Single(item => item.Id == "methods-easy-fill-try-get-price");
+        var missingQuestion = bank.Questions.Single(item => item.Id == "methods-easy-predict-try-get-missing");
+        var prices = new Dictionary<string, int> { ["Mia"] = 7 };
+
+        Assert.Equal("b", fillQuestion.CorrectOptionId);
+        Assert.Equal("a", missingQuestion.CorrectOptionId);
+        Assert.Equal("False: 0", missingQuestion.Options.Single(option => option.Id == missingQuestion.CorrectOptionId).Text);
+        Assert.True(prices.TryGetValue("Mia", out var found));
+        Assert.Equal(7, found);
+        Assert.False(prices.TryGetValue("Zoe", out var missing));
+        Assert.Equal(0, missing);
     }
 
     [Fact]
