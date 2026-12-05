@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added paired hard foundations practice that distinguishes widening from checked overflow detection, with maximum-value reference coverage.
+
 - Added hard interface practice for inherited members, with reference coverage for reading and resetting a stored message.
 
 - Added hard methods practice for preserving the first index of a tied maximum, with negative-score and empty-list references.

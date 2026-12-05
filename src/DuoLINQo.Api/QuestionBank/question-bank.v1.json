@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.31",
+  "bankVersion": "1.14.32",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4386,6 +4386,80 @@
       ],
       "explanation": "IResettableTextSource inherits the Read method from ITextSource. The class must implement that method with the required string signature; Reset alone does not complete the inherited contract.",
       "referenceSolution": "public string Read() => message;"
+    },
+    {
+      "id": "foundations-hard-predict-checked-overflow",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "checked-integer-overflow",
+      "tags": [
+        "foundations",
+        "arithmetic",
+        "overflow",
+        "integer-types"
+      ],
+      "title": "The maximum plus one",
+      "prompt": "Both values are stored in int variables before this code runs. What happens?",
+      "code": "var largest = int.MaxValue;\nvar increment = 1;\nvar next = checked(largest + increment);\nConsole.WriteLine(next);",
+      "options": [
+        {
+          "id": "a",
+          "text": "It prints -2147483648."
+        },
+        {
+          "id": "b",
+          "text": "It throws OverflowException before a value is printed."
+        },
+        {
+          "id": "c",
+          "text": "It prints int.MaxValue because the result is clamped."
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "C# evaluates the argument before calling WriteLine.",
+        "The sum is one above the int range; pay attention to the arithmetic context around the expression."
+      ],
+      "explanation": "The explicit checked addition exceeds the int range and throws OverflowException. The Console.WriteLine call is not reached.",
+      "referenceSolution": "The addition throws OverflowException before Console.WriteLine is called."
+    },
+    {
+      "id": "foundations-hard-fix-checked-increment",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "checked-integer-overflow",
+      "tags": [
+        "foundations",
+        "arithmetic",
+        "overflow",
+        "integer-types"
+      ],
+      "title": "Increment at the limit",
+      "prompt": "When value is int.MaxValue, this method must throw rather than return a wrapped result. Which edit makes overflow detection explicit for the addition?",
+      "code": "static int Increment(int value) => value + 1;",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use checked(value + 1)."
+        },
+        {
+          "id": "b",
+          "text": "Use unchecked(value + 1)."
+        },
+        {
+          "id": "c",
+          "text": "Return int.MaxValue when value is already at the limit."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The largest int plus one cannot be represented as an int.",
+        "The overflow rule has to apply to the addition before its result is returned."
+      ],
+      "explanation": "An explicit checked expression throws when the addition is outside the int range. The unchecked alternative wraps, and clamping would change the requested behavior.",
+      "referenceSolution": "static int Increment(int value) => checked(value + 1);"
     }
   ]
 }

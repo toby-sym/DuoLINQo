@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.31", bank.BankVersion);
-        Assert.Equal(114, bank.Questions.Count);
+        Assert.Equal("1.14.32", bank.BankVersion);
+        Assert.Equal(116, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(26, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(40, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(41, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(21, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(27, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(28, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -584,6 +584,35 @@ public sealed class QuestionBankTests
         Assert.Equal(2147483648L, Add(int.MaxValue, 1));
         Assert.Equal(-2147483649L, Add(int.MinValue, -1));
         Assert.Equal(0L, Add(-12, 12));
+    }
+
+    [Fact]
+    public void HardFoundationsCheckedAdditionReportsOverflowBeforeReturning()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "foundations-hard-predict-checked-overflow");
+        var fix = bank.Questions.Single(item => item.Id == "foundations-hard-fix-checked-increment");
+
+        Assert.Equal("checked-integer-overflow", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, fix.VariantFamily);
+        Assert.Equal("It throws OverflowException before a value is printed.", CorrectOptionText(prediction));
+        Assert.Equal("Use checked(value + 1).", CorrectOptionText(fix));
+
+        static int Increment(int value) => checked(value + 1);
+
+        Assert.Equal(7, Increment(6));
+        Assert.Equal(int.MaxValue, Increment(int.MaxValue - 1));
+        Assert.Throws<OverflowException>(() =>
+        {
+            _ = Increment(int.MaxValue);
+        });
+
+        var output = new StringWriter();
+        Assert.Throws<OverflowException>(() =>
+        {
+            output.WriteLine(Increment(int.MaxValue));
+        });
+        Assert.Empty(output.ToString());
     }
 
     [Theory]

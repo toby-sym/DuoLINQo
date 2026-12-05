@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.31')
-    expect(bank.questions).toHaveLength(114)
+    expect(bank.bankVersion).toBe('1.14.32')
+    expect(bank.questions).toHaveLength(116)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -370,6 +370,22 @@ describe('tagged question bank', () => {
     expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('Cast left to long')
     expect(fix.referenceSolution).toContain('(long)left + right')
     expect(fix.hints.join(' ').toLowerCase()).not.toContain('long')
+  })
+
+  it('teaches explicit overflow handling for hard foundations arithmetic', () => {
+    const prediction = bank.questions.find((item) => item.id === 'foundations-hard-predict-checked-overflow')
+    const fix = bank.questions.find((item) => item.id === 'foundations-hard-fix-checked-increment')
+
+    expect(prediction.type).toBe('predict-output')
+    expect(prediction.variantFamily).toBe('checked-integer-overflow')
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text)
+      .toBe('It throws OverflowException before a value is printed.')
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(prediction.variantFamily)
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text)
+      .toBe('Use checked(value + 1).')
+    expect(fix.referenceSolution).toContain('checked(value + 1)')
+    expect(fix.hints.join(' ').toLowerCase()).not.toContain('checked')
   })
 
   it('keeps audited hints from revealing the correct choice before submission', () => {
