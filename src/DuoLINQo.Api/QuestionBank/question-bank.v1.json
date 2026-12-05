@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.2.0",
+  "bankVersion": "1.3.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -919,82 +919,6 @@
       ]
     },
     {
-      "id": "linq-where-scale-v1-threshold-five",
-      "topicId": "linq",
-      "difficulty": "easy",
-      "type": "predict-output",
-      "variantFamily": "linq-where-select",
-      "sourceTemplate": "linq-where-scale-v1",
-      "tags": [
-        "linq",
-        "where",
-        "select",
-        "strict-comparison"
-      ],
-      "title": "Filter and scale: 2, 5, 8, 11",
-      "prompt": "For [2, 5, 8, 11], what sequence does this query return?",
-      "code": "var result = new[] { 2, 5, 8, 11 }\n    .Where(value => value > 5)\n    .Select(value => value * 2);",
-      "options": [
-        {
-          "id": "a",
-          "text": "10, 16, 22"
-        },
-        {
-          "id": "b",
-          "text": "16, 22"
-        },
-        {
-          "id": "c",
-          "text": "8, 11"
-        }
-      ],
-      "correctOptionId": "b",
-      "hints": [
-        "A value equal to the minimum is excluded by the strict comparison.",
-        "Filter first, then multiply each remaining value by 2."
-      ],
-      "explanation": "Where keeps only values strictly greater than 5. Select multiplies each one by 2, so the output is 16, 22.",
-      "referenceSolution": "The result is 16, 22."
-    },
-    {
-      "id": "linq-where-scale-v1-threshold-three",
-      "topicId": "linq",
-      "difficulty": "easy",
-      "type": "predict-output",
-      "variantFamily": "linq-where-select",
-      "sourceTemplate": "linq-where-scale-v1",
-      "tags": [
-        "linq",
-        "where",
-        "select",
-        "strict-comparison"
-      ],
-      "title": "Filter and scale: 3, 7, 9",
-      "prompt": "For [3, 7, 9], what sequence does this query return?",
-      "code": "var result = new[] { 3, 7, 9 }\n    .Where(value => value > 3)\n    .Select(value => value * 2);",
-      "options": [
-        {
-          "id": "a",
-          "text": "6, 14, 18"
-        },
-        {
-          "id": "b",
-          "text": "14, 18"
-        },
-        {
-          "id": "c",
-          "text": "7, 9"
-        }
-      ],
-      "correctOptionId": "b",
-      "hints": [
-        "A value equal to the minimum is excluded by the strict comparison.",
-        "Filter first, then multiply each remaining value by 2."
-      ],
-      "explanation": "Where keeps only values strictly greater than 3. Select multiplies each one by 2, so the output is 14, 18.",
-      "referenceSolution": "The result is 14, 18."
-    },
-    {
       "id": "linq-hard-write-sum-even-under-limit",
       "topicId": "linq",
       "difficulty": "hard",
@@ -1569,6 +1493,234 @@
       ],
       "explanation": "Calling Remove changes the list during enumeration. RemoveAll applies the same condition as one list operation and removes every negative value safely.",
       "referenceSolution": "values.RemoveAll(value => value < 0);"
+    },
+    {
+      "id": "linq-where-scale-v1-threshold-five",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "sourceTemplate": "linq-where-scale-v1",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "strict-comparison"
+      ],
+      "title": "Filter and scale: 2, 5, 8, 11",
+      "prompt": "For [2, 5, 8, 11], what sequence does this query return?",
+      "code": "var result = new[] { 2, 5, 8, 11 }\n    .Where(value => value > 5)\n    .Select(value => value * 2);",
+      "options": [
+        {
+          "id": "a",
+          "text": "10, 16, 22"
+        },
+        {
+          "id": "b",
+          "text": "16, 22"
+        },
+        {
+          "id": "c",
+          "text": "8, 11"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by 2."
+      ],
+      "explanation": "Where keeps only values strictly greater than 5. Select multiplies each one by 2, so the output is 16, 22.",
+      "referenceSolution": "The result is 16, 22."
+    },
+    {
+      "id": "linq-where-scale-v1-threshold-three",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "sourceTemplate": "linq-where-scale-v1",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "strict-comparison"
+      ],
+      "title": "Filter and scale: 3, 7, 9",
+      "prompt": "For [3, 7, 9], what sequence does this query return?",
+      "code": "var result = new[] { 3, 7, 9 }\n    .Where(value => value > 3)\n    .Select(value => value * 2);",
+      "options": [
+        {
+          "id": "a",
+          "text": "6, 14, 18"
+        },
+        {
+          "id": "b",
+          "text": "14, 18"
+        },
+        {
+          "id": "c",
+          "text": "7, 9"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by 2."
+      ],
+      "explanation": "Where keeps only values strictly greater than 3. Select multiplies each one by 2, so the output is 14, 18.",
+      "referenceSolution": "The result is 14, 18."
+    },
+    {
+      "id": "linq-where-scale-v1-negative-and-boundary",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "sourceTemplate": "linq-where-scale-v1",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "strict-comparison"
+      ],
+      "title": "Filter and scale: -4, 0, 3, 8",
+      "prompt": "For [-4, 0, 3, 8], what sequence does this query return?",
+      "code": "var result = new[] { -4, 0, 3, 8 }\n    .Where(value => value > 0)\n    .Select(value => value * 3);",
+      "options": [
+        {
+          "id": "a",
+          "text": "0, 9, 24"
+        },
+        {
+          "id": "b",
+          "text": "9, 24"
+        },
+        {
+          "id": "c",
+          "text": "3, 8"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by 3."
+      ],
+      "explanation": "Where keeps only values strictly greater than 0. Select multiplies each one by 3, so the output is 9, 24.",
+      "referenceSolution": "The result is 9, 24."
+    },
+    {
+      "id": "linq-where-scale-v1-multiple-boundaries",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "sourceTemplate": "linq-where-scale-v1",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "strict-comparison"
+      ],
+      "title": "Filter and scale: 4, 6, 9, 12",
+      "prompt": "For [4, 6, 9, 12], what sequence does this query return?",
+      "code": "var result = new[] { 4, 6, 9, 12 }\n    .Where(value => value > 6)\n    .Select(value => value * 4);",
+      "options": [
+        {
+          "id": "a",
+          "text": "24, 36, 48"
+        },
+        {
+          "id": "b",
+          "text": "36, 48"
+        },
+        {
+          "id": "c",
+          "text": "9, 12"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by 4."
+      ],
+      "explanation": "Where keeps only values strictly greater than 6. Select multiplies each one by 4, so the output is 36, 48.",
+      "referenceSolution": "The result is 36, 48."
+    },
+    {
+      "id": "linq-where-scale-v1-larger-scale",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "sourceTemplate": "linq-where-scale-v1",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "strict-comparison"
+      ],
+      "title": "Filter and scale: 2, 3, 5, 10",
+      "prompt": "For [2, 3, 5, 10], what sequence does this query return?",
+      "code": "var result = new[] { 2, 3, 5, 10 }\n    .Where(value => value > 3)\n    .Select(value => value * 5);",
+      "options": [
+        {
+          "id": "a",
+          "text": "15, 25, 50"
+        },
+        {
+          "id": "b",
+          "text": "25, 50"
+        },
+        {
+          "id": "c",
+          "text": "5, 10"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by 5."
+      ],
+      "explanation": "Where keeps only values strictly greater than 3. Select multiplies each one by 5, so the output is 25, 50.",
+      "referenceSolution": "The result is 25, 50."
+    },
+    {
+      "id": "linq-where-scale-v1-single-match",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-where-select",
+      "sourceTemplate": "linq-where-scale-v1",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "strict-comparison"
+      ],
+      "title": "Filter and scale: 1, 8, 13",
+      "prompt": "For [1, 8, 13], what sequence does this query return?",
+      "code": "var result = new[] { 1, 8, 13 }\n    .Where(value => value > 8)\n    .Select(value => value * 2);",
+      "options": [
+        {
+          "id": "a",
+          "text": "16, 26"
+        },
+        {
+          "id": "b",
+          "text": "26"
+        },
+        {
+          "id": "c",
+          "text": "13"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A value equal to the minimum is excluded by the strict comparison.",
+        "Filter first, then multiply each remaining value by 2."
+      ],
+      "explanation": "Where keeps only values strictly greater than 8. Select multiplies each one by 2, so the output is 26.",
+      "referenceSolution": "The result is 26."
     }
   ]
 }

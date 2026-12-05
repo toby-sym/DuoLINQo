@@ -23,3 +23,4 @@
 - Increased contrast for practice instructions, metadata, hints, feedback, and small-screen labels; added an automated WCAG AA color check.
 - Increased phone text sizes across prompts, answer choices, hints, feedback, and the session picker; added a mobile typography check.
 - Serialized scratchpad autosaves so rapid edits cannot finish out of order, and save the current draft before signing out.
+- Expanded the offline LINQ question family with four reference-checked variants, giving LINQ warm-up a full five-card focused round.

@@ -1,5 +1,5 @@
 {
-  "templateVersion": "1.0.0",
+  "templateVersion": "1.1.0",
   "schemaVersion": 1,
   "templates": [
     {
@@ -43,6 +43,42 @@
           "expectedOutput": "14, 18",
           "distractorIncludeBoundary": "6, 14, 18",
           "distractorNoScale": "7, 9"
+        },
+        {
+          "idSuffix": "negative-and-boundary",
+          "values": [-4, 0, 3, 8],
+          "minimum": 0,
+          "factor": 3,
+          "expectedOutput": "9, 24",
+          "distractorIncludeBoundary": "0, 9, 24",
+          "distractorNoScale": "3, 8"
+        },
+        {
+          "idSuffix": "multiple-boundaries",
+          "values": [4, 6, 9, 12],
+          "minimum": 6,
+          "factor": 4,
+          "expectedOutput": "36, 48",
+          "distractorIncludeBoundary": "24, 36, 48",
+          "distractorNoScale": "9, 12"
+        },
+        {
+          "idSuffix": "larger-scale",
+          "values": [2, 3, 5, 10],
+          "minimum": 3,
+          "factor": 5,
+          "expectedOutput": "25, 50",
+          "distractorIncludeBoundary": "15, 25, 50",
+          "distractorNoScale": "5, 10"
+        },
+        {
+          "idSuffix": "single-match",
+          "values": [1, 8, 13],
+          "minimum": 8,
+          "factor": 2,
+          "expectedOutput": "26",
+          "distractorIncludeBoundary": "16, 26",
+          "distractorNoScale": "13"
         }
       ]
     }

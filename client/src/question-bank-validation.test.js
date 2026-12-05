@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.2.0')
-    expect(bank.questions).toHaveLength(41)
+    expect(bank.bankVersion).toBe('1.3.0')
+    expect(bank.questions).toHaveLength(45)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(2)
@@ -90,10 +90,14 @@ describe('tagged question bank', () => {
   it('materializes offline parameterized variants and checks their answer keys against reference behavior', async () => {
     const templates = JSON.parse(readFileSync(resolve(process.cwd(), 'authoring/question-templates.v1.json'), 'utf8'))
     const generated = materializeQuestionTemplates(templates)
-    expect(generated).toHaveLength(2)
+    expect(generated).toHaveLength(6)
     expect(generated.map((question) => question.referenceSolution)).toEqual([
       'The result is 16, 22.',
       'The result is 14, 18.',
+      'The result is 9, 24.',
+      'The result is 36, 48.',
+      'The result is 25, 50.',
+      'The result is 26.',
     ])
     expect(generated.every((question) => question.sourceTemplate === 'linq-where-scale-v1')).toBe(true)
   })

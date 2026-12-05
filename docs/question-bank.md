@@ -2,7 +2,7 @@
 
 The API loads a static, versioned bank from `src/DuoLINQo.Api/QuestionBank/question-bank.v1.json`. Each card has a stable `id`, `topicId`, `difficulty`, `type`, `variantFamily`, and tags. The bank's `bankVersion` and `schemaVersion` let later batches evolve without making question generation part of normal play.
 
-Bank version 1.2.0 contains 41 cards across LINQ, methods and collections, interfaces, and foundations. Every topic has questions at warm-up, steady, and stretch difficulty. All four card types appear, and every topic-and-concept family has an authored sibling variant for a focused retry. A selected pool may contain fewer than five cards; the app says so and uses the cards that exist.
+Bank version 1.3.0 contains 45 cards across LINQ, methods and collections, interfaces, and foundations. Every topic has questions at warm-up, steady, and stretch difficulty. All four card types appear, and every topic-and-concept family has an authored sibling variant for a focused retry. LINQ warm-up practice now has enough distinct cards for a full five-question topic-and-level round. Other selected pools may still contain fewer than five cards; the app says so and uses the cards that exist.
 
 ## Answer and feedback rules
 
@@ -12,7 +12,7 @@ Bank version 1.2.0 contains 41 cards across LINQ, methods and collections, inter
 
 ## Offline templates and new batches
 
-`client/authoring/question-templates.v1.json` is a versioned example of a parameterized family. Its materializer computes the trusted reference transformation for each parameter set, checks the supplied expected output and answer choice, and writes ordinary static questions into the bank. It only runs when explicitly invoked; play reads the finished JSON and never calls an LLM.
+`client/authoring/question-templates.v1.json` is a versioned example of a parameterized family. Its materializer computes the trusted reference transformation for each parameter set, checks the supplied expected output and answer choice, and writes ordinary static questions into the bank. The LINQ filter-and-scale family includes negative values, strict-boundary ties, different multipliers, and single-result cases. It only runs when explicitly invoked; play reads the finished JSON and never calls an LLM.
 
 Preview and then materialize a template batch from the repository root:
 
