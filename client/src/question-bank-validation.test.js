@@ -223,11 +223,11 @@ describe('tagged question bank', () => {
     expect(fill.variantFamily).toBe('generic-comparable-constraint')
     expect(fill.type).toBe('fill-blank')
     expect(fill.options.find((option) => option.id === fill.correctOptionId).text).toBe('second')
-    expect(fill.hints.join(' ')).not.toMatch(/\\bsecond\\b/i)
+    expect(fill.hints.join(' ')).not.toMatch(/\bsecond\b/i)
     expect(fix.variantFamily).toBe(fill.variantFamily)
     expect(fix.type).toBe('fix-bug')
     expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('IComparable<T>')
-    expect(fix.hints.join(' ')).not.toMatch(/\\bIComparable\\b/i)
+    expect(fix.hints.join(' ')).not.toMatch(/\bIComparable\b/i)
   })
 
   it('keeps audited hints from revealing the correct choice before submission', () => {
