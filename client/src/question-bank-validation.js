@@ -8,7 +8,7 @@ function normalize(value) {
 }
 
 function normalizeChoice(value) {
-  return value.trim().replace(/\s+/g, '')
+  return value.trim().replace(/\s+/g, ' ')
 }
 
 function questionContentFingerprint(question) {

@@ -28,6 +28,30 @@ describe('tagged question bank', () => {
     expect(errors.some((error) => error.includes('duplicate wording'))).toBe(true)
   })
 
+  it('rejects choices that differ only by whitespace', () => {
+    const duplicate = structuredClone(bank)
+    const question = duplicate.questions.find((item) => item.options)
+    question.options[0].text = 'Keep matching values'
+    question.options[1].text = '  Keep   matching values  '
+
+    expect(validateQuestionBank(duplicate).some((error) => error.includes('duplicate wording'))).toBe(true)
+  })
+
+  it('preserves meaningful spaces inside string outputs', () => {
+    const distinct = structuredClone(bank)
+    const question = distinct.questions.find((item) => item.options)
+    question.options[0].text = 'two words'
+    question.options[1].text = 'twowords'
+
+    expect(validateQuestionBank(distinct).some((error) => error.includes('duplicate wording'))).toBe(false)
+  })
+
+  it('preserves case-sensitive C# output choices as distinct answers', () => {
+    const question = bank.questions.find((item) => item.id === 'interfaces-medium-fill-output')
+    expect(question.options[0].text.toLocaleLowerCase('en')).toBe(question.options[1].text.toLocaleLowerCase('en'))
+    expect(validateQuestionBank(bank)).toEqual([])
+  })
+
   it('rejects duplicate prompts even when they are assigned to different topics', () => {
     const duplicate = structuredClone(bank)
     duplicate.questions[1].prompt = duplicate.questions[0].prompt.toUpperCase()

@@ -19,3 +19,4 @@
 - Fixed hint counts after each reveal and announced new hint text to assistive technologies.
 - Replaced incomplete sign-in tab semantics with an accessible account-mode toggle group.
 - Kept keyboard and screen-reader focus on the current question, answer feedback, and next step as a round changes.
+- Refined duplicate choice checks to ignore formatting spaces while preserving meaningful spaces and case-sensitive C# outputs.
