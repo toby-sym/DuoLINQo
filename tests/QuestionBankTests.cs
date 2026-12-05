@@ -1020,7 +1020,7 @@ public sealed class QuestionBankTests
     public void EveryOpenCodePromptHasAReferenceAndReviewCases()
     {
         var questions = LoadBank().Questions.Where(question => question.Type == "write-method").ToList();
-        Assert.Equal(22, questions.Count);
+        Assert.Equal(24, questions.Count);
         Assert.Equal(10, questions.GroupBy(question => question.VariantFamily).Count());
         Assert.All(questions.GroupBy(question => question.VariantFamily), family => Assert.True(family.Count() >= 2));
         Assert.All(questions, question =>
