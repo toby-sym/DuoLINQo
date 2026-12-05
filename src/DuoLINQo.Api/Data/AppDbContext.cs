@@ -25,6 +25,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(session => session.Difficulty).HasMaxLength(16).IsRequired();
             entity.Property(session => session.TopicIdsJson).HasColumnType("jsonb").IsRequired();
             entity.HasIndex(session => new { session.UserId, session.CompletedAt, session.StartedAt });
+            entity.HasIndex(session => session.UserId)
+                .IsUnique()
+                .HasFilter("\"CompletedAt\" IS NULL")
+                .HasDatabaseName("IX_PracticeSessions_UserId_Active");
             entity.HasOne<AppUser>().WithMany().HasForeignKey(session => session.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasMany(session => session.Questions).WithOne(question => question.Session)

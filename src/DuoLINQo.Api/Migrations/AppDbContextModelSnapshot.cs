@@ -179,6 +179,10 @@ namespace DuoLINQo.Api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("UserId", "CompletedAt", "StartedAt");
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("\"CompletedAt\" IS NULL")
+                        .HasDatabaseName("IX_PracticeSessions_UserId_Active");
 
                     b.ToTable("PracticeSessions");
                 });

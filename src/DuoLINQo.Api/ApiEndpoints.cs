@@ -6,6 +6,7 @@ using DuoLINQo.Api.QuestionBank;
 using DuoLINQo.Api.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace DuoLINQo.Api;
 
@@ -145,7 +146,17 @@ public static class ApiEndpoints
                 }).ToList()
             };
             db.PracticeSessions.Add(session);
-            await db.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException exception) when (IsActiveSessionConflict(exception))
+            {
+                db.ChangeTracker.Clear();
+                var resumed = await LoadCurrentSession(db, userId);
+                if (resumed is null) throw;
+                return Results.Ok(new { resumed = true, session = ToSessionView(resumed, bank) });
+            }
             return Results.Created($"/api/sessions/{session.Id}", new
             {
                 resumed = false,
@@ -378,6 +389,18 @@ public static class ApiEndpoints
                 return Results.Problem("The database is unavailable.", statusCode: StatusCodes.Status503ServiceUnavailable);
             }
         }).AllowAnonymous().WithTags("Health");
+    }
+
+    private static bool IsActiveSessionConflict(DbUpdateException exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is PostgresException postgres &&
+                postgres.SqlState == PostgresErrorCodes.UniqueViolation &&
+                postgres.ConstraintName == "IX_PracticeSessions_UserId_Active")
+                return true;
+        }
+        return false;
     }
 
     private static string UserId(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier)

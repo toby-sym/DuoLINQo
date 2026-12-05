@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -222,6 +223,63 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             await DeleteUser(graceEmail);
             ada.Dispose();
             grace.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task ConcurrentStartsForOneAccountShareOneInFlightSession()
+    {
+        var email = $"concurrent-\${Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        var client = factory.CreateClient();
+        HttpResponseMessage[]? responses = null;
+
+        try
+        {
+            var registration = await client.PostAsJsonAsync("/api/auth/register", new { email, password });
+            Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+
+            var starts = Enumerable.Range(0, 8)
+                .Select(_ => client.PostAsJsonAsync("/api/sessions", new
+                {
+                    topicIds = new[] { "linq", "methods", "interfaces", "foundations" },
+                    difficulty = "mixed"
+                }))
+                .ToArray();
+            responses = await Task.WhenAll(starts);
+
+            Assert.All(responses, response => Assert.Contains(response.StatusCode,
+                new[] { HttpStatusCode.Created, HttpStatusCode.OK }));
+            Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+
+            var sessionIds = new List<string>();
+            foreach (var response in responses)
+            {
+                using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                var session = json.RootElement.GetProperty("session");
+                sessionIds.Add(session.GetProperty("id").GetString()!);
+                Assert.Equal(response.StatusCode == HttpStatusCode.OK, json.RootElement.GetProperty("resumed").GetBoolean());
+            }
+            Assert.Single(sessionIds.Distinct(StringComparer.Ordinal));
+
+            var current = await client.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+            Assert.Equal(sessionIds[0], current.GetProperty("session").GetProperty("id").GetString());
+
+            await using var scope = factory.Services.CreateAsyncScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var account = await users.FindByEmailAsync(email);
+            Assert.NotNull(account);
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var activeCount = await db.PracticeSessions.CountAsync(session =>
+                session.UserId == account!.Id && session.CompletedAt == null);
+            Assert.Equal(1, activeCount);
+        }
+        finally
+        {
+            if (responses is not null)
+                foreach (var response in responses) response.Dispose();
+            await DeleteUser(email);
+            client.Dispose();
         }
     }
 
