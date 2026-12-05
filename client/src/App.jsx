@@ -58,6 +58,12 @@ function App() {
   const [codeDraft, setCodeDraft] = useState('')
   const [draftSaveState, setDraftSaveState] = useState('idle')
   const draftRevision = useRef(0)
+  const authHeadingRef = useRef(null)
+  const dashboardHeadingRef = useRef(null)
+  const questionHeadingRef = useRef(null)
+  const feedbackRef = useRef(null)
+  const nextQuestionButtonRef = useRef(null)
+  const completeHeadingRef = useRef(null)
 
   const current = session?.currentQuestion
   const roundPercent = session?.total ? Math.round((session.position - (current ? 1 : 0)) / session.total * 100) : 0
@@ -123,6 +129,19 @@ function App() {
     const timer = window.setTimeout(() => setToast(''), 2800)
     return () => window.clearTimeout(timer)
   }, [toast])
+
+  useEffect(() => {
+    if (accountLoading) return
+    if (screen === 'session') {
+      if (current?.feedback?.openResponse && current.feedback.reviewed) nextQuestionButtonRef.current?.focus()
+      else if (current?.hasResponse) feedbackRef.current?.focus()
+      else questionHeadingRef.current?.focus()
+    } else if (screen === 'complete') {
+      completeHeadingRef.current?.focus()
+    } else if (screen === 'home') {
+      (identity ? dashboardHeadingRef : authHeadingRef).current?.focus()
+    }
+  }, [accountLoading, screen, current?.id, current?.hasResponse, current?.feedback?.openResponse, current?.feedback?.reviewed, identity?.email])
 
   const displayName = useMemo(() => identity?.email?.split('@')[0] || 'there', [identity])
 
@@ -339,7 +358,7 @@ function App() {
         <main className="auth-layout">
           <section className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-dot" /> A practice arcade for C#</div>
-            <h1>Small rounds.<br /><em>Real progress.</em></h1>
+            <h1 ref={authHeadingRef} tabIndex="-1">Small rounds.<br /><em>Real progress.</em></h1>
             <p className="hero-lead">Five thoughtful questions at a time. Learn a pattern, try it out, and leave with one more thing that makes sense.</p>
             <div className="hero-notes">
               <div><span className="note-icon mint-note">↗</span><span><b>Choose your route</b><small>Jump into LINQ, methods, interfaces, or the essentials.</small></span></div>
@@ -389,7 +408,7 @@ function App() {
               <span className="difficulty-chip">{LEVELS.find((level) => level.id === current.difficulty)?.label || 'Mixed'}</span>
               <span className="kind-label">{formatType(current.type)}</span>
             </div>
-            <h1>{current.title}</h1>
+            <h1 ref={questionHeadingRef} tabIndex="-1">{current.title}</h1>
             <p className="question-prompt">{current.prompt}</p>
             {current.code && <pre className="code-block"><code>{current.code}</code><span className="code-language">C#</span></pre>}
 
@@ -428,7 +447,7 @@ function App() {
             </div>
 
             {current.feedback && (
-              <div className={`feedback-card ${current.feedback.openResponse ? 'feedback-open' : current.feedback.correct ? 'feedback-good' : 'feedback-learn'}`} aria-live="polite">
+              <div ref={feedbackRef} className={`feedback-card ${current.feedback.openResponse ? 'feedback-open' : current.feedback.correct ? 'feedback-good' : 'feedback-learn'}`} role="region" aria-label="Answer feedback" tabIndex="-1">
                 <div className="feedback-heading"><span className="feedback-icon">{current.feedback.openResponse ? '↳' : current.feedback.correct ? '✓' : '↺'}</span><div><b>{current.feedback.openResponse ? 'Compare, then make it yours.' : current.feedback.correct ? 'That’s it.' : 'A useful thing to notice.'}</b><small>{current.feedback.openResponse ? 'This response is for practice, not a score.' : current.feedback.correct ? 'You solved this question.' : 'The answer was recorded as a miss; your progress is not reduced.'}</small></div></div>
                 <p>{current.feedback.explanation}</p>
                 {current.feedback.openResponse && current.feedback.reviewCriteria?.length > 0 && (
@@ -450,7 +469,7 @@ function App() {
               ) : (
                 <div className="after-answer-actions">
                   {!current.feedback?.correct && (!current.feedback?.openResponse || current.feedback?.reviewed) && current.feedback?.canRetry && <button className="secondary-button" onClick={tryFreshVariation} disabled={busy}>Try a fresh variation <span>↻</span></button>}
-                  {(!current.feedback?.openResponse || current.feedback?.reviewed) && <button className="primary-button" onClick={advance} disabled={busy}>{session.position >= session.total ? 'Finish this round' : 'Next question'} <span>→</span></button>}
+                  {(!current.feedback?.openResponse || current.feedback?.reviewed) && <button ref={nextQuestionButtonRef} className="primary-button" onClick={advance} disabled={busy}>{session.position >= session.total ? 'Finish this round' : 'Next question'} <span>→</span></button>}
                   {current.feedback?.openResponse && !current.feedback?.reviewed && <span className="next-note">Compare the reference, then mark it reviewed to continue.</span>}
                   {!current.feedback?.correct && (!current.feedback?.openResponse || current.feedback?.reviewed) && !current.feedback?.canRetry && <span className="next-note" role="status">No unseen variation for this concept at this level is in the bank yet.</span>}
                 </div>
@@ -463,7 +482,7 @@ function App() {
         <main className="complete-layout">
           <div className="complete-orbit" aria-hidden="true"><span>✦</span><i /><b /></div>
           <div className="eyebrow"><span className="eyebrow-dot" /> ROUND COMPLETE</div>
-          <h1>One more thing<br /><em>makes sense.</em></h1>
+          <h1 ref={completeHeadingRef} tabIndex="-1">One more thing<br /><em>makes sense.</em></h1>
           <p className="complete-lead">You made space to practice. That is how the pieces start to stick.</p>
           <div className="complete-summary">
             <div><b>{session?.total || 0}</b><span>cards explored</span></div>
@@ -475,7 +494,7 @@ function App() {
       ) : (
         <main className="dashboard-layout">
           <section className="welcome-row">
-            <div><div className="eyebrow"><span className="eyebrow-dot" /> YOUR PRACTICE SPACE</div><h1>Hi {displayName}, <em>ready?</em></h1><p>Five questions can make a surprising difference.</p></div>
+            <div><div className="eyebrow"><span className="eyebrow-dot" /> YOUR PRACTICE SPACE</div><h1 ref={dashboardHeadingRef} tabIndex="-1">Hi {displayName}, <em>ready?</em></h1><p>Five questions can make a surprising difference.</p></div>
             <div className="welcome-stamp"><span className="stamp-star">✳</span><span>ONE SMALL<br />WIN AT A TIME</span></div>
           </section>
           <section className="dashboard-grid">

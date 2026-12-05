@@ -8,12 +8,36 @@ const response = (data) => ({ ok: true, status: 200, json: async () => data })
 describe('account restoration', () => {
   it('keeps the dashboard hidden until saved progress and an active session are loaded', async () => {
     let resolveCurrentSession
-    vi.stubGlobal('fetch', vi.fn((path) => {
+    const fetchMock = vi.fn((path) => {
       if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
       if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 1, reviewedCodeCards: 0, completedSessions: 0 }))
       if (path === '/api/sessions/current') return new Promise((resolve) => { resolveCurrentSession = resolve })
+      if (path === '/api/sessions/saved-session/answer') return Promise.resolve(response({ session: {
+        id: 'saved-session', difficulty: 'easy', topicIds: ['linq'], position: 1, total: 2, completed: false,
+        currentQuestion: {
+          id: 'saved-question', topicId: 'linq', topicName: 'LINQ', difficulty: 'easy',
+          type: 'fill-blank', title: 'Restore this saved card', prompt: 'Choose a sequence operator.',
+          code: 'var values = source.Where(...);',
+          options: [{ id: 'a', text: 'Select' }, { id: 'b', text: 'Where' }, { id: 'c', text: 'OrderBy' }],
+          hintsAvailable: 0, hintsUsed: 0, hintsRevealed: [], hasResponse: true,
+          feedback: { submittedOptionId: 'b', correct: true, openResponse: false, reviewed: true, canRetry: false,
+            explanation: 'Where keeps items that match the condition.', referenceSolution: 'Where' },
+        },
+      } }))
+      if (path === '/api/sessions/saved-session/advance') return Promise.resolve(response({ completed: false }))
+      if (path === '/api/sessions/saved-session') return Promise.resolve(response({
+        id: 'saved-session', difficulty: 'easy', topicIds: ['linq'], position: 2, total: 2, completed: false,
+        currentQuestion: {
+          id: 'next-saved-question', topicId: 'linq', topicName: 'LINQ', difficulty: 'easy',
+          type: 'fill-blank', title: 'Focus follows the next card', prompt: 'Choose the projection operator.',
+          code: 'var labels = source.Select(...);',
+          options: [{ id: 'a', text: 'Select' }, { id: 'b', text: 'Where' }, { id: 'c', text: 'Count' }],
+          hintsAvailable: 0, hintsUsed: 0, hintsRevealed: [], hasResponse: false, feedback: null,
+        },
+      }))
       throw new Error(`Unexpected request: ${path}`)
-    }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
 
     try {
       render(<App />)
@@ -28,7 +52,7 @@ describe('account restoration', () => {
             difficulty: 'easy',
             topicIds: ['linq'],
             position: 1,
-            total: 1,
+            total: 2,
             completed: false,
             currentQuestion: {
               id: 'saved-question',
@@ -54,9 +78,20 @@ describe('account restoration', () => {
         }))
       })
 
-      expect(await screen.findByRole('heading', { name: 'Restore this saved card' })).toBeTruthy()
-      expect(screen.getByText(/this set has 1 card\./)).toBeTruthy()
+      const restoredHeading = await screen.findByRole('heading', { name: 'Restore this saved card' })
+      expect(screen.getByText(/this set has 2 cards\./)).toBeTruthy()
       expect(screen.queryByText('Where should we start today?')).toBeNull()
+      await waitFor(() => expect(document.activeElement).toBe(restoredHeading))
+
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('radio', { name: /Where/ }))
+      await user.click(screen.getByRole('button', { name: /Check this answer/ }))
+      const feedback = await screen.findByRole('region', { name: 'Answer feedback' })
+      await waitFor(() => expect(document.activeElement).toBe(feedback))
+
+      await user.click(screen.getByRole('button', { name: /Next question/ }))
+      const nextHeading = await screen.findByRole('heading', { name: 'Focus follows the next card' })
+      await waitFor(() => expect(document.activeElement).toBe(nextHeading))
     } finally {
       vi.unstubAllGlobals()
     }
