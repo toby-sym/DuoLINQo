@@ -49,7 +49,20 @@ describe('custom session picker', () => {
     try {
       render(<App />)
       const user = userEvent.setup()
-      await user.click(await screen.findByRole('button', { name: /Make my own/ }))
+      const makeOwnButton = await screen.findByRole('button', { name: /Make my own/ })
+      const picker = document.getElementById('session-picker')
+      expect(makeOwnButton.getAttribute('aria-expanded')).toBe('false')
+      expect(makeOwnButton.getAttribute('aria-controls')).toBe('session-picker')
+      expect(picker.hidden).toBe(true)
+
+      await user.click(makeOwnButton)
+      expect(makeOwnButton.getAttribute('aria-expanded')).toBe('true')
+      expect(picker.hidden).toBe(false)
+
+      await user.click(screen.getByRole('button', { name: 'Close session picker' }))
+      expect(makeOwnButton.getAttribute('aria-expanded')).toBe('false')
+      expect(picker.hidden).toBe(true)
+      await user.click(makeOwnButton)
 
       const mixedLevel = screen.getByRole('radio', { name: /Mixed/ })
       expect(mixedLevel.checked).toBe(true)
