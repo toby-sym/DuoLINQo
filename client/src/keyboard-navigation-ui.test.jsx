@@ -48,7 +48,8 @@ describe('answer keyboard navigation in the practice UI', () => {
       const questionHeading = await screen.findByRole('heading', { name: 'Navigate choices with keys' })
       await waitFor(() => expect(document.activeElement).toBe(questionHeading))
       const choices = screen.getByRole('radiogroup', { name: 'Navigate choices with keys' })
-      expect(choices.getAttribute('aria-describedby')).toBe('current-question-prompt')
+      expect(choices.getAttribute('aria-describedby')).toBe('current-question-prompt current-question-code')
+      expect(document.getElementById('current-question-code').textContent).toContain('values.Where')
       expect(document.getElementById('current-question-prompt').textContent).toBe('Choose the filtering operator.')
       const first = await screen.findByRole('radio', { name: /Where/ })
       const second = screen.getByRole('radio', { name: /Select/ })
@@ -71,6 +72,50 @@ describe('answer keyboard navigation in the practice UI', () => {
       expect(document.activeElement).toBe(third)
       expect(third.getAttribute('aria-checked')).toBe('true')
       expect(fetchMock.mock.calls.some(([path]) => path.includes('/answer'))).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('describes the coding scratchpad with the prompt and C# snippet', async () => {
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0, recentAttempts: [] }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
+        id: 'editor-session',
+        difficulty: 'medium',
+        topicIds: ['methods'],
+        position: 1,
+        total: 1,
+        completed: false,
+        currentQuestion: {
+          id: 'editor-question',
+          topicId: 'methods',
+          topicName: 'Methods & collections',
+          difficulty: 'medium',
+          type: 'write-method',
+          title: 'Write a total method',
+          prompt: 'Write a method that returns the total.',
+          code: 'static int Total(int[] values) { }',
+          options: [],
+          hintsAvailable: 2,
+          hintsUsed: 0,
+          hintsRevealed: [],
+          hasResponse: false,
+          feedback: null,
+          draft: null,
+        },
+      } }))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const editor = await screen.findByRole('textbox', { name: 'Your C# method attempt' })
+      expect(editor.getAttribute('aria-describedby')).toBe('current-question-prompt current-question-code')
+      expect(document.getElementById('current-question-prompt').textContent).toContain('returns the total')
+      expect(document.getElementById('current-question-code').textContent).toContain('static int Total')
     } finally {
       vi.unstubAllGlobals()
     }

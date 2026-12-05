@@ -543,16 +543,16 @@ function App() {
             </div>
             <h1 id="current-question-title" ref={questionHeadingRef} tabIndex="-1">{current.title}</h1>
             <p id="current-question-prompt" className="question-prompt">{current.prompt}</p>
-            {current.code && <pre className="code-block"><code>{current.code}</code><span className="code-language">C#</span></pre>}
+            {current.code && <pre id="current-question-code" className="code-block"><code>{current.code}</code><span className="code-language">C#</span></pre>}
 
             {current.type === 'write-method' ? (
               <div className="code-workspace">
                 <div className="editor-heading"><span><i className="editor-dot" /> Your scratchpad</span><span>DRAFT SAVES WITH THIS ROUND</span></div>
-                <textarea aria-label="Your C# method attempt" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
+                <textarea aria-label="Your C# method attempt" aria-describedby="current-question-prompt current-question-code" value={codeDraft} onChange={(event) => updateCodeDraft(event.target.value)} placeholder="Write a first pass here…" disabled={current.hasResponse} spellCheck="false" />
                 <div className="editor-note"><span aria-hidden="true">↳</span><span>Drafts save as you work. Your code is never executed here.</span><span className={`draft-save-status ${draftSaveState}`} role="status" aria-live="polite">{draftSaveMessage(draftSaveState)}</span></div>
               </div>
             ) : (
-              <div className="answer-options" role="radiogroup" aria-labelledby="current-question-title" aria-describedby="current-question-prompt" onKeyDown={navigateOptions}>
+              <div className="answer-options" role="radiogroup" aria-labelledby="current-question-title" aria-describedby="current-question-prompt current-question-code" onKeyDown={navigateOptions}>
                 {current.options.map((option, index) => (
                   <button
                     className={`option-card ${selectedOption === option.id ? 'selected' : ''} ${current.feedback && option.id === current.feedback.submittedOptionId ? (current.feedback.correct ? 'option-correct' : 'option-wrong') : ''}`}

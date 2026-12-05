@@ -2,11 +2,11 @@
 
 ## Unreleased
 
+- Linked practice prompts and C# snippets to answer controls and the scratchpad for screen readers.
+
 - Randomized objective answer order per practice round while keeping it stable during a round.
 
-
 - Added paired medium interface practice that compares indexed and count-only read-only collection contracts.
-
 
 - Flush pending method drafts when the browser tab becomes hidden.
 
@@ -44,12 +44,9 @@
 
 - Extended question-bank validation to reject objective hints that repeat the correct answer.
 
-
 - Reworded the LINQ predicate fill-in to keep the correct operator name out of its title, prompt, and hints.
 
-
 - Added a paired medium dictionary concept for preserving existing entries with `TryAdd`, including existing and new key checks.
-
 
 - Added paired beginner interface questions about declaring multiple contracts, with a compiled reference implementation and focused-round diversity coverage.
 
