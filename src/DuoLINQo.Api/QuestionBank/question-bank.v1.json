@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.3.0",
+  "bankVersion": "1.4.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1721,6 +1721,115 @@
       ],
       "explanation": "Where keeps only values strictly greater than 8. Select multiplies each one by 2, so the output is 26.",
       "referenceSolution": "The result is 26."
+    },
+    {
+      "id": "interfaces-easy-predict-dispatch-step",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "interface-dispatch",
+      "tags": [
+        "interfaces",
+        "polymorphism",
+        "method-call"
+      ],
+      "title": "Dispatch the step",
+      "prompt": "What number is printed when Move runs through IStep?",
+      "code": "interface IStep { int Move(int position); }\nsealed class DoubleStep : IStep\n{\n    public int Move(int position) => position * 2;\n}\nIStep step = new DoubleStep();\nConsole.WriteLine(step.Move(4));",
+      "options": [
+        {
+          "id": "a",
+          "text": "6"
+        },
+        {
+          "id": "b",
+          "text": "8"
+        },
+        {
+          "id": "c",
+          "text": "DoubleStep"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The variable's declared type describes the contract; it still references a DoubleStep object.",
+        "DoubleStep multiplies the input position by two."
+      ],
+      "explanation": "The interface lets the caller invoke Move, and the DoubleStep object supplies its body. Four multiplied by two is 8.",
+      "referenceSolution": "The output is 8."
+    },
+    {
+      "id": "interfaces-easy-fix-public-implementation",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "interfaces-exact-signature",
+      "tags": [
+        "interfaces",
+        "implementation",
+        "visibility",
+        "compiler-error"
+      ],
+      "title": "Expose the interface member",
+      "prompt": "Counter does not implement IResettable. Which edit makes Reset satisfy the contract?",
+      "code": "interface IResettable { void Reset(); }\nsealed class Counter : IResettable\n{\n    void Reset() { }\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add public to the Reset method."
+        },
+        {
+          "id": "b",
+          "text": "Add static to the Reset method."
+        },
+        {
+          "id": "c",
+          "text": "Rename Reset to Clear."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "An unqualified class method is private when no access modifier is written.",
+        "Implicit interface implementations need a public member with the matching signature."
+      ],
+      "explanation": "The method name, return type, and parameters already match. Add public so the class exposes the member required by IResettable.",
+      "referenceSolution": "public void Reset() { }"
+    },
+    {
+      "id": "interfaces-easy-fill-interface-property",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "interface-dispatch",
+      "tags": [
+        "interfaces",
+        "property",
+        "polymorphism"
+      ],
+      "title": "Read through the interface",
+      "prompt": "Which expression prints Ready from the status object?",
+      "code": "interface IStatus { string Label { get; } }\nsealed class ReadyStatus : IStatus { public string Label => \"Ready\"; }\nIStatus status = new ReadyStatus();\nConsole.WriteLine(____);",
+      "options": [
+        {
+          "id": "a",
+          "text": "status.GetType().Name"
+        },
+        {
+          "id": "b",
+          "text": "status.Label"
+        },
+        {
+          "id": "c",
+          "text": "typeof(IStatus).Name"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "ReadyStatus implements the Label property declared by IStatus.",
+        "Use the interface-typed status variable to read the contract's property."
+      ],
+      "explanation": "status refers to a ReadyStatus object through IStatus. Reading Label invokes the object's property getter, which returns Ready.",
+      "referenceSolution": "Fill the blank with status.Label."
     }
   ]
 }

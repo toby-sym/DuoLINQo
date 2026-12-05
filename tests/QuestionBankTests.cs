@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.3.0", bank.BankVersion);
-        Assert.Equal(45, bank.Questions.Count);
+        Assert.Equal("1.4.0", bank.BankVersion);
+        Assert.Equal(48, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(17, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(6, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(10, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(18, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(7, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(11, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
@@ -37,6 +37,20 @@ public sealed class QuestionBankTests
             .ToList();
 
         var selected = SessionPlanner.Select(linqWarmup, [], 5, new Random(12));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void InterfacesWarmupHasEnoughDistinctCardsForAFocusedRound()
+    {
+        var bank = LoadBank();
+        var interfacesWarmup = bank.Questions
+            .Where(question => question.TopicId == "interfaces" && question.Difficulty == "easy")
+            .ToList();
+
+        var selected = SessionPlanner.Select(interfacesWarmup, [], 5, new Random(12));
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());

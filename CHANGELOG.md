@@ -24,3 +24,4 @@
 - Increased phone text sizes across prompts, answer choices, hints, feedback, and the session picker; added a mobile typography check.
 - Serialized scratchpad autosaves so rapid edits cannot finish out of order, and save the current draft before signing out.
 - Expanded the offline LINQ question family with four reference-checked variants, giving LINQ warm-up a full five-card focused round.
+- Added three foundational interface cards, bringing that topic's warm-up pool to a full five-card round with output prediction, filling, and bug fixing.
