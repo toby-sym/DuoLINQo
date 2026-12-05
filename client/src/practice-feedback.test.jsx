@@ -95,6 +95,8 @@ describe('the practice feedback loop', () => {
 
       await user.click(within(missDetails).getByRole('button', { name: /Try a fresh variation/ }))
       expect(await screen.findByRole('heading', { name: 'Keep ready values' })).toBeTruthy()
+      expect(document.querySelector('.session-counter').textContent).toContain('QUESTION')
+      expect(document.querySelector('.session-counter').textContent).not.toContain('QUESTIONS')
       expect(fetchMock.mock.calls.some(([path, options]) => path === '/api/practice-attempts/recent-miss/retry' && options?.method === 'POST')).toBe(true)
     } finally {
       vi.unstubAllGlobals()

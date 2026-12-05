@@ -500,7 +500,7 @@ function App() {
         <main className="session-layout">
           <div className="session-topline">
             <button className="back-button" onClick={pauseRound}><span>←</span> Pause this round</button>
-            <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>QUESTIONS</small></div>
+            <div className="session-counter"><span>{String(session.position).padStart(2, '0')}</span><i>/</i>{String(session.total).padStart(2, '0')} <small>{session.total === 1 ? 'QUESTION' : 'QUESTIONS'}</small></div>
           </div>
           <div
             className="progress-track"
