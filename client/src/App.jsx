@@ -421,9 +421,9 @@ function App() {
             )}
 
             <div className="hint-area">
-              {hints.length > 0 && <div className="hint-list">{hints.map((hint, index) => <p key={`${current.id}-${index}`}><span>HINT {index + 1}</span>{hint}</p>)}</div>}
-              {!current.hasResponse && current.hintsUsed < current.hintsAvailable && (
-                <button className="hint-button" onClick={revealHint} disabled={busy}><span>✧</span> {hints.length ? 'Another hint' : 'Get a hint'} <small>{current.hintsAvailable - current.hintsUsed} left</small></button>
+              {hints.length > 0 && <div className="hint-list" role="status" aria-live="polite">{hints.map((hint, index) => <p key={`${current.id}-${index}`}><span>HINT {index + 1}</span>{hint}</p>)}</div>}
+              {!current.hasResponse && hints.length < current.hintsAvailable && (
+                <button className="hint-button" onClick={revealHint} disabled={busy}><span>✧</span> {hints.length ? 'Another hint' : 'Get a hint'} <small>{current.hintsAvailable - hints.length} left</small></button>
               )}
             </div>
 

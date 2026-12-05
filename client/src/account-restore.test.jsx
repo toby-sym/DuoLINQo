@@ -108,4 +108,44 @@ describe('account restoration', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it('updates the hint count, announces each hint, and stops when hints run out', async () => {
+    let hintCalls = 0
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
+        id: 'hint-session', difficulty: 'easy', topicIds: ['linq'], position: 1, total: 1, completed: false,
+        currentQuestion: {
+          id: 'hint-question', topicId: 'linq', topicName: 'LINQ', difficulty: 'easy', type: 'fill-blank',
+          title: 'Hints have a count', prompt: 'Choose the filter.', code: 'source.Where(...)',
+          options: [{ id: 'a', text: 'Where' }, { id: 'b', text: 'Select' }, { id: 'c', text: 'Count' }],
+          hintsAvailable: 2, hintsUsed: 0, hintsRevealed: [], hasResponse: false, feedback: null,
+        },
+      } }))
+      if (path === '/api/sessions/hint-session/hint') {
+        hintCalls += 1
+        return Promise.resolve(response({
+          hint: hintCalls === 1 ? 'Keep values that pass the condition.' : 'Where keeps matching values.',
+          remaining: 2 - hintCalls,
+        }))
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const user = userEvent.setup()
+      const firstButton = await screen.findByRole('button', { name: /Get a hint.*2 left/ })
+      await user.click(firstButton)
+      expect((await screen.findByRole('status')).textContent).toContain('Keep values that pass the condition.')
+      await user.click(screen.getByRole('button', { name: /Another hint.*1 left/ }))
+      expect((await screen.findByRole('status')).textContent).toContain('Where keeps matching values.')
+      expect(screen.queryByRole('button', { name: /Get a hint|Another hint/ })).toBeNull()
+      expect(hintCalls).toBe(2)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
