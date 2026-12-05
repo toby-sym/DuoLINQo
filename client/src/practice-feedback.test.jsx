@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -144,6 +144,96 @@ describe('the practice feedback loop', () => {
       expect(screen.queryByText(hint)).toBeNull()
       expect(fetchMock.mock.calls.some(([path]) => path === '/api/sessions/learning-session/retry')).toBe(true)
       await waitFor(() => expect(document.activeElement).toBe(nextHeading))
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('keeps open-code attempts ungraded until the learner reviews the reference', async () => {
+    const submittedCode = 'static int SumAbove(IEnumerable<int> values, int minimum) => values.Where(value => value > minimum).Sum();'
+    const question = {
+      id: 'open-method',
+      topicId: 'methods',
+      topicName: 'Methods & collections',
+      difficulty: 'easy',
+      type: 'write-method',
+      title: 'Sum the qualifying values',
+      prompt: 'Write a method that returns values strictly above a minimum.',
+      code: 'static int SumAbove(IEnumerable<int> values, int minimum)',
+      options: [],
+      hintsAvailable: 1,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      draft: null,
+      hasResponse: false,
+      feedback: null,
+    }
+    const initialSession = { ...practiceSession(question), id: 'open-code-session', topicIds: ['methods'], total: 1 }
+    const feedback = {
+      correct: null,
+      openResponse: true,
+      reviewed: false,
+      canRetry: false,
+      explanation: 'Filter with a strict comparison, then sum the matching values.',
+      referenceSolution: submittedCode,
+      reviewCriteria: ['Uses a strict greater-than comparison.', 'Returns zero when no values match.'],
+      submittedCode,
+    }
+    const submittedSession = {
+      ...initialSession,
+      currentQuestion: { ...question, hasResponse: true, feedback },
+    }
+    const reviewedSession = {
+      ...submittedSession,
+      currentQuestion: { ...submittedSession.currentQuestion, feedback: { ...feedback, reviewed: true } },
+    }
+    const completedSession = { ...reviewedSession, completed: true }
+    let progressReads = 0
+    const fetchMock = vi.fn((path, options = {}) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') {
+        progressReads += 1
+        return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: progressReads > 1 ? 1 : 0, completedSessions: progressReads > 1 ? 1 : 0 }))
+      }
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: initialSession }))
+      if (path === '/api/sessions/open-code-session/code') {
+        expect(JSON.parse(options.body).code).toBe(submittedCode)
+        return Promise.resolve(response({ openResponse: true, codingExecutionEnabled: false, session: submittedSession }))
+      }
+      if (path === '/api/sessions/open-code-session/review') return Promise.resolve(response({ reviewed: true, session: reviewedSession }))
+      if (path === '/api/sessions/open-code-session/advance') return Promise.resolve(response({}))
+      if (path === '/api/sessions/open-code-session') return Promise.resolve(response(completedSession))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const user = userEvent.setup()
+      expect(await screen.findByText(/The pool is small: 1 curated card is available/)).toBeTruthy()
+      const editor = await screen.findByRole('textbox', { name: 'Your C# method attempt' })
+      expect(editor.disabled).toBe(false)
+      fireEvent.change(editor, { target: { value: submittedCode } })
+      await user.click(screen.getByRole('button', { name: /Save my attempt & compare/ }))
+
+      const feedbackCard = await screen.findByRole('region', { name: 'Answer feedback' })
+      expect(feedbackCard.textContent).toContain('This response is for practice, not a score.')
+      expect(feedbackCard.textContent).toContain('Filter with a strict comparison')
+      expect(feedbackCard.textContent).toContain('Uses a strict greater-than comparison.')
+      expect(feedbackCard.textContent).toContain(submittedCode)
+      expect(screen.getByRole('textbox', { name: 'Your C# method attempt' }).disabled).toBe(true)
+      expect(progressReads).toBe(1)
+      expect(fetchMock.mock.calls.some(([path]) => /\/(run|execute)$/.test(path))).toBe(false)
+
+      await user.click(screen.getByRole('button', { name: /I reviewed the approach/ }))
+      expect(await screen.findByRole('button', { name: /Finish this round/ })).toBeTruthy()
+      expect(progressReads).toBe(1)
+      await user.click(screen.getByRole('button', { name: /Finish this round/ }))
+
+      expect(await screen.findByRole('heading', { name: /One more thing/ })).toBeTruthy()
+      expect(screen.getByText('code approaches reviewed').previousElementSibling.textContent).toBe('1')
+      expect(screen.getByText('questions solved').previousElementSibling.textContent).toBe('0')
+      expect(progressReads).toBe(2)
     } finally {
       vi.unstubAllGlobals()
     }

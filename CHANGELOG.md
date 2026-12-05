@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Covered the open-code submit, compare, review, and progress path in the learner-flow tests.
+
 - Labeled the error and retry toast dismiss controls for screen readers.
 
 - Added an equal-to-minimum case to verify the strict threshold in the LINQ sum question.
