@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -72,6 +72,62 @@ describe('custom session picker', () => {
       expect(await screen.findByRole('heading', { name: 'A focused warm-up' })).toBeTruthy()
       expect(fetchMock.mock.calls.some(([path]) => path === '/api/sessions')).toBe(true)
     } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('starts Surprise Me with the uniformly sampled topic pair and challenge level', async () => {
+    let surpriseRequest
+    const fetchMock = vi.fn((path, options = {}) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: null }))
+      if (path === '/api/sessions') {
+        surpriseRequest = JSON.parse(options.body)
+        return Promise.resolve(response({
+          resumed: false,
+          sparse: false,
+          session: {
+            id: 'surprise-session',
+            difficulty: 'hard',
+            topicIds: ['interfaces', 'methods'],
+            position: 1,
+            total: 5,
+            completed: false,
+            currentQuestion: {
+              id: 'surprise-question',
+              topicId: 'interfaces',
+              topicName: 'Interfaces',
+              difficulty: 'hard',
+              type: 'predict-output',
+              title: 'A surprise challenge',
+              prompt: 'What does this implementation return?',
+              code: 'return value;',
+              options: [{ id: 'one', text: '1' }, { id: 'two', text: '2' }],
+              hintsAvailable: 0,
+              hintsUsed: 0,
+              hintsRevealed: [],
+              hasResponse: false,
+              feedback: null,
+            },
+          },
+        }, 201))
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const randomValues = [0.9, 0.1, 0.9, 0.9]
+    const randomSpy = vi.spyOn(Math, 'random').mockImplementation(() => randomValues.shift() ?? 0.5)
+
+    try {
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: /Surprise me/ }))
+
+      await waitFor(() => expect(surpriseRequest).toEqual({ topicIds: ['interfaces', 'methods'], difficulty: 'hard' }))
+      expect(randomSpy).toHaveBeenCalledTimes(4)
+    } finally {
+      randomSpy.mockRestore()
       vi.unstubAllGlobals()
     }
   })

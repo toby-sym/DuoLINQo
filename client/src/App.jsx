@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nextOptionIndex } from './option-keyboard.js'
 import { createDraftSaveQueue } from './draft-save-queue.js'
+import { chooseRandomTopics } from './random-topics.js'
 
 const TOPICS = [
   { id: 'linq', name: 'LINQ', icon: '↗', tone: 'mint', description: 'Query and shape sequences' },
@@ -219,8 +220,7 @@ function App() {
   }
 
   async function surpriseMe() {
-    const shuffled = [...TOPICS].sort(() => Math.random() - 0.5)
-    const choice = shuffled.slice(0, 2).map((topic) => topic.id)
+    const choice = chooseRandomTopics(TOPICS, 2).map((topic) => topic.id)
     const level = LEVELS[Math.floor(Math.random() * LEVELS.length)].id
     await startSet(choice, level)
   }
