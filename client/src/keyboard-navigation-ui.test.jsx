@@ -1,0 +1,73 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import App from './App.jsx'
+
+const response = (data) => ({ ok: true, status: 200, json: async () => data })
+
+describe('answer keyboard navigation in the practice UI', () => {
+  it('moves focus and selection with arrows, Home, and End', async () => {
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ solvedCards: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: {
+        id: 'keyboard-session',
+        difficulty: 'easy',
+        topicIds: ['linq'],
+        position: 1,
+        total: 1,
+        completed: false,
+        currentQuestion: {
+          id: 'keyboard-question',
+          topicId: 'linq',
+          topicName: 'LINQ',
+          difficulty: 'easy',
+          type: 'fill-blank',
+          title: 'Navigate choices with keys',
+          prompt: 'Choose the filtering operator.',
+          code: 'values.Where(...)',
+          options: [
+            { id: 'where', text: 'Where' },
+            { id: 'select', text: 'Select' },
+            { id: 'count', text: 'Count' },
+          ],
+          hintsAvailable: 0,
+          hintsUsed: 0,
+          hintsRevealed: [],
+          hasResponse: false,
+          feedback: null,
+        },
+      } }))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const user = userEvent.setup()
+      const first = await screen.findByRole('radio', { name: /Where/ })
+      const second = screen.getByRole('radio', { name: /Select/ })
+      const third = screen.getByRole('radio', { name: /Count/ })
+
+      first.focus()
+      await user.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(second)
+      expect(second.getAttribute('aria-checked')).toBe('true')
+
+      await user.keyboard('{End}')
+      expect(document.activeElement).toBe(third)
+      expect(third.getAttribute('aria-checked')).toBe('true')
+
+      await user.keyboard('{Home}')
+      expect(document.activeElement).toBe(first)
+      expect(first.getAttribute('aria-checked')).toBe('true')
+
+      await user.keyboard('{ArrowUp}')
+      expect(document.activeElement).toBe(third)
+      expect(third.getAttribute('aria-checked')).toBe('true')
+      expect(fetchMock.mock.calls.some(([path]) => path.includes('/answer'))).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})

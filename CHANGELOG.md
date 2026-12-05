@@ -38,3 +38,4 @@
 - Extended the production-image smoke check to resume a signed-in learner's hinted round after an app restart and confirm attempts stay private between accounts.
 - Clarified custom session selection with a selectable Mixed level and guidance when no topics are selected.
 - Enlarged core phone controls to a 44px minimum tap area and added checks for control height and close-button width.
+- Added rendered practice coverage for arrow, Home, and End keyboard navigation in the answer radio group.
