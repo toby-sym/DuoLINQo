@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.9",
+  "bankVersion": "1.14.11",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2684,9 +2684,9 @@
         "count",
         "predicate"
       ],
-      "title": "Count orders that are ready",
-      "prompt": "Choose the operator that returns an integer count of orders where IsReady is true.",
-      "code": "int readyCount = orders.___(order => order.IsReady);",
+      "title": "Apply a predicate to orders",
+      "prompt": "Which LINQ operator completes the assignment to readyTotal?",
+      "code": "int readyTotal = orders.___(order => order.IsReady);",
       "options": [
         {
           "id": "a",
@@ -2704,7 +2704,7 @@
       "correctOptionId": "b",
       "hints": [
         "The result is how many orders match, not a yes-or-no value or a new sequence.",
-        "Choose the predicate operator that returns an integer count."
+        "The lambda is a predicate that tests each order's IsReady property."
       ],
       "explanation": "Count(predicate) returns the number of elements that pass the condition. Any returns a bool, while Select produces a sequence.",
       "referenceSolution": "Use orders.Count(order => order.IsReady)."
@@ -2965,6 +2965,81 @@
       ],
       "explanation": "TryAdd attempts an insertion only when the key is new and returns false for an existing key, leaving Mia's score at 7. Add would throw for a duplicate key, while the indexer overwrites it.",
       "referenceSolution": "Use `scores.TryAdd(\"Mia\", 10);`."
+    },
+    {
+      "id": "foundations-medium-predict-null-fallback",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "foundations-null-coalescing",
+      "tags": [
+        "foundations",
+        "null",
+        "null-coalescing",
+        "string"
+      ],
+      "title": "Use a null fallback",
+      "prompt": "What text is printed when nickname is null?",
+      "code": "string? nickname = null;\nvar label = nickname ?? \"Guest\";\nConsole.WriteLine(label);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guest"
+        },
+        {
+          "id": "b",
+          "text": "A null reference error"
+        },
+        {
+          "id": "c",
+          "text": "An empty line"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The left side of the expression is null in this example.",
+        "Check when the right side of a null-coalescing expression is used."
+      ],
+      "explanation": "The ?? operator keeps its left value when that value is not null. Since nickname is null here, it supplies the right side, Guest.",
+      "referenceSolution": "The output is Guest."
+    },
+    {
+      "id": "foundations-medium-fix-null-fallback",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "foundations-null-coalescing",
+      "tags": [
+        "foundations",
+        "null",
+        "null-coalescing",
+        "string",
+        "null-reference"
+      ],
+      "title": "Guard a nullable name",
+      "prompt": "This label should use Guest when name is null, but the code dereferences name first. Which edit prevents the exception and supplies the fallback?",
+      "code": "string? name = null;\nConsole.WriteLine(name.Length == 0 ? \"Guest\" : name);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Console.WriteLine(name ?? \"Guest\");"
+        },
+        {
+          "id": "b",
+          "text": "Console.WriteLine(name!.Length == 0 ? \"Guest\" : name);"
+        },
+        {
+          "id": "c",
+          "text": "Console.WriteLine(name ??= string.Empty);"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Decide what to display before reading a member from name.",
+        "A null-coalescing expression can provide a value when its left side is null."
+      ],
+      "explanation": "The member access name.Length throws when name is null. The ?? operator returns its right side only for a null left value, so the corrected expression safely prints Guest.",
+      "referenceSolution": "Use `Console.WriteLine(name ?? \"Guest\");`."
     }
   ]
 }

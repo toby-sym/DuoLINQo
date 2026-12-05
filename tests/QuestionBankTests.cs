@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.9", bank.BankVersion);
-        Assert.Equal(78, bank.Questions.Count);
+        Assert.Equal("1.14.11", bank.BankVersion);
+        Assert.Equal(80, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(14, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(34, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(35, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(12, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(18, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(19, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -201,6 +201,7 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
     }
 
     [Theory]
@@ -818,6 +819,23 @@ public sealed class QuestionBankTests
         Assert.Equal(7, scores["Mia"]);
         Assert.True(scores.TryAdd("Noah", 5));
         Assert.Equal(5, scores["Noah"]);
+    }
+
+    [Fact]
+    public void FoundationsNullCoalescingReferenceHandlesNullAndExistingValues()
+    {
+        var bank = LoadBank();
+        var predict = bank.Questions.Single(item => item.Id == "foundations-medium-predict-null-fallback");
+        var fix = bank.Questions.Single(item => item.Id == "foundations-medium-fix-null-fallback");
+        string? missing = null;
+        string? existing = "Ada";
+
+        Assert.Equal("a", predict.CorrectOptionId);
+        Assert.Equal("Guest", CorrectOptionText(predict));
+        Assert.Equal("a", fix.CorrectOptionId);
+        Assert.Contains("name ??", CorrectOptionText(fix));
+        Assert.Equal("Guest", missing ?? "Guest");
+        Assert.Equal("Ada", existing ?? "Guest");
     }
 
     [Fact]

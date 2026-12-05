@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.9')
-    expect(bank.questions).toHaveLength(78)
+    expect(bank.bankVersion).toBe('1.14.11')
+    expect(bank.questions).toHaveLength(80)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -87,6 +87,31 @@ describe('tagged question bank', () => {
     expect(overwrite.options.find((option) => option.id === overwrite.correctOptionId).text).toContain('TryAdd')
   })
 
+  it('teaches null-coalescing as a fallback for nullable names', () => {
+    const predict = bank.questions.find((item) => item.id === 'foundations-medium-predict-null-fallback')
+    const fix = bank.questions.find((item) => item.id === 'foundations-medium-fix-null-fallback')
+    expect(predict.type).toBe('predict-output')
+    expect(predict.variantFamily).toBe('foundations-null-coalescing')
+    expect(predict.options.find((option) => option.id === predict.correctOptionId).text).toBe('Guest')
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(predict.variantFamily)
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toContain('?? "Guest"')
+  })
+
+  it('rejects a hint that repeats the correct option case-insensitively', () => {
+    const answerLeak = JSON.parse(JSON.stringify(bank))
+    const question = answerLeak.questions.find((item) => item.id === 'linq-easy-fill-count-predicate')
+    question.hints[1] = 'Choose COUNT for this result.'
+    expect(validateQuestionBank(answerLeak).some((error) => error.includes('a hint repeats the correct choice'))).toBe(true)
+  })
+
+  it('keeps the LINQ predicate hint from repeating its answer word', () => {
+    const question = bank.questions.find((item) => item.id === 'linq-easy-fill-count-predicate')
+    expect(question.title).not.toMatch(/\bCount\b/i)
+    expect(question.prompt).not.toMatch(/\bCount\b/i)
+    expect(question.hints.every((hint) => !/\bCount\b/i.test(hint))).toBe(true)
+  })
+
   it('keeps audited hints from revealing the correct choice before submission', () => {
     const questionIds = [
       'interfaces-medium-fill-output',
@@ -97,6 +122,9 @@ describe('tagged question bank', () => {
       'interfaces-easy-fix-multiple-contracts',
       'methods-medium-predict-try-add-existing',
       'methods-medium-fix-try-add-overwrite',
+      'linq-easy-fill-count-predicate',
+      'foundations-medium-predict-null-fallback',
+      'foundations-medium-fix-null-fallback',
     ]
     for (const id of questionIds) {
       const question = bank.questions.find((item) => item.id === id)
