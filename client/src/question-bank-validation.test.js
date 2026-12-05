@@ -10,14 +10,15 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and covers four question styles at each topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.9.0')
-    expect(bank.questions).toHaveLength(58)
+    expect(bank.bankVersion).toBe('1.10.0')
+    expect(bank.questions).toHaveLength(59)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(2)
       }
     }
     expect(bank.questions.filter((question) => question.topicId === 'methods' && question.difficulty === 'medium')).toHaveLength(5)
+    expect(bank.questions.filter((question) => question.topicId === 'foundations' && question.difficulty === 'medium')).toHaveLength(5)
   })
 
   it('rejects duplicate ids and option wording that can make a choice ambiguous', () => {

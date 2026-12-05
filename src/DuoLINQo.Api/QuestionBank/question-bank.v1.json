@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.9.0",
+  "bankVersion": "1.10.0",
   "schemaVersion": 1,
   "topics": [
     {
@@ -878,6 +878,43 @@
       ],
       "explanation": "RemoveAll applies the predicate as one collection operation and avoids mutating the list through an active foreach enumerator.",
       "referenceSolution": "tasks.RemoveAll(task => task.IsDone);"
+    },
+    {
+      "id": "foundations-medium-predict-safe-removal",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "safe-list-removal",
+      "tags": [
+        "foundations",
+        "lists",
+        "mutation",
+        "deferred-execution"
+      ],
+      "title": "Remove a snapshot of matches",
+      "prompt": "What does the final line print?",
+      "code": "var values = new List<int> { 1, 2, 2, 3 };\nvar matches = values.Where(value => value == 2).ToList();\nforeach (var match in matches)\n    values.Remove(match);\nConsole.WriteLine(string.Join(\", \", values));",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 3"
+        },
+        {
+          "id": "b",
+          "text": "1, 2, 3"
+        },
+        {
+          "id": "c",
+          "text": "1, 2, 2, 3"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "ToList evaluates the filtered query before the foreach starts.",
+        "The snapshot contains both 2s, so removing each leaves 1 and 3."
+      ],
+      "explanation": "Where is deferred, but ToList materializes its matching values first. The loop removes both snapshot values from the original list safely.",
+      "referenceSolution": "The output is 1, 3."
     },
     {
       "id": "foundations-medium-write-safe-average",

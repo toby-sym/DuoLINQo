@@ -303,7 +303,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
         const string password = "PracticePass2026";
         var client = factory.CreateClient();
         var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
-        var availableQuestions = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "medium").ToList();
+        var availableQuestions = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "hard").ToList();
         Assert.InRange(availableQuestions.Count, 1, 4);
 
         try
@@ -313,7 +313,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             var start = await client.PostAsJsonAsync("/api/sessions", new
             {
                 topicIds = new[] { "foundations" },
-                difficulty = "medium"
+                difficulty = "hard"
             });
             Assert.Equal(HttpStatusCode.Created, start.StatusCode);
             using var startJson = JsonDocument.Parse(await start.Content.ReadAsStringAsync());
@@ -328,7 +328,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
                 var current = liveSession.GetProperty("currentQuestion");
                 var question = bank.Questions.Single(item => item.Id == current.GetProperty("id").GetString());
                 Assert.Equal("foundations", question.TopicId);
-                Assert.Equal("medium", question.Difficulty);
+                Assert.Equal("hard", question.Difficulty);
 
                 if (question.Type == "write-method")
                 {
