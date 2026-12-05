@@ -205,6 +205,13 @@ describe('accessible text contrast', () => {
     expect(failures).toEqual([])
   })
 
+  it('wraps prompt and reference code inside phone-width cards', () => {
+    for (const selector of ['.code-block', '.reference-code']) {
+      expect(declarationValue(mobileRules, selector, 'white-space')).toBe('pre-wrap')
+      expect(declarationValue(mobileRules, selector, 'overflow-wrap')).toBe('anywhere')
+    }
+  })
+
   it('gives the desktop code editor readable text and room for a method body', () => {
     const font = declarationValue(desktopRules, '.code-workspace textarea', 'font')
     const fontSize = Number.parseFloat(font || '')

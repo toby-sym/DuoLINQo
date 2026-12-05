@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Wrapped long prompt and reference code on phone layouts so signatures stay visible.
+
 - Enlarged the method scratchpad on desktop so code is easier to read and more lines fit while writing.
 
 - Enlarged prompt and reference code on phone layouts from 11px to 12px.

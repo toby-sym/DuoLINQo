@@ -323,6 +323,7 @@ a { color: inherit; }
   .question-card h1 { font-size: 23px; letter-spacing: -.7px; }
   .question-prompt { font-size: 14px; }
   .code-block { padding: 13px 11px; font-size: 12px; }
+  .code-block, .reference-code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .topic-chip, .difficulty-chip { font-size: 10px; }
   .kind-label { max-width: 105px; text-align: right; font-size: 10px; }
   .session-counter small { font-size: 10px; }
