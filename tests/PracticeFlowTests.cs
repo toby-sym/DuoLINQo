@@ -303,7 +303,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
         const string password = "PracticePass2026";
         var client = factory.CreateClient();
         var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
-        var availableQuestions = bank.Questions.Where(question => question.TopicId == "interfaces" && question.Difficulty == "easy").ToList();
+        var availableQuestions = bank.Questions.Where(question => question.TopicId == "methods" && question.Difficulty == "easy").ToList();
         Assert.InRange(availableQuestions.Count, 1, 4);
 
         try
@@ -312,7 +312,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
             var start = await client.PostAsJsonAsync("/api/sessions", new
             {
-                topicIds = new[] { "interfaces" },
+                topicIds = new[] { "methods" },
                 difficulty = "easy"
             });
             Assert.Equal(HttpStatusCode.Created, start.StatusCode);
