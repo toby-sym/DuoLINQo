@@ -365,6 +365,20 @@ a { color: inherit; }
   .complete-summary b { font-size: 20px; }
   .complete-summary span { font-size: 10px; line-height: 1.35; }
   .toast { right: 13px; bottom: 13px; }
+  .primary-button,
+  .secondary-button,
+  .review-button,
+  .option-card,
+  .hint-button,
+  .back-button,
+  .signout-button,
+  .auth-tabs button,
+  .text-button,
+  .picker-topics label,
+  .level-picker label,
+  .picker-title button,
+  .toast button { min-height: 44px; }
+  .picker-title button, .toast button { min-width: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

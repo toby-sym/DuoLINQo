@@ -37,3 +37,4 @@
 - Added a learner-flow UI test for hint-first practice, explanatory miss feedback, fresh concept retries, and focus moving to the new question.
 - Extended the production-image smoke check to resume a signed-in learner's hinted round after an app restart and confirm attempts stay private between accounts.
 - Clarified custom session selection with a selectable Mixed level and guidance when no topics are selected.
+- Enlarged core phone controls to a 44px minimum tap area and added checks for control height and close-button width.

@@ -158,6 +158,22 @@ const mobileReadableFontSizes = [
   ['.stat-description small', 10],
 ]
 
+const mobileTouchTargets = [
+  '.primary-button',
+  '.secondary-button',
+  '.review-button',
+  '.option-card',
+  '.hint-button',
+  '.back-button',
+  '.signout-button',
+  '.auth-tabs button',
+  '.text-button',
+  '.picker-topics label',
+  '.level-picker label',
+  '.picker-title button',
+  '.toast button',
+]
+
 describe('accessible text contrast', () => {
   it('keeps key labels, instructions, feedback, and controls at WCAG AA contrast', () => {
     const failures = []
@@ -184,6 +200,26 @@ describe('accessible text contrast', () => {
         failures.push(`${selector}: ${value || 'missing'} (needs at least ${minimum}px)`)
       }
     }
+    expect(failures).toEqual([])
+  })
+
+  it('keeps core phone controls at least 44 pixels tall', () => {
+    const failures = []
+    for (const selector of mobileTouchTargets) {
+      const value = declarationValue(mobileRules, selector, 'min-height')
+      const size = Number.parseFloat(value || '')
+      if (!value?.endsWith('px') || Number.isNaN(size) || size < 44) {
+        failures.push(`${selector}: ${value || 'missing'} (needs at least 44px)`)
+      }
+    }
+    expect(failures).toEqual([])
+  })
+
+  it('gives compact close controls a 44 pixel phone tap width', () => {
+    const failures = ['.picker-title button', '.toast button'].filter((selector) => {
+      const value = declarationValue(mobileRules, selector, 'min-width')
+      return !value?.endsWith('px') || Number.parseFloat(value) < 44
+    })
     expect(failures).toEqual([])
   })
 })
