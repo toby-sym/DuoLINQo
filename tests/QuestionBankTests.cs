@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.30", bank.BankVersion);
-        Assert.Equal(112, bank.Questions.Count);
+        Assert.Equal("1.14.31", bank.BankVersion);
+        Assert.Equal(114, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(25, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(26, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(40, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(21, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(26, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(27, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -661,7 +661,7 @@ public sealed class QuestionBankTests
         var stretch = bank.Questions
             .Where(question => question.TopicId == "interfaces" && question.Difficulty == "hard")
             .ToList();
-        Assert.Equal(7, stretch.Count);
+        Assert.Equal(4, stretch.Select(question => question.VariantFamily).Distinct().Count());
         var selections = Enumerable.Range(0, 32)
             .Select(seed => SessionPlanner.Select(stretch, [], 5, new Random(seed)))
             .ToList();
@@ -669,10 +669,31 @@ public sealed class QuestionBankTests
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
         Assert.True(selections.SelectMany(selected => selected).Select(question => question.Id).Distinct().Count() > 5);
+    }
+
+    [Fact]
+    public void InterfacesHardInheritedContractReferenceImplementsBothMembers()
+    {
+        var bank = LoadBank();
+        var write = bank.Questions.Single(item => item.Id == "interfaces-hard-write-derived-contract-members");
+        var fix = bank.Questions.Single(item => item.Id == "interfaces-hard-fix-inherited-contract-member");
+
+        Assert.Equal("interface-inherited-contract", write.VariantFamily);
+        Assert.Equal(write.VariantFamily, fix.VariantFamily);
+        Assert.Equal("write-method", write.Type);
+        Assert.Equal("fix-bug", fix.Type);
+        Assert.Equal("public string Read() => message;", CorrectOptionText(fix));
+
+        IResettableTextSourceContract source = new MemoryTextSourceContract();
+        Assert.Equal("ready", write.ReferenceCases[0].Expected);
+        Assert.Equal(write.ReferenceCases[0].Expected, source.Read());
+        source.Reset();
+        Assert.Equal("\"\"", write.ReferenceCases[1].Expected);
+        Assert.Equal(string.Empty, source.Read());
     }
 
     [Fact]
@@ -1443,6 +1464,25 @@ public sealed class QuestionBankTests
         for (var i = 1; i < scores.Count; i++)
             if (scores[i] > scores[bestIndex]) bestIndex = i;
         return bestIndex;
+    }
+
+    private interface ITextSourceContract
+    {
+        string Read();
+    }
+
+    private interface IResettableTextSourceContract : ITextSourceContract
+    {
+        void Reset();
+    }
+
+    private sealed class MemoryTextSourceContract : IResettableTextSourceContract
+    {
+        private string message = "ready";
+
+        public string Read() => message;
+
+        public void Reset() => message = "";
     }
 
     private static bool IsPositiveInteger(string raw) =>

@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.30",
+  "bankVersion": "1.14.31",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4310,6 +4310,82 @@
       ],
       "explanation": "The current comparison replaces the saved position when scores are equal. Requiring a strictly larger score keeps the first index with the maximum.",
       "referenceSolution": "Use scores[i] > scores[bestIndex]. The equality case then leaves the earlier index in place."
+    },
+    {
+      "id": "interfaces-hard-write-derived-contract-members",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "interface-inherited-contract",
+      "tags": [
+        "interfaces",
+        "inheritance",
+        "contracts",
+        "methods"
+      ],
+      "title": "Implement inherited interface members",
+      "prompt": "Implement MemoryTextSource so it satisfies IResettableTextSource, returns its current message, and clears it when Reset is called.",
+      "code": "interface ITextSource { string Read(); }\ninterface IResettableTextSource : ITextSource { void Reset(); }\nsealed class MemoryTextSource : IResettableTextSource\n{\n    private string message = \"ready\";\n    // Implement the required members.\n}",
+      "hints": [
+        "A class that implements a derived interface must satisfy its own declaration and the inherited contract.",
+        "The stored value should remain available through one member and become empty after the other member runs."
+      ],
+      "explanation": "IResettableTextSource inherits Read from ITextSource and adds Reset. The class must implement both operations, and Reset clears the stored message.",
+      "referenceSolution": "public string Read() => message;\npublic void Reset() => message = \"\";",
+      "reviewCriteria": [
+        "Implements the inherited Read member with the required return type.",
+        "Returns the stored message.",
+        "Reset changes the stored message to an empty string."
+      ],
+      "referenceCases": [
+        {
+          "name": "initial message",
+          "input": "new MemoryTextSource().Read()",
+          "expected": "ready"
+        },
+        {
+          "name": "message after reset",
+          "input": "var source = new MemoryTextSource(); source.Reset(); source.Read()",
+          "expected": "\"\""
+        }
+      ]
+    },
+    {
+      "id": "interfaces-hard-fix-inherited-contract-member",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "interface-inherited-contract",
+      "tags": [
+        "interfaces",
+        "inheritance",
+        "contracts",
+        "methods"
+      ],
+      "title": "Implement an inherited contract member",
+      "prompt": "This class fails to compile because it omits a member inherited by IResettableTextSource. Which method supplies that missing contract?",
+      "code": "interface ITextSource { string Read(); }\ninterface IResettableTextSource : ITextSource { void Reset(); }\nsealed class MemoryTextSource : IResettableTextSource\n{\n    private string message = \"ready\";\n    public void Reset() => message = \"\";\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "public string Read() => message;"
+        },
+        {
+          "id": "b",
+          "text": "public void Read() { }"
+        },
+        {
+          "id": "c",
+          "text": "public string Read { get; }"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A derived interface carries obligations from its parent, even if it declares only one new member.",
+        "Match the missing operation's return type and parameter list to the parent contract."
+      ],
+      "explanation": "IResettableTextSource inherits the Read method from ITextSource. The class must implement that method with the required string signature; Reset alone does not complete the inherited contract.",
+      "referenceSolution": "public string Read() => message;"
     }
   ]
 }

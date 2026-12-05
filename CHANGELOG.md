@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added hard interface practice for inherited members, with reference coverage for reading and resetting a stored message.
+
 - Added hard methods practice for preserving the first index of a tied maximum, with negative-score and empty-list references.
 
 - Added hard LINQ ordering practice that distinguishes a secondary key from replacing the primary sort.

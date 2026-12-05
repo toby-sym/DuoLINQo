@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.30')
-    expect(bank.questions).toHaveLength(112)
+    expect(bank.bankVersion).toBe('1.14.31')
+    expect(bank.questions).toHaveLength(114)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -326,6 +326,23 @@ describe('tagged question bank', () => {
     expect(property.hints[0]).toContain('interface-typed variable')
     expect(reset.hints[1]).toContain('visible to callers')
     expect(explicit.hints[1]).toContain('compile-time type')
+  })
+
+  it('covers inherited members on hard interface contracts', () => {
+    const write = bank.questions.find((item) => item.id === 'interfaces-hard-write-derived-contract-members')
+    const fix = bank.questions.find((item) => item.id === 'interfaces-hard-fix-inherited-contract-member')
+
+    expect(write.type).toBe('write-method')
+    expect(write.variantFamily).toBe('interface-inherited-contract')
+    expect(write.referenceCases.map((item) => item.expected)).toEqual(['ready', '""'])
+    expect(write.referenceSolution).toContain('public string Read() => message;')
+    expect(write.referenceSolution).toContain('public void Reset() => message = ""')
+
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(write.variantFamily)
+    expect(fix.code).toContain('IResettableTextSource : ITextSource')
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toBe('public string Read() => message;')
+    expect(fix.hints.join(' ')).not.toMatch(/\b(?:public|string|Read|message)\b/i)
   })
 
   it('covers hard generic comparison constraints with a pair of styles', () => {
