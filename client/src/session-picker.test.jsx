@@ -58,10 +58,14 @@ describe('custom session picker', () => {
       await user.click(makeOwnButton)
       expect(makeOwnButton.getAttribute('aria-expanded')).toBe('true')
       expect(picker.hidden).toBe(false)
+      const topicGroup = screen.getByRole('group', { name: 'TOPICS' })
+      expect(topicGroup).toBeTruthy()
+      expect(topicGroup.contains(screen.getByRole('checkbox', { name: /LINQ/ }))).toBe(true)
 
       await user.click(screen.getByRole('button', { name: 'Close session picker' }))
       expect(makeOwnButton.getAttribute('aria-expanded')).toBe('false')
       expect(picker.hidden).toBe(true)
+      expect(document.activeElement).toBe(makeOwnButton)
       await user.click(makeOwnButton)
 
       const mixedLevel = screen.getByRole('radio', { name: /Mixed/ })

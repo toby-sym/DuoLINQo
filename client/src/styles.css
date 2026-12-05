@@ -124,6 +124,8 @@ a { color: inherit; }
 .picker-title { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
 .picker-title button { border: 0; background: transparent; color: var(--readable-muted); font-size: 22px; cursor: pointer; }
 .picker-panel > p { margin: 7px 0 15px; color: var(--readable-muted); font-size: 10px; line-height: 1.55; }
+.topic-picker { min-width: 0; padding: 0; margin: 0; border: 0; }
+.topic-picker legend { margin-bottom: 4px; color: var(--readable-muted); font-size: 8px; font-weight: 850; letter-spacing: 1px; }
 .picker-topics { display: flex; flex-wrap: wrap; gap: 7px; }
 .picker-topics label { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #e4e8e1; border-radius: 8px; background: white; color: #697773; font-size: 10px; cursor: pointer; }
 .picker-topics label.checked { border-color: #8fc8ae; background: #eff8f2; color: #314d43; }
@@ -354,6 +356,7 @@ a { color: inherit; }
   .next-note { flex: 1 0 100%; text-align: center; }
   .picker-panel { padding: 14px; }
   .picker-panel > p { font-size: 12px; }
+  .topic-picker legend { font-size: 10px; }
   .picker-panel > .picker-empty-state { font-size: 12px; }
   .picker-topics label { flex: 1 0 calc(50% - 4px); font-size: 12px; }
   .level-picker { flex-wrap: wrap; }
