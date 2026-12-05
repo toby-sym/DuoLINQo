@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.16",
+  "bankVersion": "1.14.17",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3545,6 +3545,81 @@
       ],
       "explanation": "Sum applies the selector to each submission in the current team group and adds the resulting Points values.",
       "referenceSolution": "Use group.Sum(submission => submission.Points) after grouping by Team."
+    },
+    {
+      "id": "methods-hard-fill-positive-price",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "dictionary-guarded-value",
+      "tags": [
+        "methods",
+        "dictionary",
+        "trygetvalue",
+        "short-circuit"
+      ],
+      "title": "Require a stored positive price",
+      "prompt": "Which operator makes this true only when the key exists and the stored price is positive?",
+      "code": "var usable = prices.TryGetValue(sku, out var price) ___ price > 0m;",
+      "options": [
+        {
+          "id": "a",
+          "text": "||"
+        },
+        {
+          "id": "b",
+          "text": "&&"
+        },
+        {
+          "id": "c",
+          "text": "^"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Two conditions must both hold: the lookup succeeds, and the value passes the check.",
+        "Use the short-circuit operator that skips the value check when the lookup fails."
+      ],
+      "explanation": "The key must be present and its value positive. && skips the comparison when TryGetValue returns false, and a stored zero remains different from a missing key.",
+      "referenceSolution": "Use && between TryGetValue and the positive-price comparison."
+    },
+    {
+      "id": "methods-hard-fix-score-threshold",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "dictionary-guarded-value",
+      "tags": [
+        "methods",
+        "dictionary",
+        "trygetvalue",
+        "short-circuit",
+        "threshold"
+      ],
+      "title": "Require a found score to meet the threshold",
+      "prompt": "A present score below the threshold is accepted. Which edit requires both a successful lookup and a qualifying score?",
+      "code": "static bool MeetsThreshold(IReadOnlyDictionary<int, int> scores, int playerId, int threshold)\n{\n    return scores.TryGetValue(playerId, out var score) || score >= threshold;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace || with &&."
+        },
+        {
+          "id": "b",
+          "text": "Replace || with ^."
+        },
+        {
+          "id": "c",
+          "text": "Replace >= with <=."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A true lookup result and a qualifying value are both required.",
+        "The current operator accepts the first true condition without checking the threshold."
+      ],
+      "explanation": "With ||, any found key makes the result true even when its score is too low. && requires the lookup to succeed and the score to meet the threshold.",
+      "referenceSolution": "return scores.TryGetValue(playerId, out var score) && score >= threshold;"
     }
   ]
 }

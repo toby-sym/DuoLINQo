@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.16')
-    expect(bank.questions).toHaveLength(92)
+    expect(bank.bankVersion).toBe('1.14.17')
+    expect(bank.questions).toHaveLength(94)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -88,6 +88,20 @@ describe('tagged question bank', () => {
     expect(priceMethod.type).toBe('write-method')
     expect(priceMethod.variantFamily).toBe(scoreMethod.variantFamily)
     expect(priceMethod.referenceCases[2].expected).toContain('=0')
+  })
+
+  it('pairs dictionary presence with a value check in hard methods', () => {
+    const price = bank.questions.find((item) => item.id === 'methods-hard-fill-positive-price')
+    const threshold = bank.questions.find((item) => item.id === 'methods-hard-fix-score-threshold')
+
+    expect(price.type).toBe('fill-blank')
+    expect(price.variantFamily).toBe('dictionary-guarded-value')
+    expect(price.code).toContain('TryGetValue(sku, out var price) ___ price > 0m')
+    expect(price.options.find((option) => option.id === price.correctOptionId).text).toBe('&&')
+    expect(price.hints.every((hint) => !/&&/.test(hint))).toBe(true)
+    expect(threshold.type).toBe('fix-bug')
+    expect(threshold.variantFamily).toBe(price.variantFamily)
+    expect(threshold.options.find((option) => option.id === threshold.correctOptionId).text).toContain('&&')
   })
 
   it('covers grouped counting and summing with hard LINQ blanks', () => {

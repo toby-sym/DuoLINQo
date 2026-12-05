@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.16", bank.BankVersion);
-        Assert.Equal(92, bank.Questions.Count);
+        Assert.Equal("1.14.17", bank.BankVersion);
+        Assert.Equal(94, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(36, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(14, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(20, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(15, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(21, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -154,6 +154,31 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void HardDictionaryGuardsRequirePresenceAndAQualifyingValue()
+    {
+        var bank = LoadBank();
+        var positivePrice = bank.Questions.Single(item => item.Id == "methods-hard-fill-positive-price");
+        var scoreThreshold = bank.Questions.Single(item => item.Id == "methods-hard-fix-score-threshold");
+
+        Assert.Equal("dictionary-guarded-value", positivePrice.VariantFamily);
+        Assert.Equal("&&", CorrectOptionText(positivePrice));
+        Assert.Equal("dictionary-guarded-value", scoreThreshold.VariantFamily);
+        Assert.Contains("&&", scoreThreshold.ReferenceSolution);
+
+        var prices = new Dictionary<string, decimal> { ["A4"] = 1.25m, ["FREE"] = 0m };
+        Assert.True(prices.TryGetValue("A4", out var paidPrice) && paidPrice > 0m);
+        Assert.False(prices.TryGetValue("FREE", out var zeroPrice) && zeroPrice > 0m);
+        Assert.False(prices.TryGetValue("MISSING", out var missingPrice) && missingPrice > 0m);
+
+        static bool MeetsThreshold(IReadOnlyDictionary<int, int> scores, int playerId, int threshold) =>
+            scores.TryGetValue(playerId, out var score) && score >= threshold;
+        var scores = new Dictionary<int, int> { [10] = 3, [11] = 8 };
+        Assert.False(MeetsThreshold(scores, 10, 5));
+        Assert.True(MeetsThreshold(scores, 11, 5));
+        Assert.False(MeetsThreshold(scores, 99, 5));
+    }
+
+    [Fact]
     public void HardLinqGroupAggregatesHandleRepeatedAndEmptyGroups()
     {
         var bank = LoadBank();
@@ -274,6 +299,27 @@ public sealed class QuestionBankTests
 
         var selections = Enumerable.Range(0, 32)
             .Select(seed => SessionPlanner.Select(linqStretch, [], 5, new Random(seed)))
+            .ToList();
+
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.Equal(3, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
+    }
+
+    [Fact]
+    public void MethodsStretchHasEnoughConceptsAndStylesForAFocusedRound()
+    {
+        var bank = LoadBank();
+        var methodsStretch = bank.Questions
+            .Where(question => question.TopicId == "methods" && question.Difficulty == "hard")
+            .ToList();
+
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(methodsStretch, [], 5, new Random(seed)))
             .ToList();
 
         Assert.All(selections, selected =>

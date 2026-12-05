@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added hard dictionary lookup practice for short-circuiting on missing keys and rejecting values below a threshold.
+
 - Added two hard LINQ `GroupBy` blanks for counting records and summing grouped points, with repeated-key and empty-input reference coverage.
 
 - Added two easy interface method-writing variants that read a property or call a method through the supplied interface contract.
