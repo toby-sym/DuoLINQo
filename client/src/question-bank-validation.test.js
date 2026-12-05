@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.28')
-    expect(bank.questions).toHaveLength(108)
+    expect(bank.bankVersion).toBe('1.14.29')
+    expect(bank.questions).toHaveLength(110)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -148,6 +148,21 @@ describe('tagged question bank', () => {
     expect(threshold.type).toBe('fix-bug')
     expect(threshold.variantFamily).toBe(price.variantFamily)
     expect(threshold.options.find((option) => option.id === threshold.correctOptionId).text).toContain('&&')
+  })
+
+  it('distinguishes a secondary LINQ sort from a new primary sort', () => {
+    const prediction = bank.questions.find((item) => item.id === 'linq-hard-predict-secondary-order')
+    const correction = bank.questions.find((item) => item.id === 'linq-hard-fix-primary-sort')
+
+    expect(prediction.type).toBe('predict-output')
+    expect(prediction.variantFamily).toBe('linq-secondary-ordering')
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('Alpha:2, Alpha:1, Beta:3')
+    expect(prediction.referenceSolution).toContain('Alpha:2, Alpha:1, Beta:3')
+
+    expect(correction.type).toBe('fix-bug')
+    expect(correction.variantFamily).toBe(prediction.variantFamily)
+    expect(correction.options.find((option) => option.id === correction.correctOptionId).text).toBe('ThenByDescending(entry => entry.Score)')
+    expect(correction.hints.join(' ')).not.toMatch(/\bThenByDescending\b/i)
   })
 
   it('covers grouped counting and summing with hard LINQ blanks', () => {
