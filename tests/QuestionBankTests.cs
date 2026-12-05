@@ -195,6 +195,17 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void BankValidatorRejectsASiblingOnlyAtAnotherDifficulty()
+    {
+        var bank = LoadBank();
+        bank.Questions.Single(question => question.Id == "foundations-easy-predict-integer-average").Difficulty = "hard";
+
+        var errors = QuestionBankValidator.Validate(bank);
+
+        Assert.Contains(errors, error => error.Contains("same difficulty", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void BankValidatorRejectsDuplicateCodeAndAnswerContentWithDifferentWording()
     {
         var bank = LoadBank();

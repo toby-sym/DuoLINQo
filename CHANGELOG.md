@@ -44,3 +44,4 @@
 - Avoided repeating a topic-and-concept family within a practice round when another family remains available in the selected pool.
 - Stabilized keyboard-navigation coverage by waiting for the screen-change focus transition before sending option keys.
 - Replaced biased Surprise Me topic shuffling with uniform sampling and added exhaustive pair-distribution coverage.
+- Added a C# regression check that rejects cross-level-only retry siblings.
