@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -45,6 +45,8 @@ describe('answer keyboard navigation in the practice UI', () => {
     try {
       render(<App />)
       const user = userEvent.setup()
+      const questionHeading = await screen.findByRole('heading', { name: 'Navigate choices with keys' })
+      await waitFor(() => expect(document.activeElement).toBe(questionHeading))
       const first = await screen.findByRole('radio', { name: /Where/ })
       const second = screen.getByRole('radio', { name: /Select/ })
       const third = screen.getByRole('radio', { name: /Count/ })

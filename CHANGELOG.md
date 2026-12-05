@@ -42,3 +42,4 @@
 - Replaced the duplicate sparse-round toast with persistent, singular-aware pool-size guidance announced politely to screen readers.
 - Added same-difficulty sibling variants for three focused retry gaps and strengthened both bank validators to enforce the guarantee.
 - Avoided repeating a topic-and-concept family within a practice round when another family remains available in the selected pool.
+- Stabilized keyboard-navigation coverage by waiting for the screen-change focus transition before sending option keys.
