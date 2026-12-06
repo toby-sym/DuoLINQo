@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep hint counts tied to pre-answer hints by rejecting hint requests after feedback is saved.
+
 - Add medium-level exercises for dispatching and calling explicit interface implementations.
 
 - Restate the selected multiple-choice answer in the focused feedback panel.
