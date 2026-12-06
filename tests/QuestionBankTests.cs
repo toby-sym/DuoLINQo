@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.40", bank.BankVersion);
-        Assert.Equal(129, bank.Questions.Count);
+        Assert.Equal("1.14.41", bank.BankVersion);
+        Assert.Equal(130, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(27, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(28, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -698,6 +698,30 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+    }
+
+    [Fact]
+    public void FoundationsEasyLastColorHandlesEmptySingleAndMultipleItems()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.Single(item => item.Id == "foundations-easy-write-last-color");
+
+        Assert.Equal("zero-based-index", question.VariantFamily);
+        Assert.Equal(3, question.ReferenceCases.Count);
+
+        static string? LastColor(IReadOnlyList<string> colors)
+        {
+            if (colors.Count == 0) return null;
+            return colors[colors.Count - 1];
+        }
+
+        Assert.Equal("null", question.ReferenceCases[0].Expected);
+        Assert.Null(LastColor([]));
+        Assert.Equal("red", question.ReferenceCases[1].Expected);
+        Assert.Equal("red", LastColor(["red"]));
+        Assert.Equal("mint", question.ReferenceCases[2].Expected);
+        Assert.Equal("mint", LastColor(["blue", "gold", "mint"]));
     }
 
     [Fact]

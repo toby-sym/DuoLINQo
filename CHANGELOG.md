@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an easy Foundations method prompt for safe last-item access, covering empty, single-item, and multi-item lists.
+
 - Add a Methods/easy bug-fix card for initializing loop counters to zero, with mixed, empty, and nonmatching reference cases.
 
 - Add a Foundations/medium pair for case-insensitive string equality, with C# checks for case-only matches and exact whole-string boundaries.

@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.40",
+  "bankVersion": "1.14.41",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1841,6 +1841,50 @@
       ],
       "explanation": "An array of length three has valid indexes 0, 1, and 2. Length is 3, so the last item is at Length - 1.",
       "referenceSolution": "var last = colors[colors.Length - 1];"
+    },
+    {
+      "id": "foundations-easy-write-last-color",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "zero-based-index",
+      "tags": [
+        "foundations",
+        "arrays",
+        "indexing",
+        "empty-input"
+      ],
+      "title": "Return the last color safely",
+      "prompt": "Write LastColor to return the final color in a list, or null when the list is empty.",
+      "code": "static string? LastColor(IReadOnlyList<string> colors)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "An empty list has no valid index, so handle it before indexing.",
+        "With zero-based indexing, the final valid position is one less than Count."
+      ],
+      "explanation": "IReadOnlyList uses zero-based indexes. When the list is non-empty, its last valid index is Count - 1; check for an empty list first.",
+      "referenceSolution": "static string? LastColor(IReadOnlyList<string> colors)\n{\n    if (colors.Count == 0) return null;\n    return colors[colors.Count - 1];\n}",
+      "reviewCriteria": [
+        "Returns null for an empty list without trying to read an item.",
+        "Uses the last valid index, one less than Count.",
+        "Returns the final color for a non-empty list."
+      ],
+      "referenceCases": [
+        {
+          "name": "empty list",
+          "input": "[]",
+          "expected": "null"
+        },
+        {
+          "name": "single color",
+          "input": "[\"red\"]",
+          "expected": "red"
+        },
+        {
+          "name": "several colors",
+          "input": "[\"blue\", \"gold\", \"mint\"]",
+          "expected": "mint"
+        }
+      ]
     },
     {
       "id": "foundations-easy-predict-index-from-length",
