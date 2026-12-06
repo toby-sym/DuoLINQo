@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.53",
+  "bankVersion": "1.14.54",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5446,6 +5446,83 @@
       ],
       "explanation": "The query currently sees 7 because it is enumerated after the list changes. ToList() must materialize the filtered values before 7 is added.",
       "referenceSolution": "Set positive to values.Where(value => value > 0).ToList() before values.Add(7). The printed values are 2 and 5."
+    },
+    {
+      "id": "linq-medium-fill-flatten-ready-batches",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "linq-select-many-flatten",
+      "tags": [
+        "linq",
+        "selectmany",
+        "flatten",
+        "where",
+        "nested-sequences"
+      ],
+      "title": "Flatten the ready batches",
+      "prompt": "Which operator turns each ready batch's integer values into one flat sequence?",
+      "code": "var batches = new[]\n{\n    (IsReady: true, Values: new[] { 2, 5 }),\n    (IsReady: false, Values: new[] { 7 }),\n    (IsReady: true, Values: Array.Empty<int>())\n};\nvar values = batches\n    .Where(batch => batch.IsReady)\n    .___(batch => batch.Values)\n    .ToArray();",
+      "options": [
+        {
+          "id": "a",
+          "text": "Select"
+        },
+        {
+          "id": "b",
+          "text": "SelectMany"
+        },
+        {
+          "id": "c",
+          "text": "GroupBy"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Where has already chosen which batches remain.",
+        "The result should contain individual integers rather than one array for each batch."
+      ],
+      "explanation": "Where keeps the ready batches. The flattening step combines their values in order; the empty ready batch contributes nothing, so the result is 2, 5.",
+      "referenceSolution": "Use SelectMany. It flattens the selected arrays and preserves their item order."
+    },
+    {
+      "id": "linq-medium-predict-flatten-filtered-values",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "linq-select-many-flatten",
+      "tags": [
+        "linq",
+        "selectmany",
+        "flatten",
+        "where",
+        "predicate",
+        "operator-order"
+      ],
+      "title": "Filter inside each batch",
+      "prompt": "Which values are stored in result, in order?",
+      "code": "var result = new[]\n{\n    new[] { 2, 5 },\n    Array.Empty<int>(),\n    new[] { 3, 6 }\n}\n    .SelectMany(batch => batch.Where(value => value % 2 == 0))\n    .Select(value => value + 1)\n    .ToArray();",
+      "options": [
+        {
+          "id": "a",
+          "text": "3, 7"
+        },
+        {
+          "id": "b",
+          "text": "2, 6"
+        },
+        {
+          "id": "c",
+          "text": "3, 6, 4, 7"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The predicate runs on each inner array before its matches are flattened.",
+        "An empty inner array contributes no values; the last step changes only the values that passed the predicate."
+      ],
+      "explanation": "The inner Where keeps 2 and 6; the empty array adds nothing. SelectMany combines those matches in order, then Select adds one to each, giving 3 and 7.",
+      "referenceSolution": "The result contains 3, then 7."
     }
   ]
 }

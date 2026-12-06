@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a LINQ/medium SelectMany pair that practices filtering and flattening nested sequences, source order, and empty groups with C# reference checks.
+
 - Preserve the medium dictionary lookup question ID for saved rounds and focus it on distinguishing a stored zero from a missing key.
 - Normalize fill-in blank widths in duplicate-content checks and test the duplicate case in both validators.
 

@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.53", bank.BankVersion);
-        Assert.Equal(139, bank.Questions.Count);
+        Assert.Equal("1.14.54", bank.BankVersion);
+        Assert.Equal(141, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(47, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(23, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -40,6 +40,43 @@ public sealed class QuestionBankTests
         Assert.Equal(easy.VariantFamily, medium.VariantFamily);
         Assert.Contains("price == 0m", medium.Code ?? string.Empty);
         Assert.Equal("TryGetValue", CorrectOptionText(medium));
+    }
+
+    [Fact]
+    public void LinqSelectManyCardsVerifyFilteringFlatteningOrderAndEmptyGroups()
+    {
+        var bank = LoadBank();
+        var fill = bank.Questions.Single(item => item.Id == "linq-medium-fill-flatten-ready-batches");
+        var prediction = bank.Questions.Single(item => item.Id == "linq-medium-predict-flatten-filtered-values");
+
+        Assert.Equal("linq", fill.TopicId);
+        Assert.Equal("medium", fill.Difficulty);
+        Assert.Equal("fill-blank", fill.Type);
+        Assert.Equal("linq-select-many-flatten", fill.VariantFamily);
+        Assert.Equal("SelectMany", CorrectOptionText(fill));
+        Assert.False(fill.Hints.Any(hint => hint.Contains("SelectMany", StringComparison.OrdinalIgnoreCase)));
+
+        Assert.Equal(fill.VariantFamily, prediction.VariantFamily);
+        Assert.Equal("predict-output", prediction.Type);
+        Assert.Equal("3, 7", CorrectOptionText(prediction));
+
+        var batches = new[]
+        {
+            (IsReady: true, Values: new[] { 2, 5 }),
+            (IsReady: false, Values: new[] { 7 }),
+            (IsReady: true, Values: Array.Empty<int>())
+        };
+        Assert.Equal(new[] { 2, 5 }, batches.Where(batch => batch.IsReady).SelectMany(batch => batch.Values).ToArray());
+
+        var result = new[]
+        {
+            new[] { 2, 5 },
+            Array.Empty<int>(),
+            new[] { 3, 6 }
+        }.SelectMany(batch => batch.Where(value => value % 2 == 0))
+            .Select(value => value + 1)
+            .ToArray();
+        Assert.Equal(new[] { 3, 7 }, result);
     }
 
     [Fact]

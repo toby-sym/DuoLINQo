@@ -10,13 +10,30 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.53')
-    expect(bank.questions).toHaveLength(139)
+    expect(bank.bankVersion).toBe('1.14.54')
+    expect(bank.questions).toHaveLength(141)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('covers SelectMany filtering, item order, and empty inner groups', () => {
+    const fill = bank.questions.find((item) => item.id === 'linq-medium-fill-flatten-ready-batches')
+    const prediction = bank.questions.find((item) => item.id === 'linq-medium-predict-flatten-filtered-values')
+
+    expect(fill.type).toBe('fill-blank')
+    expect(fill.difficulty).toBe('medium')
+    expect(fill.variantFamily).toBe('linq-select-many-flatten')
+    expect(fill.options.find((option) => option.id === fill.correctOptionId).text).toBe('SelectMany')
+    expect(fill.referenceSolution).toContain('.SelectMany(')
+    expect(fill.hints.join(' ')).not.toMatch(/SelectMany/i)
+
+    expect(prediction.type).toBe('predict-output')
+    expect(prediction.variantFamily).toBe(fill.variantFamily)
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('3, 7')
+    expect(prediction.referenceSolution).toContain('3, then 7')
   })
 
   it('offers a repair variant for string interpolation', () => {
