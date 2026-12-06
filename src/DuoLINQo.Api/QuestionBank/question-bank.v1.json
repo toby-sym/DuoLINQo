@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.55",
+  "bankVersion": "1.14.56",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3443,6 +3443,81 @@
       ],
       "explanation": "Where returns the matching tickets as a sequence. Any(predicate) returns true if at least one ticket matches, and false if the source is empty.",
       "referenceSolution": "var hasOpenTicket = tickets.Any(ticket => ticket.IsOpen);"
+    },
+    {
+      "id": "linq-easy-predict-all-empty-sequence",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-all-nonempty-validation",
+      "tags": [
+        "linq",
+        "all",
+        "universal-predicate",
+        "empty-sequence"
+      ],
+      "title": "Evaluate a universal check on no values",
+      "prompt": "What does `everyNumberIsPositive` print?",
+      "code": "var everyNumberIsPositive = Array.Empty<int>().All(number => number > 0);\nConsole.WriteLine(everyNumberIsPositive);",
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        },
+        {
+          "id": "throws",
+          "text": "It throws because there is no first value."
+        }
+      ],
+      "correctOptionId": "true",
+      "hints": [
+        "All looks for a value that fails the predicate.",
+        "An empty sequence has no value that can fail the condition."
+      ],
+      "explanation": "All returns true when every element passes its predicate. The empty sequence has no counterexample, so the result is true; it does not mean the sequence contained a value.",
+      "referenceSolution": "The output is True. All returns true for an empty sequence because no element fails the predicate."
+    },
+    {
+      "id": "linq-easy-fix-all-requires-values",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "linq-all-nonempty-validation",
+      "tags": [
+        "linq",
+        "all",
+        "any",
+        "empty-sequence",
+        "non-empty"
+      ],
+      "title": "Require at least one passing value",
+      "prompt": "This method should return true only when at least one number exists and every number is positive. Which change matches that contract?",
+      "code": "static bool HasOnlyPositiveNumbers(IReadOnlyList<int> values)\n{\n    return values.All(value => value > 0);\n}",
+      "options": [
+        {
+          "id": "both",
+          "text": "return values.Count > 0 && values.All(value => value > 0);"
+        },
+        {
+          "id": "either",
+          "text": "return values.Count > 0 || values.All(value => value > 0);"
+        },
+        {
+          "id": "any",
+          "text": "return values.Any(value => value > 0);"
+        }
+      ],
+      "correctOptionId": "both",
+      "hints": [
+        "The predicate can check values that exist, but it cannot establish that any value exists.",
+        "Require both a non-empty input and that every value passes the condition."
+      ],
+      "explanation": "All returns true for an empty sequence because it finds no counterexample. Check that at least one value exists before requiring every value to be positive.",
+      "referenceSolution": "return values.Count > 0 && values.All(value => value > 0);"
     },
     {
       "id": "linq-easy-fill-count-predicate",

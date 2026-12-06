@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add paired LINQ practice for `All` on empty sequences and the non-empty guard needed by a stricter contract.
+
 - Snapshot selected question and attempt content so in-flight rounds and review history survive retries and later bank edits.
 
 - Add a Foundations/medium null-fallback card that distinguishes null from an empty string and avoids mutating the original value.

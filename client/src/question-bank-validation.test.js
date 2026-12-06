@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.55')
-    expect(bank.questions).toHaveLength(142)
+    expect(bank.bankVersion).toBe('1.14.56')
+    expect(bank.questions).toHaveLength(144)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -93,6 +93,22 @@ describe('tagged question bank', () => {
     expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toBe('Replace Where with Any.')
     expect(fix.referenceSolution).toContain('.Any(')
     expect(fix.hints.join(' ')).not.toMatch(/\bAny\b/i)
+  })
+
+  it('covers empty-sequence All behavior and the non-empty guard', () => {
+    const prediction = bank.questions.find((item) => item.id === 'linq-easy-predict-all-empty-sequence')
+    const repair = bank.questions.find((item) => item.id === 'linq-easy-fix-all-requires-values')
+
+    expect(prediction.type).toBe('predict-output')
+    expect(prediction.variantFamily).toBe('linq-all-nonempty-validation')
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('True')
+    expect(prediction.referenceSolution).toContain('empty sequence')
+
+    expect(repair.type).toBe('fix-bug')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text)
+      .toBe('return values.Count > 0 && values.All(value => value > 0);')
+    expect(repair.hints.join(' ')).not.toMatch(/\.All\(|&&|\bCount\b/i)
   })
 
   it('distinguishes read-only list and collection interface contracts', () => {

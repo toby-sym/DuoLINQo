@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.55", bank.BankVersion);
-        Assert.Equal(142, bank.Questions.Count);
+        Assert.Equal("1.14.56", bank.BankVersion);
+        Assert.Equal(144, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(47, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(48, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(38, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -396,6 +396,37 @@ public sealed class QuestionBankTests
         Assert.Equal("{3} files", question.Options.Single(option => option.Id == question.CorrectOptionId).Text);
         Assert.Equal("{3} files", $"{{{count}}} files");
         Assert.Equal("{}", $"{{}}");
+    }
+
+    [Fact]
+    public void LinqAllReferenceCoversEmptyInputAndAnExplicitNonEmptyContract()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "linq-easy-predict-all-empty-sequence");
+        var repair = bank.Questions.Single(item => item.Id == "linq-easy-fix-all-requires-values");
+
+        Assert.Equal("linq-all-nonempty-validation", prediction.VariantFamily);
+        Assert.Equal("predict-output", prediction.Type);
+        Assert.Equal("True", CorrectOptionText(prediction));
+        Assert.Contains("empty sequence", prediction.ReferenceSolution, StringComparison.OrdinalIgnoreCase);
+
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("fix-bug", repair.Type);
+        Assert.Equal("return values.Count > 0 && values.All(value => value > 0);", CorrectOptionText(repair));
+        Assert.Contains("values.Count > 0 && values.All", repair.ReferenceSolution);
+        Assert.False(repair.Hints.Any(hint => hint.Contains(".All(", StringComparison.Ordinal) ||
+            hint.Contains("&&", StringComparison.Ordinal) || hint.Contains("Count", StringComparison.Ordinal)));
+
+        Assert.True(Array.Empty<int>().All(value => value > 0));
+        Assert.True(new[] { 2, 4 }.All(value => value > 0));
+        Assert.False(new[] { 2, 0 }.All(value => value > 0));
+
+        static bool HasOnlyPositiveNumbers(IReadOnlyList<int> values) =>
+            values.Count > 0 && values.All(value => value > 0);
+
+        Assert.False(HasOnlyPositiveNumbers(Array.Empty<int>()));
+        Assert.True(HasOnlyPositiveNumbers(new[] { 2, 4 }));
+        Assert.False(HasOnlyPositiveNumbers(new[] { 2, 0 }));
     }
 
     [Fact]
