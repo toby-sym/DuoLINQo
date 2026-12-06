@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.58", bank.BankVersion);
-        Assert.Equal(148, bank.Questions.Count);
+        Assert.Equal("1.14.59", bank.BankVersion);
+        Assert.Equal(150, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(49, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(50, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(40, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(41, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -1287,7 +1287,7 @@ public sealed class QuestionBankTests
         var stretch = bank.Questions
             .Where(question => question.TopicId == "interfaces" && question.Difficulty == "hard")
             .ToList();
-        Assert.Equal(4, stretch.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(5, stretch.Select(question => question.VariantFamily).Distinct().Count());
         var selections = Enumerable.Range(0, 32)
             .Select(seed => SessionPlanner.Select(stretch, [], 5, new Random(seed)))
             .ToList();
@@ -1295,10 +1295,39 @@ public sealed class QuestionBankTests
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
         Assert.True(selections.SelectMany(selected => selected).Select(question => question.Id).Distinct().Count() > 5);
+    }
+
+    [Fact]
+    public void InterfacesHardEnumerableVarianceWidensAndOfTypeFiltersNarrowValues()
+    {
+        var bank = LoadBank();
+        var covariance = bank.Questions.Single(item => item.Id == "interfaces-hard-predict-enumerable-covariance");
+        var narrowing = bank.Questions.Single(item => item.Id == "interfaces-hard-fix-enumerable-narrowing");
+
+        Assert.Equal("enumerable-covariance", covariance.VariantFamily);
+        Assert.Equal(covariance.VariantFamily, narrowing.VariantFamily);
+        Assert.Equal("The assignment compiles and prints Ada, Mira.", CorrectOptionText(covariance));
+        Assert.Equal("IEnumerable<string> names = values.OfType<string>();", CorrectOptionText(narrowing));
+        Assert.Contains("covariant", covariance.Explanation);
+        Assert.Contains("OfType<string>()", narrowing.Explanation);
+        Assert.Equal(5, bank.Questions
+            .Where(question => question.TopicId == "interfaces" && question.Difficulty == "hard")
+            .Select(question => question.VariantFamily)
+            .Distinct()
+            .Count());
+
+        IEnumerable<string> names = new List<string> { "Ada", "Mira" };
+        IEnumerable<object> items = names;
+        Assert.Equal("Ada, Mira", string.Join(", ", items));
+
+        IEnumerable<object> mixed = new object[] { "Ada", 5, "Mira" };
+        Assert.Equal(new[] { "Ada", "Mira" }, mixed.OfType<string>().ToArray());
+        Assert.Throws<InvalidCastException>(() => mixed.Cast<string>().ToArray());
+        Assert.Empty(Array.Empty<object>().OfType<string>());
     }
 
     [Fact]

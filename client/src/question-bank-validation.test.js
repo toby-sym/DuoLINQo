@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.58')
-    expect(bank.questions).toHaveLength(148)
+    expect(bank.bankVersion).toBe('1.14.59')
+    expect(bank.questions).toHaveLength(150)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -528,6 +528,19 @@ describe('tagged question bank', () => {
     expect(property.hints[0]).toContain('interface-typed variable')
     expect(reset.hints[1]).toContain('visible to callers')
     expect(explicit.hints[1]).toContain('compile-time type')
+  })
+
+  it('covers safe widening and narrowing through IEnumerable<T>', () => {
+    const covariance = bank.questions.find((item) => item.id === 'interfaces-hard-predict-enumerable-covariance')
+    const narrowing = bank.questions.find((item) => item.id === 'interfaces-hard-fix-enumerable-narrowing')
+
+    expect(covariance.variantFamily).toBe('enumerable-covariance')
+    expect(narrowing.variantFamily).toBe(covariance.variantFamily)
+    expect(covariance.options.find((option) => option.id === covariance.correctOptionId).text)
+      .toBe('The assignment compiles and prints Ada, Mira.')
+    expect(narrowing.options.find((option) => option.id === narrowing.correctOptionId).text)
+      .toBe('IEnumerable<string> names = values.OfType<string>();')
+    expect(narrowing.referenceSolution).toContain('OfType<string>()')
   })
 
   it('covers inherited members on hard interface contracts', () => {

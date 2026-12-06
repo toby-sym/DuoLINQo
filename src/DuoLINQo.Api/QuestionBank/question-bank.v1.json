@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.58",
+  "bankVersion": "1.14.59",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5804,6 +5804,82 @@
       ],
       "explanation": "The current condition checks only whether a value beats second place. A repeated maximum can therefore replace second. Require a value strictly below the largest before comparing it with the current second value.",
       "referenceSolution": "Use `value < largest.Value` before checking whether the value improves `second`. This excludes a repeated maximum while still allowing a smaller distinct value into second place."
+    },
+    {
+      "id": "interfaces-hard-predict-enumerable-covariance",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "enumerable-covariance",
+      "tags": [
+        "interfaces",
+        "generics",
+        "ienumerable",
+        "variance",
+        "type-safety"
+      ],
+      "title": "Read strings through an object contract",
+      "prompt": "Does the assignment compile, and what does the call print?",
+      "code": "var names = new List<string> { \"Ada\", \"Mira\" };\nIEnumerable<object> items = names;\nConsole.WriteLine(string.Join(\", \", items));",
+      "options": [
+        {
+          "id": "a",
+          "text": "The assignment compiles and prints Ada, Mira."
+        },
+        {
+          "id": "b",
+          "text": "It does not compile because List<string> cannot be assigned to IEnumerable<object>."
+        },
+        {
+          "id": "c",
+          "text": "The assignment compiles but prints only Ada."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The target is a read-only interface that lets callers enumerate values without adding new ones.",
+        "A string can be read wherever an object is expected. Check which direction the values flow through the type parameter."
+      ],
+      "explanation": "The assignment is valid because IEnumerable<T> is covariant. A sequence of strings can be read as a sequence of objects, even though a mutable List<string> cannot be treated as a List<object>.",
+      "referenceSolution": "The assignment is valid through IEnumerable<out T>; string values can be read as object values. The call prints Ada, Mira."
+    },
+    {
+      "id": "interfaces-hard-fix-enumerable-narrowing",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "enumerable-covariance",
+      "tags": [
+        "interfaces",
+        "generics",
+        "ienumerable",
+        "variance",
+        "type-safety"
+      ],
+      "title": "Filter before narrowing a sequence",
+      "prompt": "This assignment does not compile because values is an IEnumerable<object>. Which replacement creates an IEnumerable<string> containing only its string values?",
+      "code": "IEnumerable<object> values = new object[] { \"Ada\", 5, \"Mira\" };\nIEnumerable<string> names = values;\nConsole.WriteLine(string.Join(\", \", names));",
+      "options": [
+        {
+          "id": "a",
+          "text": "IEnumerable<string> names = values.OfType<string>();"
+        },
+        {
+          "id": "b",
+          "text": "IEnumerable<string> names = values.Cast<string>();"
+        },
+        {
+          "id": "c",
+          "text": "IEnumerable<string> names = values.Select(value => value.ToString());"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A covariant conversion can widen a sequence but cannot promise every object is a string.",
+        "Choose the operator that filters items by runtime type instead of assuming every item already matches."
+      ],
+      "explanation": "The source contains objects, so covariance cannot narrow it to strings. OfType<string>() keeps only string values. Cast<string>() throws on the integer, while Select(...ToString()) converts that integer instead of filtering it.",
+      "referenceSolution": "IEnumerable<string> names = values.OfType<string>();"
     }
   ]
 }

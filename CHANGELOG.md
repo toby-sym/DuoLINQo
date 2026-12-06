@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an Interfaces/hard pair for IEnumerable covariance and safe narrowing with OfType, verified across mixed and empty sequences.
+
 - Add a Methods/hard pair for the second distinct maximum, with duplicate, negative, integer-boundary, and too-few-distinct-value references.
 
 - Preserve concept and style variety after every question in a focused pool has been seen, while choosing older cards first among eligible options.
