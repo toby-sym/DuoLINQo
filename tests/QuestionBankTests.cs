@@ -50,6 +50,37 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void LinqZipVariantsPairByPositionAndStopAtTheShorterInput()
+    {
+        var bank = LoadBank();
+        var fill = bank.Questions.Single(item => item.Id == "linq-medium-fill-zip-by-position");
+        var prediction = bank.Questions.Single(item => item.Id == "linq-medium-predict-zip-shorter-sequence");
+
+        Assert.Equal("linq", fill.TopicId);
+        Assert.Equal("medium", fill.Difficulty);
+        Assert.Equal("fill-blank", fill.Type);
+        Assert.Equal("linq-zip-position", fill.VariantFamily);
+        Assert.Equal("Zip", CorrectOptionText(fill));
+        Assert.Contains("Zip(values, (label, value) => (Label: label, Value: value))", fill.ReferenceSolution);
+        Assert.False(fill.Hints.Any(hint => hint.Contains("Zip", StringComparison.OrdinalIgnoreCase)));
+
+        Assert.Equal(fill.VariantFamily, prediction.VariantFamily);
+        Assert.Equal("predict-output", prediction.Type);
+        Assert.Equal("Ada: 8 | Lin: 6", CorrectOptionText(prediction));
+
+        static string[] Pair(IEnumerable<string> names, IEnumerable<int> scores) =>
+            names.Zip(scores, (name, score) => $"{name}: {score}").ToArray();
+
+        Assert.Equal(new[] { "Mira: 5", "Lin: 8" },
+            Pair(new[] { "Mira", "Lin", "Ada" }, new[] { 5, 8 }));
+        Assert.Equal(new[] { "Ada: 8", "Lin: 6" },
+            Pair(new[] { "Ada", "Lin", "Mira" }, new[] { 8, 6 }));
+        Assert.Empty(Pair(Array.Empty<string>(), new[] { 8 }));
+        Assert.Empty(Pair(new[] { "Ada" }, Array.Empty<int>()));
+        Assert.Equal(new[] { "Ada: 0" }, Pair(new[] { "Ada" }, new[] { 0 }));
+    }
+
+    [Fact]
     public void LinqSelectManyCardsVerifyFilteringFlatteningOrderAndEmptyGroups()
     {
         var bank = LoadBank();

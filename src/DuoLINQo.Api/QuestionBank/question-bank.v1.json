@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.77",
+  "bankVersion": "1.14.78",
   "schemaVersion": 1,
   "topics": [
     {
@@ -7178,6 +7178,80 @@
       ],
       "explanation": "The loop changes `numbers`, so it needs a separate result first. ToList eagerly evaluates the filter and creates that list snapshot.",
       "referenceSolution": "Call ToList() after Where(...) and before the removal loop."
+    },
+    {
+      "id": "linq-medium-fill-zip-by-position",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "linq-zip-position",
+      "tags": [
+        "linq",
+        "zip",
+        "pairing",
+        "position"
+      ],
+      "title": "Pair values by position",
+      "prompt": "Which operator pairs each label with the value at the same position and stops when either input runs out?",
+      "code": "var labels = new[] { \"Mira\", \"Lin\", \"Ada\" };\nvar values = new[] { 5, 8 };\nvar rows = labels\n    ._____(values, (label, value) => (Label: label, Value: value))\n    .ToArray();",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zip"
+        },
+        {
+          "id": "b",
+          "text": "Join"
+        },
+        {
+          "id": "c",
+          "text": "SelectMany"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "This pairs items at matching positions, rather than looking for equal keys.",
+        "The result selector receives one label and one value together; once one input ends, no more pairs are made."
+      ],
+      "explanation": "Zip pairs the label and value at each position. It produces Mira with 5 and Lin with 8; Ada has no value at that position, so it is left out.",
+      "referenceSolution": "Use Zip(values, (label, value) => (Label: label, Value: value)).ToArray(). The result is (Mira, 5), (Lin, 8); the extra label is ignored."
+    },
+    {
+      "id": "linq-medium-predict-zip-shorter-sequence",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "linq-zip-position",
+      "tags": [
+        "linq",
+        "zip",
+        "pairing",
+        "shorter-sequence"
+      ],
+      "title": "Stop at the shorter sequence",
+      "prompt": "What values are printed, in order?",
+      "code": "var names = new[] { \"Ada\", \"Lin\", \"Mira\" };\nvar scores = new[] { 8, 6 };\nvar pairs = names.Zip(scores, (name, score) => $\"{name}: {score}\");\nConsole.WriteLine(string.Join(\" | \", pairs));",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ada: 8 | Lin: 6"
+        },
+        {
+          "id": "b",
+          "text": "Ada: 8 | Lin: 6 | Mira: 0"
+        },
+        {
+          "id": "c",
+          "text": "8: Ada | 6: Lin"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Each output combines the name and score at the same position in their arrays.",
+        "There is no score at the third position, so the third name cannot make a pair."
+      ],
+      "explanation": "The first two positions produce Ada: 8 and Lin: 6. Zip stops when the shorter scores sequence ends, so Mira is not included.",
+      "referenceSolution": "The output is Ada: 8 | Lin: 6. Zip pairs corresponding items and produces no result for the unmatched name."
     }
   ]
 }
