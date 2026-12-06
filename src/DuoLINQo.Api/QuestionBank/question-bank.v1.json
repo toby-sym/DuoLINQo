@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.34",
+  "bankVersion": "1.14.35",
   "schemaVersion": 1,
   "topics": [
     {
@@ -778,6 +778,80 @@
       ],
       "explanation": "The blank must be Format because that member is declared by IFormatter. Runtime dispatch calls UpperFormatter.Format, so the returned value is PRACTICE.",
       "referenceSolution": "var output = formatter.Format(\"practice\"); // PRACTICE"
+    },
+    {
+      "id": "interfaces-medium-predict-explicit-implementations",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "explicit-interface-implementation",
+      "tags": [
+        "interfaces",
+        "explicit-implementation",
+        "method-dispatch",
+        "edge-case"
+      ],
+      "title": "Dispatch two explicit members",
+      "prompt": "What two lines are printed, in order?",
+      "code": "interface IShortName { string Format(); }\ninterface IReportName { string Format(); }\nsealed class Entry : IShortName, IReportName\n{\n    string IShortName.Format() => \"short\";\n    string IReportName.Format() => \"report\";\n}\nIShortName shortName = new Entry();\nIReportName reportName = new Entry();\nConsole.WriteLine(shortName.Format());\nConsole.WriteLine(reportName.Format());",
+      "options": [
+        {
+          "id": "short-then-report",
+          "text": "short, then report"
+        },
+        {
+          "id": "duplicate-member",
+          "text": "It does not compile because Entry has two Format methods."
+        },
+        {
+          "id": "report-then-short",
+          "text": "report, then short"
+        }
+      ],
+      "correctOptionId": "short-then-report",
+      "hints": [
+        "Each explicit method name includes the interface whose member it implements.",
+        "A call made through an interface reference chooses that interface's matching implementation."
+      ],
+      "explanation": "Entry provides a separate explicit Format implementation for each interface. The IShortName variable calls the short version, and the IReportName variable calls the report version.",
+      "referenceSolution": "The output is short, then report."
+    },
+    {
+      "id": "interfaces-medium-fix-explicit-call",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "explicit-interface-implementation",
+      "tags": [
+        "interfaces",
+        "explicit-implementation",
+        "interface-reference",
+        "method-call"
+      ],
+      "title": "Call the explicit implementation",
+      "prompt": "PrefixWriter explicitly implements Write, so this call does not compile. Which edit calls the existing implementation without changing the class?",
+      "code": "interface INameWriter { void Write(string name); }\nsealed class PrefixWriter : INameWriter\n{\n    void INameWriter.Write(string name) => Console.WriteLine($\"Name: {name}\");\n}\nvar writer = new PrefixWriter();\nwriter.Write(\"Ada\");",
+      "options": [
+        {
+          "id": "interface-reference",
+          "text": "INameWriter nameWriter = writer; nameWriter.Write(\"Ada\");"
+        },
+        {
+          "id": "qualified-on-object",
+          "text": "writer.INameWriter.Write(\"Ada\");"
+        },
+        {
+          "id": "static-class-call",
+          "text": "PrefixWriter.Write(\"Ada\");"
+        }
+      ],
+      "correctOptionId": "interface-reference",
+      "hints": [
+        "An explicit implementation is not a public member on the concrete class.",
+        "Call the member through a reference whose declared type is INameWriter."
+      ],
+      "explanation": "The explicit method can be called through INameWriter, but PrefixWriter does not expose a public Write member for a concrete-class call.",
+      "referenceSolution": "INameWriter nameWriter = writer;\nnameWriter.Write(\"Ada\");"
     },
     {
       "id": "interfaces-hard-fix-default-method",
