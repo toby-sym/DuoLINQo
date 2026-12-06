@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refine the interface-dispatch hint so learners must read the contract to find the member name.
+
 - Add paired LINQ/medium practice for deferred Where execution and materialized snapshots.
 
 - Add a retryable Foundations warm-up pair for if/else branching and inclusive threshold checks.
