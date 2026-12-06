@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Foundations/medium method-writing retry for safe in-place list removal, with adjacent-match and empty-list references.
+
 - Add a Methods/medium HashSet method variant with duplicate, empty-input, source-order, and non-mutation references.
 
 - Add a Methods/medium maximum method variant with empty, single, all-negative, and tied-value references.

@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.48')
-    expect(bank.questions).toHaveLength(137)
+    expect(bank.bankVersion).toBe('1.14.49')
+    expect(bank.questions).toHaveLength(138)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -311,6 +311,17 @@ describe('tagged question bank', () => {
     expect(method.variantFamily).toBe(fix.variantFamily)
     expect(method.referenceSolution).toContain('int? largest = null')
     expect(method.referenceCases.map((testCase) => testCase.expected)).toEqual(['11', '-3', 'null', '9', '8'])
+    expect(method.reviewCriteria).toHaveLength(4)
+  })
+
+  it('gives safe list removal a reverse-index method-writing retry', () => {
+    const repair = bank.questions.find((item) => item.id === 'foundations-medium-fix-remove-matching-values')
+    const method = bank.questions.find((item) => item.id === 'foundations-medium-write-remove-negatives-backward')
+
+    expect(method.type).toBe('write-method')
+    expect(method.variantFamily).toBe(repair.variantFamily)
+    expect(method.referenceSolution).toContain('values.Count - 1')
+    expect(method.referenceCases.map((testCase) => testCase.expected)).toEqual(['[3,0,5]', '[4]', '[]', '[0,3,7]', '[]'])
     expect(method.reviewCriteria).toHaveLength(4)
   })
 

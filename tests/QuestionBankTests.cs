@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.48", bank.BankVersion);
-        Assert.Equal(137, bank.Questions.Count);
+        Assert.Equal("1.14.49", bank.BankVersion);
+        Assert.Equal(138, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(32, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(33, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -204,6 +204,45 @@ public sealed class QuestionBankTests
         foreach (var value in values)
             if (seen.Add(value)) result.Add(value);
         Assert.Equal(new[] { "Ada", "Mira", "Lin" }, result);
+    }
+
+    [Fact]
+    public void FoundationsMediumReverseIndexRemovalHandlesAdjacentAndEmptyLists()
+    {
+        var bank = LoadBank();
+        var method = bank.Questions.Single(item => item.Id == "foundations-medium-write-remove-negatives-backward");
+        var repair = bank.Questions.Single(item => item.Id == "foundations-medium-fix-remove-matching-values");
+
+        Assert.Equal("write-method", method.Type);
+        Assert.Equal(repair.VariantFamily, method.VariantFamily);
+        Assert.Equal(new[] { "[3,0,5]", "[4]", "[]", "[0,3,7]", "[]" },
+            method.ReferenceCases.Select(testCase => testCase.Expected).ToArray());
+
+        var mixed = new List<int> { 3, -1, -2, 0, 5 };
+        RemoveNegatives(mixed);
+        Assert.Equal(new[] { 3, 0, 5 }, mixed);
+
+        var adjacent = new List<int> { -1, -2, 4, -3 };
+        RemoveNegatives(adjacent);
+        Assert.Equal(new[] { 4 }, adjacent);
+
+        var allNegative = new List<int> { -4, -1, -4 };
+        RemoveNegatives(allNegative);
+        Assert.Empty(allNegative);
+
+        var noMatches = new List<int> { 0, 3, 7 };
+        RemoveNegatives(noMatches);
+        Assert.Equal(new[] { 0, 3, 7 }, noMatches);
+
+        var empty = new List<int>();
+        RemoveNegatives(empty);
+        Assert.Empty(empty);
+
+        static void RemoveNegatives(List<int> values)
+        {
+            for (var i = values.Count - 1; i >= 0; i--)
+                if (values[i] < 0) values.RemoveAt(i);
+        }
     }
 
     [Fact]

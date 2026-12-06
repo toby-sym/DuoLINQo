@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.48",
+  "bankVersion": "1.14.49",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2275,6 +2275,63 @@
       ],
       "explanation": "Calling Remove changes the list during enumeration. RemoveAll applies the same condition as one list operation and removes every negative value safely.",
       "referenceSolution": "values.RemoveAll(value => value < 0);"
+    },
+    {
+      "id": "foundations-medium-write-remove-negatives-backward",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "safe-list-removal",
+      "tags": [
+        "foundations",
+        "lists",
+        "mutation",
+        "loops",
+        "edge-case",
+        "write-method"
+      ],
+      "title": "Remove negatives in place",
+      "prompt": "Write RemoveNegatives. It removes every negative number from values in place, keeping the other values in their original order.",
+      "code": "static void RemoveNegatives(List<int> values)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "A foreach enumerator cannot safely observe items being removed from the same list.",
+        "Removing an item shifts later positions, so process the list from right to left."
+      ],
+      "explanation": "Walk backward from the last index and remove a negative at its current index. Earlier positions stay unchanged, so consecutive matches are not skipped.",
+      "referenceSolution": "static void RemoveNegatives(List<int> values)\n{\n    for (var i = values.Count - 1; i >= 0; i--)\n        if (values[i] < 0) values.RemoveAt(i);\n}",
+      "reviewCriteria": [
+        "Removes every negative number from the list.",
+        "Keeps zero and positive numbers.",
+        "Preserves the remaining values in their original order.",
+        "Handles adjacent matches and an empty list."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "values=[3,-1,-2,0,5]",
+          "expected": "[3,0,5]"
+        },
+        {
+          "name": "adjacent matches",
+          "input": "values=[-1,-2,4,-3]",
+          "expected": "[4]"
+        },
+        {
+          "name": "all negative values",
+          "input": "values=[-4,-1,-4]",
+          "expected": "[]"
+        },
+        {
+          "name": "no matches",
+          "input": "values=[0,3,7]",
+          "expected": "[0,3,7]"
+        },
+        {
+          "name": "empty list",
+          "input": "values=[]",
+          "expected": "[]"
+        }
+      ]
     },
     {
       "id": "linq-where-scale-v1-threshold-five",
