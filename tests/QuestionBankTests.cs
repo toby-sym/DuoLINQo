@@ -17,13 +17,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.68", bank.BankVersion);
-        Assert.Equal(166, bank.Questions.Count);
+        Assert.Equal("1.14.69", bank.BankVersion);
+        Assert.Equal(168, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(58, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(59, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(49, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(50, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -599,6 +599,35 @@ public sealed class QuestionBankTests
 
         static IEnumerable<int> DoubleAbove(IEnumerable<int> values, int minimum) =>
             values.Where(value => value > minimum).Select(value => value * 2);
+    }
+
+    [Fact]
+    public void EasyIntegerParsingCardsCoverMalformedAndBoundaryValues()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "foundations-easy-predict-safe-integer-parse");
+        var repair = bank.Questions.Single(item => item.Id == "foundations-easy-fix-safe-integer-parse");
+
+        Assert.Equal("foundations-safe-integer-parsing", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("18, invalid, invalid, -2147483648", CorrectOptionText(prediction));
+        Assert.Equal("int.TryParse(input, out var value) ? value : 0", CorrectOptionText(repair));
+
+        foreach (var sample in prediction.ReferenceCases)
+        {
+            var actual = int.TryParse(sample.Input, out var value)
+                ? value.ToString(CultureInfo.InvariantCulture)
+                : "invalid";
+            Assert.Equal(sample.Expected, actual);
+        }
+
+        foreach (var sample in repair.ReferenceCases)
+            Assert.Equal(sample.Expected, ParseIntegerOrZero(sample.Input).ToString(CultureInfo.InvariantCulture));
+
+        Assert.Equal(0, ParseIntegerOrZero(""));
+        Assert.Equal(0, ParseIntegerOrZero(" "));
+        Assert.Equal(int.MaxValue, ParseIntegerOrZero("2147483647"));
+        Assert.Equal(int.MinValue, ParseIntegerOrZero("-2147483648"));
     }
 
     [Fact]
@@ -2432,6 +2461,9 @@ public sealed class QuestionBankTests
 
         public void Reset() => message = "";
     }
+
+    private static int ParseIntegerOrZero(string raw) =>
+        int.TryParse(raw, out var value) ? value : 0;
 
     private static bool IsPositiveInteger(string raw) =>
         int.TryParse(raw, out var value) && value > 0;
