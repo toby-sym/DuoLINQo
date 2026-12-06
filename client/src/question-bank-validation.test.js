@@ -10,13 +10,42 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.68')
-    expect(bank.questions).toHaveLength(166)
+    expect(bank.bankVersion).toBe('1.14.69')
+    expect(bank.questions).toHaveLength(168)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('covers safe integer parsing across malformed and boundary inputs', () => {
+    const prediction = bank.questions.find((item) => item.id === 'foundations-easy-predict-safe-integer-parse')
+    const repair = bank.questions.find((item) => item.id === 'foundations-easy-fix-safe-integer-parse')
+
+    expect(prediction.type).toBe('predict-output')
+    expect(prediction.variantFamily).toBe('foundations-safe-integer-parsing')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(repair.type).toBe('fix-bug')
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text)
+      .toBe('18, invalid, invalid, -2147483648')
+    expect(prediction.referenceCases.map(({ input, expected }) => [input, expected])).toEqual([
+      ['18', '18'],
+      ['later', 'invalid'],
+      ['2147483648', 'invalid'],
+      ['-2147483648', '-2147483648'],
+    ])
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text)
+      .toBe('int.TryParse(input, out var value) ? value : 0')
+    expect(repair.referenceCases.map(({ input, expected }) => [input, expected])).toEqual([
+      ['25', '25'],
+      ['-3', '-3'],
+      ['2147483647', '2147483647'],
+      ['later', '0'],
+      ['2147483648', '0'],
+    ])
+    expect(prediction.hints.join(' ')).not.toMatch(/TryParse/i)
+    expect(repair.hints.join(' ')).not.toMatch(/TryParse/i)
   })
 
   it('covers the distinct maximum method family with duplicate and edge references', () => {
