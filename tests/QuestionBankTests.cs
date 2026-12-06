@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.44", bank.BankVersion);
-        Assert.Equal(133, bank.Questions.Count);
+        Assert.Equal("1.14.45", bank.BankVersion);
+        Assert.Equal(134, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(29, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(30, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(36, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -288,6 +288,33 @@ public sealed class QuestionBankTests
         Assert.Equal(new[] { "maple" }, words.Where(word => word.Length > 3).ToArray());
         Assert.Empty(Array.Empty<string>().Where(word => word.Length > 3));
         Assert.Equal(new[] { "cedar" }, new[] { "elm", "cedar" }.Where(word => word.Length > 3).ToArray());
+    }
+
+    [Fact]
+    public void LinqWhereSelectMethodCombinesFilteringAndProjectionWithBoundaries()
+    {
+        var bank = LoadBank();
+        var method = bank.Questions.Single(item => item.Id == "linq-easy-write-double-above");
+        var prediction = bank.Questions.Single(item => item.Id == "linq-easy-predict-over-five");
+
+        Assert.Equal("write-method", method.Type);
+        Assert.Equal("linq-where-select", method.VariantFamily);
+        Assert.Equal(method.VariantFamily, prediction.VariantFamily);
+        Assert.Equal(4, method.ReferenceCases.Count);
+        Assert.Equal(new[] { "[16,22]", "[]", "[18,12]", "[]" },
+            method.ReferenceCases.Select(testCase => testCase.Expected).ToArray());
+
+        var mixed = new[] { 2, 5, 8, 11 };
+        Assert.Equal(new[] { 16, 22 }, DoubleAbove(mixed, 5).ToArray());
+        Assert.Equal(new[] { 2, 5, 8, 11 }, mixed);
+        Assert.Empty(DoubleAbove(new[] { 5 }, 5));
+        var ordered = new[] { 9, 6 };
+        Assert.Equal(new[] { 18, 12 }, DoubleAbove(ordered, 5).ToArray());
+        Assert.Equal(new[] { 9, 6 }, ordered);
+        Assert.Empty(DoubleAbove(Array.Empty<int>(), 5));
+
+        static IEnumerable<int> DoubleAbove(IEnumerable<int> values, int minimum) =>
+            values.Where(value => value > minimum).Select(value => value * 2);
     }
 
     [Fact]

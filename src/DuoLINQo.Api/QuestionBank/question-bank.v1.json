@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.44",
+  "bankVersion": "1.14.45",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2446,6 +2446,58 @@
       ],
       "explanation": "Where keeps only values strictly greater than 8. Select multiplies each one by 2, so the output is 26.",
       "referenceSolution": "The result is 26."
+    },
+    {
+      "id": "linq-easy-write-double-above",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "linq-where-select",
+      "tags": [
+        "linq",
+        "where",
+        "select",
+        "predicate",
+        "projection",
+        "write-method"
+      ],
+      "title": "Filter then double values",
+      "prompt": "Write a method that returns every value strictly greater than minimum doubled, in its original order.",
+      "code": "static IEnumerable<int> DoubleAbove(IEnumerable<int> values, int minimum)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "The threshold applies to each original value.",
+        "Keep only matching values, then compute twice each one."
+      ],
+      "explanation": "Apply the strict threshold to original values, then double the matches in source order. LINQ leaves the input sequence unchanged.",
+      "referenceSolution": "static IEnumerable<int> DoubleAbove(IEnumerable<int> values, int minimum) => values.Where(value => value > minimum).Select(value => value * 2);",
+      "reviewCriteria": [
+        "Keeps only original values strictly greater than minimum.",
+        "Doubles each retained value.",
+        "Preserves the order of retained values.",
+        "Returns an empty sequence when nothing matches without changing the source."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "values=[2,5,8,11], minimum=5",
+          "expected": "[16,22]"
+        },
+        {
+          "name": "threshold only",
+          "input": "values=[5], minimum=5",
+          "expected": "[]"
+        },
+        {
+          "name": "preserves source order",
+          "input": "values=[9,6], minimum=5",
+          "expected": "[18,12]"
+        },
+        {
+          "name": "empty input",
+          "input": "values=[], minimum=5",
+          "expected": "[]"
+        }
+      ]
     },
     {
       "id": "interfaces-easy-predict-dispatch-step",

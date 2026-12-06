@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.44')
-    expect(bank.questions).toHaveLength(133)
+    expect(bank.bankVersion).toBe('1.14.45')
+    expect(bank.questions).toHaveLength(134)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -290,6 +290,17 @@ describe('tagged question bank', () => {
     expect(predict.variantFamily).toBe(fill.variantFamily)
     expect(predict.options.find((option) => option.id === predict.correctOptionId).text).toBe('Guest')
     expect(predict.hints.join(' ')).not.toMatch(/\?\./)
+  })
+
+  it('offers method-writing practice for filtering then shaping a sequence', () => {
+    const prediction = bank.questions.find((item) => item.id === 'linq-easy-predict-over-five')
+    const method = bank.questions.find((item) => item.id === 'linq-easy-write-double-above')
+
+    expect(method.type).toBe('write-method')
+    expect(method.variantFamily).toBe(prediction.variantFamily)
+    expect(method.referenceSolution).toContain('.Where(value => value > minimum).Select(value => value * 2)')
+    expect(method.referenceCases.map((testCase) => testCase.expected)).toEqual(['[16,22]', '[]', '[18,12]', '[]'])
+    expect(method.reviewCriteria).toHaveLength(4)
   })
 
   it('balances the LINQ warm-up with boundary practice and short filter methods', () => {

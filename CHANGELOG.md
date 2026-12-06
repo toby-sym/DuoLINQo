@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a LINQ/easy method-writing variant that filters original values before doubling them, with strict-boundary, ordering, empty, and non-mutation references.
+
 - Initialize the active method draft before paint so fast typing cannot be overwritten by the first draft-state reset.
 
 - Add a Foundations/easy interpolation repair card so learners practice activating value expressions, not only predicting their output.
