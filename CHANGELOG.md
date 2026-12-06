@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add medium interface practice for writable `ICollection<T>` contracts and their `Add` and `Count` members.
+
 - Add beginner safe integer parsing practice for valid, malformed, and out-of-range input.
 
 - Extend beginner Distinct practice into medium DistinctBy questions that deduplicate records by a selected key.
