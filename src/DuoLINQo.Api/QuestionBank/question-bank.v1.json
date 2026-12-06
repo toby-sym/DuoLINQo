@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.72",
+  "bankVersion": "1.14.73",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6251,6 +6251,80 @@
       ],
       "explanation": "ReferenceEquals only succeeds when both references point to the same object. HashSet<Badge>.Contains uses the default equality comparer, which applies the record's value equality.",
       "referenceSolution": "Use badges.Contains(candidate). EqualityComparer<Badge>.Default applies the record's generated value equality."
+    },
+    {
+      "id": "foundations-hard-predict-nullable-value-fallback",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "foundations-null-coalescing",
+      "tags": [
+        "foundations",
+        "nullable-value-type",
+        "null-coalescing",
+        "fallback"
+      ],
+      "title": "Keep a requested zero",
+      "prompt": "What values does this call print, in order?",
+      "code": "static int EffectiveBatchSize(int? requested) => requested ?? 5;\nConsole.WriteLine(EffectiveBatchSize(null));\nConsole.WriteLine(EffectiveBatchSize(0));",
+      "options": [
+        {
+          "id": "a",
+          "text": "5, then 0"
+        },
+        {
+          "id": "b",
+          "text": "5, then 5"
+        },
+        {
+          "id": "c",
+          "text": "0, then 5"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A nullable integer can hold a number, or it can have no value at all.",
+        "The fallback applies to absence, not to a numeric value."
+      ],
+      "explanation": "The first call has no value, so the fallback is selected. The second contains a real integer: zero remains zero.",
+      "referenceSolution": "The output is 5, then 0. The fallback applies only to null; a stored zero is retained."
+    },
+    {
+      "id": "foundations-hard-fill-nullable-value-fallback",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "foundations-null-coalescing",
+      "tags": [
+        "foundations",
+        "nullable-value-type",
+        "null-coalescing",
+        "fallback"
+      ],
+      "title": "Choose a fallback for an optional value",
+      "prompt": "The caller may request zero; use five only when no value was supplied. Which expression completes the return?",
+      "code": "record BatchRequest(int? Requested);\nstatic int EffectiveBatchSize(BatchRequest request) => request.Requested ___;",
+      "options": [
+        {
+          "id": "a",
+          "text": "?? 5"
+        },
+        {
+          "id": "b",
+          "text": ".GetValueOrDefault()"
+        },
+        {
+          "id": "c",
+          "text": "??= 5"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Zero can be an intentional request rather than a sign that the value was omitted.",
+        "Use a fallback that is chosen only when a nullable has no value."
+      ],
+      "explanation": "`?? 5` supplies a default only for null. GetValueOrDefault() without an explicit value returns zero for a missing value too, and the record property cannot be assigned with `??=`.",
+      "referenceSolution": "request.Requested ?? 5"
     },
     {
       "id": "methods-easy-predict-queue-fifo",

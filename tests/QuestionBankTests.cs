@@ -23,12 +23,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.72", bank.BankVersion);
-        Assert.Equal(174, bank.Questions.Count);
+        Assert.Equal("1.14.73", bank.BankVersion);
+        Assert.Equal(176, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(62, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(25, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(63, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(26, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(52, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -109,6 +109,28 @@ public sealed class QuestionBankTests
 
         string? emptyNickname = string.Empty;
         Assert.Equal(string.Empty, emptyNickname ?? "Guest");
+    }
+
+    [Fact]
+    public void HardNullableFallbackPreservesAStoredZero()
+    {
+        var bank = LoadBank();
+        var fill = bank.Questions.Single(item => item.Id == "foundations-hard-fill-nullable-value-fallback");
+        var prediction = bank.Questions.Single(item => item.Id == "foundations-hard-predict-nullable-value-fallback");
+
+        Assert.Equal("hard", fill.Difficulty);
+        Assert.Equal("fill-blank", fill.Type);
+        Assert.Equal("foundations-null-coalescing", fill.VariantFamily);
+        Assert.Equal(fill.VariantFamily, prediction.VariantFamily);
+        Assert.Equal("?? 5", CorrectOptionText(fill));
+        Assert.Equal("5, then 0", CorrectOptionText(prediction));
+        Assert.False(fill.Hints.Any(hint => hint.Contains("??", StringComparison.Ordinal)));
+        Assert.False(prediction.Hints.Any(hint => hint.Contains("??", StringComparison.Ordinal)));
+
+        static int EffectiveBatchSize(int? requested) => requested ?? 5;
+        Assert.Equal(5, EffectiveBatchSize(null));
+        Assert.Equal(0, EffectiveBatchSize(0));
+        Assert.Equal(3, EffectiveBatchSize(3));
     }
 
     [Fact]
