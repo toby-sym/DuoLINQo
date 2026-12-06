@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace DuoLINQo.Api.QuestionBank;
 
@@ -164,6 +165,13 @@ public static class QuestionBankValidator
     private static string NormalizeChoice(string value) =>
         string.Concat(value.Where(character => !char.IsWhiteSpace(character)));
 
+    private static string NormalizeQuestionCode(PracticeQuestion question)
+    {
+        if (string.IsNullOrWhiteSpace(question.Code)) return Normalize(question.Prompt);
+        var code = question.Code.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        return question.Type == "fill-blank" ? Regex.Replace(code, "_{3,}", "___") : code;
+    }
+
     private static string ContentFingerprint(PracticeQuestion question)
     {
         var correctAnswer = question.Type == "write-method"
@@ -172,9 +180,7 @@ public static class QuestionBankValidator
         var fingerprint = new
         {
             question.Type,
-            code = string.IsNullOrWhiteSpace(question.Code)
-                ? Normalize(question.Prompt)
-                : question.Code.Replace("\r\n", "\n").Replace('\r', '\n').Trim(),
+            code = NormalizeQuestionCode(question),
             correctAnswer,
             reviewCriteria = question.ReviewCriteria.OrderBy(value => value, StringComparer.Ordinal).ToArray(),
             referenceCases = question.ReferenceCases.OrderBy(value => value.Name, StringComparer.Ordinal)

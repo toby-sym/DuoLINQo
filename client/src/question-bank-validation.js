@@ -34,6 +34,12 @@ function repeatsAnswerWords(hint, answer) {
   return false
 }
 
+function normalizeQuestionCode(question) {
+  if (!question.code?.trim()) return normalize(question.prompt)
+  const code = question.code.replace(/\r\n?/g, '\n').trim()
+  return question.type === 'fill-blank' ? code.replace(/_{3,}/g, '___') : code
+}
+
 function questionContentFingerprint(question) {
   const correctAnswer = question.type === 'write-method'
     ? question.referenceSolution.trim()
@@ -43,7 +49,7 @@ function questionContentFingerprint(question) {
     .map(({ name, input, expected }) => ({ name, input, expected }))
   return JSON.stringify({
     type: question.type,
-    code: question.code?.trim() ? question.code.replace(/\r\n?/g, '\n').trim() : normalize(question.prompt),
+    code: normalizeQuestionCode(question),
     correctAnswer,
     reviewCriteria: [...(question.reviewCriteria || [])].sort(),
     referenceCases,

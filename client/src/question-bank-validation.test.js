@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.51')
-    expect(bank.questions).toHaveLength(139)
+    expect(bank.bankVersion).toBe('1.14.52')
+    expect(bank.questions).toHaveLength(138)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -553,6 +553,20 @@ describe('tagged question bank', () => {
     copiedQuestion.id = 'same-content-different-id'
     copiedQuestion.title = 'A differently titled repeat'
     copiedQuestion.prompt = `${copiedQuestion.prompt} Use the same snippet and choose again.`
+    duplicate.questions.push(copiedQuestion)
+
+    expect(validateQuestionBank(duplicate).some((error) => error.includes('duplicate practice content'))).toBe(true)
+  })
+
+  it('rejects duplicate fill content when blank marker width differs', () => {
+    const duplicate = structuredClone(bank)
+    const original = duplicate.questions.find((item) => item.id === 'methods-easy-fill-try-get-price')
+    const copiedQuestion = structuredClone(original)
+    copiedQuestion.id = 'methods-medium-duplicate-lookup-width'
+    copiedQuestion.difficulty = 'medium'
+    copiedQuestion.title = 'Repeated dictionary lookup'
+    copiedQuestion.prompt = `${original.prompt} Use a differently worded prompt.`
+    copiedQuestion.code = copiedQuestion.code.replace(/_{3,}/g, '_____')
     duplicate.questions.push(copiedQuestion)
 
     expect(validateQuestionBank(duplicate).some((error) => error.includes('duplicate practice content'))).toBe(true)

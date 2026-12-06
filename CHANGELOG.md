@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Remove the redundant medium dictionary lookup fill-in card; prediction and repair variants still cover zero-versus-missing values.
+- Normalize fill-in blank widths in duplicate-content checks and test the duplicate case in both validators.
+
 - Reword the hard out-parameter hint around the meaning of an unsuccessful search.
 
 - Cover keyboard-selected answer retention and focus when a learner requests a hint.

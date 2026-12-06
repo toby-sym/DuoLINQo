@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.51", bank.BankVersion);
-        Assert.Equal(139, bank.Questions.Count);
+        Assert.Equal("1.14.52", bank.BankVersion);
+        Assert.Equal(138, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(21, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -1177,6 +1177,35 @@ public sealed class QuestionBankTests
         duplicate.Prompt = original.Prompt + " Use the same snippet and choose again.";
         duplicate.Options = original.Options.Select(option => new QuestionOption { Id = option.Id, Text = option.Text }).ToList();
         duplicate.CorrectOptionId = original.CorrectOptionId;
+
+        var errors = QuestionBankValidator.Validate(bank);
+
+        Assert.Contains(errors, error => error.Contains("duplicate practice content", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void BankValidatorRejectsDuplicateFillContentWhenBlankWidthDiffers()
+    {
+        var bank = LoadBank();
+        var original = bank.Questions.Single(item => item.Id == "methods-easy-fill-try-get-price");
+        var duplicate = new PracticeQuestion
+        {
+            Id = "methods-medium-duplicate-lookup-width",
+            TopicId = original.TopicId,
+            Difficulty = "medium",
+            Type = original.Type,
+            VariantFamily = original.VariantFamily,
+            Tags = original.Tags.ToList(),
+            Title = "Repeated dictionary lookup",
+            Prompt = original.Prompt + " Use a differently worded prompt.",
+            Code = original.Code!.Replace("___", "_____"),
+            Options = original.Options.Select(option => new QuestionOption { Id = option.Id, Text = option.Text }).ToList(),
+            CorrectOptionId = original.CorrectOptionId,
+            Hints = original.Hints.ToList(),
+            Explanation = original.Explanation,
+            ReferenceSolution = original.ReferenceSolution
+        };
+        bank.Questions.Add(duplicate);
 
         var errors = QuestionBankValidator.Validate(bank);
 

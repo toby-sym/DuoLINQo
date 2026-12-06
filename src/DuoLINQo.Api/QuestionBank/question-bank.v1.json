@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.51",
+  "bankVersion": "1.14.52",
   "schemaVersion": 1,
   "topics": [
     {
@@ -364,42 +364,6 @@
       ],
       "explanation": "The return is inside the loop, so later values are never visited. Assigning every value also loses the previous maximum.",
       "referenceSolution": "static int Largest(int[] values)\n{\n    var largest = int.MinValue;\n    foreach (var value in values)\n        if (value > largest) largest = value;\n    return largest;\n}"
-    },
-    {
-      "id": "methods-medium-fill-safe-lookup",
-      "topicId": "methods",
-      "difficulty": "medium",
-      "type": "fill-blank",
-      "variantFamily": "methods-dictionary-try-get",
-      "tags": [
-        "methods",
-        "dictionary",
-        "out-parameter"
-      ],
-      "title": "Look up without an exception",
-      "prompt": "Choose the dictionary method that reports whether a key exists and returns its value when found.",
-      "code": "if (prices._____(sku, out var price))\n{\n    return price;\n}",
-      "options": [
-        {
-          "id": "a",
-          "text": "GetValueOrDefault"
-        },
-        {
-          "id": "b",
-          "text": "TryGetValue"
-        },
-        {
-          "id": "c",
-          "text": "Add"
-        }
-      ],
-      "correctOptionId": "b",
-      "hints": [
-        "The method needs to tell you whether the key was present.",
-        "Look for the method that uses an out parameter for the value."
-      ],
-      "explanation": "TryGetValue returns a bool and writes the found value to the out variable, without throwing for a missing key.",
-      "referenceSolution": "Use prices.TryGetValue(sku, out var price)."
     },
     {
       "id": "methods-medium-predict-zero-price",
