@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Wrap long C# answer-choice tokens within phone-width cards.
+
 - Preserve exercise-style and concept variety when recent-question filters leave only one fresh style.
 
 - Add medium interface questions about `IDisposable`, scope cleanup, early returns, and exceptions.
