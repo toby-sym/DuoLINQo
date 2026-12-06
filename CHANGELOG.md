@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve exercise-style and concept variety when recent-question filters leave only one fresh style.
+
 - Add medium interface questions about `IDisposable`, scope cleanup, early returns, and exceptions.
 
 - Add medium interface practice for writable `ICollection<T>` contracts and their `Add` and `Count` members.
