@@ -243,6 +243,8 @@ public static class ApiEndpoints
             if (session is null || session.CompletedAt is not null) return Results.NotFound();
             var row = CurrentQuestion(session);
             var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            if (session.Attempts.Any(attempt => attempt.QuestionId == question.Id))
+                return Results.Conflict(new { message = "Hints are only available before answering." });
             if (row.HintsUsed >= question.Hints.Count)
                 return Results.Ok(new { hint = (string?)null, remaining = 0 });
             var hint = question.Hints[row.HintsUsed++];
