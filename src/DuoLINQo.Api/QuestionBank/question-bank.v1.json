@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.61",
+  "bankVersion": "1.14.62",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6028,6 +6028,80 @@
       ],
       "explanation": "Queue<T> uses Dequeue to remove and return its oldest value. Peek only reads that value, and Pop belongs to Stack<T>.",
       "referenceSolution": "Replace Pop with Dequeue; it removes and returns the oldest queued value."
+    },
+    {
+      "id": "methods-medium-predict-remove-all-matches",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "list-remove-all-matches",
+      "tags": [
+        "methods",
+        "collections",
+        "list",
+        "remove-all"
+      ],
+      "title": "Count every removed match",
+      "prompt": "What count is returned, and what values remain, in that order?",
+      "code": "var levels = new List<int> { 2, 7, 4, 7, 9 };\nvar removed = levels.RemoveAll(level => level < 5);\nConsole.WriteLine($\"{removed}: {string.Join(\", \", levels)}\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "2: 7, 7, 9"
+        },
+        {
+          "id": "b",
+          "text": "True: 7, 4, 7, 9"
+        },
+        {
+          "id": "c",
+          "text": "2: 2, 7, 4, 7, 9"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "RemoveAll checks each item against the predicate and removes every match.",
+        "Count the values below 5, then keep both 7s and 9."
+      ],
+      "explanation": "Two values match level < 5: 2 and 4. RemoveAll removes both and returns 2; the two 7s and 9 remain in their original order.",
+      "referenceSolution": "The output is 2: 7, 7, 9."
+    },
+    {
+      "id": "methods-medium-fix-remove-only-first-match",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "list-remove-all-matches",
+      "tags": [
+        "methods",
+        "collections",
+        "list",
+        "remove-all"
+      ],
+      "title": "Remove every matching tag",
+      "prompt": "This cleanup must remove every exact \"new\" tag, including duplicates. Which replacement does that and reports how many tags it removed?",
+      "code": "var tags = new List<string> { \"new\", \"sale\", \"new\" };\nvar removed = tags.Remove(\"new\");\nConsole.WriteLine($\"{removed}: {string.Join(\", \", tags)}\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use tags.RemoveAll(tag => tag == \"new\")."
+        },
+        {
+          "id": "b",
+          "text": "Keep tags.Remove(\"new\"); it removes every matching tag."
+        },
+        {
+          "id": "c",
+          "text": "Use tags.Clear(); it removes only matching tags."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Remove returns after removing one matching item.",
+        "Choose the list method that takes a predicate and removes every item it matches."
+      ],
+      "explanation": "RemoveAll evaluates the predicate for each item, removes both exact \"new\" tags, and returns 2. Remove removes only the first match and returns a bool; Clear would also delete \"sale\".",
+      "referenceSolution": "Replace Remove with tags.RemoveAll(tag => tag == \"new\"); it returns 2 and leaves only \"sale\"."
     }
   ]
 }

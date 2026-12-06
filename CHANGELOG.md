@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Methods/medium pair for `List<T>.RemoveAll`, including duplicate-match and no-match references.
+
 - Add a Methods/easy FIFO queue pair for Enqueue, Dequeue, Peek, and removal of the oldest item.
 
 - Add a Foundations/hard pair for record value equality, object identity, and value-based HashSet membership.

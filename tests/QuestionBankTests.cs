@@ -16,13 +16,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.61", bank.BankVersion);
-        Assert.Equal(154, bank.Questions.Count);
+        Assert.Equal("1.14.62", bank.BankVersion);
+        Assert.Equal(156, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(52, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(53, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(43, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(44, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -1075,13 +1075,14 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
-    public void MethodsSteadyHasEnoughDistinctCardsForAFocusedRound()
+    public void MethodsSteadyCanFillFiveCardsWithDistinctFamiliesAndAllStyles()
     {
         var bank = LoadBank();
         var methodsSteady = bank.Questions
             .Where(question => question.TopicId == "methods" && question.Difficulty == "medium")
             .ToList();
 
+        Assert.Equal(5, methodsSteady.Select(question => question.VariantFamily).Distinct().Count());
         var selections = Enumerable.Range(0, 32)
             .Select(seed => SessionPlanner.Select(methodsSteady, [], 5, new Random(seed)))
             .ToList();
@@ -1090,9 +1091,35 @@ public sealed class QuestionBankTests
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
+    }
+
+    [Fact]
+    public void MethodsMediumRemoveAllRemovesEveryPredicateMatchAndReturnsTheCount()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "methods-medium-predict-remove-all-matches");
+        var repair = bank.Questions.Single(item => item.Id == "methods-medium-fix-remove-only-first-match");
+
+        Assert.Equal("list-remove-all-matches", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("2: 7, 7, 9", CorrectOptionText(prediction));
+        Assert.Equal("Use tags.RemoveAll(tag => tag == \"new\").", CorrectOptionText(repair));
+
+        var levels = new List<int> { 2, 7, 4, 7, 9 };
+        Assert.Equal(2, levels.RemoveAll(level => level < 5));
+        Assert.Equal(new[] { 7, 7, 9 }, levels);
+
+        var tags = new List<string> { "new", "sale", "new" };
+        Assert.Equal(2, tags.RemoveAll(tag => tag == "new"));
+        Assert.Equal(new[] { "sale" }, tags);
+
+        var unchanged = new List<int> { 4, 6 };
+        Assert.Equal(0, unchanged.RemoveAll(value => value < 0));
+        Assert.Equal(new[] { 4, 6 }, unchanged);
+        Assert.Equal(0, new List<int>().RemoveAll(value => value < 0));
     }
 
     [Fact]

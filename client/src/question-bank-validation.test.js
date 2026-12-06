@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.61')
-    expect(bank.questions).toHaveLength(154)
+    expect(bank.bankVersion).toBe('1.14.62')
+    expect(bank.questions).toHaveLength(156)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -354,6 +354,16 @@ describe('tagged question bank', () => {
     expect(repair.variantFamily).toBe(prediction.variantFamily)
     expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('Ada, Mira, 2')
     expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('tasks.Dequeue()')
+  })
+
+  it('covers RemoveAll counting duplicate predicate matches', () => {
+    const prediction = bank.questions.find((item) => item.id === 'methods-medium-predict-remove-all-matches')
+    const repair = bank.questions.find((item) => item.id === 'methods-medium-fix-remove-only-first-match')
+
+    expect(prediction.variantFamily).toBe('list-remove-all-matches')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('2: 7, 7, 9')
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toContain('RemoveAll')
   })
 
   it('keeps a distinct medium lookup blank for stored-zero prices', () => {
