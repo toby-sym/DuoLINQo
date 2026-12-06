@@ -270,12 +270,17 @@ describe('the practice feedback loop', () => {
       const user = userEvent.setup()
       const hint = 'Think about whether each value is kept or changed.'
       const firstChoice = screen.getByRole('radio', { name: /Where/ })
+      const selectedChoice = screen.getByRole('radio', { name: /Select/ })
+      firstChoice.focus()
+      await user.keyboard('{ArrowDown}')
+      expect(selectedChoice.getAttribute('aria-checked')).toBe('true')
+
       await user.click(await screen.findByRole('button', { name: /Get a hint/ }))
       expect((await screen.findByRole('status')).textContent).toContain(hint)
-      await waitFor(() => expect(document.activeElement).toBe(firstChoice))
+      await waitFor(() => expect(document.activeElement).toBe(selectedChoice))
+      expect(selectedChoice.getAttribute('aria-checked')).toBe('true')
       expect(screen.queryByRole('button', { name: /Get a hint|Another hint/ })).toBeNull()
 
-      await user.click(screen.getByRole('radio', { name: /Select/ }))
       await user.click(screen.getByRole('button', { name: /Check this answer/ }))
       const feedback = await screen.findByRole('region', { name: 'Answer feedback' })
       expect(feedback.textContent).toContain('Where keeps values that pass a condition.')
