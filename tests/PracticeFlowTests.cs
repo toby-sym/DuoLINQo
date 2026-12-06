@@ -140,6 +140,15 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.False(restoredFeedback.GetProperty("correct").GetBoolean());
             Assert.Equal(originalQuestion.Explanation, restoredFeedback.GetProperty("explanation").GetString());
             Assert.Equal(originalQuestion.ReferenceSolution, restoredFeedback.GetProperty("referenceSolution").GetString());
+
+            var lateHintResponse = await ada.PostAsJsonAsync($"/api/sessions/{sessionId}/hint", new { });
+            Assert.Equal(HttpStatusCode.Conflict, lateHintResponse.StatusCode);
+            using var lateHintJson = JsonDocument.Parse(await lateHintResponse.Content.ReadAsStringAsync());
+            Assert.Equal("Hints are only available before answering.", lateHintJson.RootElement.GetProperty("message").GetString());
+            var resumedAfterLateHint = await ada.GetFromJsonAsync<JsonElement>("/api/sessions/current");
+            var questionAfterLateHint = resumedAfterLateHint.GetProperty("session").GetProperty("currentQuestion");
+            Assert.Equal(1, questionAfterLateHint.GetProperty("hintsUsed").GetInt32());
+            Assert.Equal(1, questionAfterLateHint.GetProperty("hintsRevealed").GetArrayLength());
             var missedProgress = await ada.GetFromJsonAsync<JsonElement>("/api/progress");
             Assert.Equal(1, missedProgress.GetProperty("cardsAttempted").GetInt32());
             var missedHistory = missedProgress.GetProperty("recentAttempts");
