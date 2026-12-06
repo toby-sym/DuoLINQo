@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.41", bank.BankVersion);
-        Assert.Equal(130, bank.Questions.Count);
+        Assert.Equal("1.14.42", bank.BankVersion);
+        Assert.Equal(131, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(28, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(29, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -866,6 +866,25 @@ public sealed class QuestionBankTests
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
         Assert.True(selections.SelectMany(selected => selected).Select(question => question.Id).Distinct().Count() > 5);
+    }
+
+    [Fact]
+    public void MediumInterfaceDiscountRuleFloorsItsResultAtZero()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.Single(item => item.Id == "interfaces-medium-write-floor-discount");
+
+        Assert.Equal("interface-rule-contract", question.VariantFamily);
+        Assert.Contains("Math.Max(0m", question.ReferenceSolution);
+
+        static decimal ApplyDiscount(decimal price, decimal discount) => Math.Max(0m, price - discount);
+
+        Assert.Equal("85", question.ReferenceCases[0].Expected);
+        Assert.Equal(85m, ApplyDiscount(100m, 15m));
+        Assert.Equal("0", question.ReferenceCases[1].Expected);
+        Assert.Equal(0m, ApplyDiscount(30m, 50m));
+        Assert.Equal("0", question.ReferenceCases[2].Expected);
+        Assert.Equal(0m, ApplyDiscount(20m, 20m));
     }
 
     [Fact]

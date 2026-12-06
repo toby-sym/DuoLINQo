@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.41",
+  "bankVersion": "1.14.42",
   "schemaVersion": 1,
   "topics": [
     {
@@ -2948,6 +2948,51 @@
       ],
       "explanation": "The interface call dispatches to TaxRule.Total. The tax is 40 × 0.25 = 10, so the total is 40 + 10 = 50.",
       "referenceSolution": "The output is 50."
+    },
+    {
+      "id": "interfaces-medium-write-floor-discount",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "interface-rule-contract",
+      "tags": [
+        "interfaces",
+        "contracts",
+        "methods",
+        "decimal",
+        "edge-case"
+      ],
+      "title": "Apply a fixed discount safely",
+      "prompt": "Implement Apply for a non-negative price and discount. Subtract the fixed discount, but never return a negative total.",
+      "code": "interface IPriceRule { decimal Apply(decimal price, decimal discount); }\nsealed class DiscountRule : IPriceRule\n{\n    public decimal Apply(decimal price, decimal discount)\n    {\n        // Write the method body.\n    }\n}",
+      "hints": [
+        "Subtract the fixed discount amount from the price.",
+        "If that difference is below zero, return zero instead."
+      ],
+      "explanation": "Subtract the fixed amount, then floor the result at zero so a discount larger than the price never produces a negative total.",
+      "referenceSolution": "public decimal Apply(decimal price, decimal discount)\n{\n    return Math.Max(0m, price - discount);\n}",
+      "reviewCriteria": [
+        "Subtracts the fixed discount from the price.",
+        "Never returns a negative total.",
+        "Returns zero when the discount equals or exceeds the price."
+      ],
+      "referenceCases": [
+        {
+          "name": "discount below price",
+          "input": "price=100, discount=15",
+          "expected": "85"
+        },
+        {
+          "name": "discount above price",
+          "input": "price=30, discount=50",
+          "expected": "0"
+        },
+        {
+          "name": "discount equals price",
+          "input": "price=20, discount=20",
+          "expected": "0"
+        }
+      ]
     },
     {
       "id": "linq-easy-fill-any-predicate",

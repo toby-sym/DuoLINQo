@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an Interfaces/medium method-writing variant for a fixed discount, with exact-zero and below-zero boundary references.
+
 - Flush queued scratchpad drafts before recording an open-code response so a late autosave cannot target the next question.
 
 - Add an easy Foundations method prompt for safe last-item access, covering empty, single-item, and multi-item lists.
