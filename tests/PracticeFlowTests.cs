@@ -4,6 +4,7 @@ using System.Text.Json;
 using DuoLINQo.Api.Data;
 using DuoLINQo.Api.Models;
 using DuoLINQo.Api.QuestionBank;
+using DuoLINQo.Api.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -812,8 +813,8 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
 
             await using (var snapshotScope = factory.Services.CreateAsyncScope())
             {
-                var db = snapshotScope.ServiceProvider.GetRequiredService<AppDbContext>();
-                var snapshots = await db.SessionQuestions
+                var snapshotDb = snapshotScope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var snapshots = await snapshotDb.SessionQuestions
                     .Where(question => question.SessionId == Guid.Parse(sessionId))
                     .Select(question => question.QuestionSnapshotJson)
                     .ToArrayAsync();
