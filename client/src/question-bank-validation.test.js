@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.47')
-    expect(bank.questions).toHaveLength(136)
+    expect(bank.bankVersion).toBe('1.14.48')
+    expect(bank.questions).toHaveLength(137)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -94,6 +94,17 @@ describe('tagged question bank', () => {
     expect(firstSeen.code).toContain('uniqueNames.___(name)')
     expect(firstSeen.options.find((option) => option.id === firstSeen.correctOptionId).text).toBe('Add')
     expect(firstSeen.hints.join(' ')).not.toMatch(/\bAdd\b/i)
+  })
+
+  it('gives HashSet practice a first-seen method-writing variant', () => {
+    const fill = bank.questions.find((item) => item.id === 'methods-medium-fill-hashset-first-name')
+    const method = bank.questions.find((item) => item.id === 'methods-medium-write-first-seen-names')
+
+    expect(method.type).toBe('write-method')
+    expect(method.variantFamily).toBe(fill.variantFamily)
+    expect(method.referenceSolution).toContain('if (seen.Add(name)) result.Add(name)')
+    expect(method.referenceCases.map((testCase) => testCase.expected)).toEqual(['[Ada, Mira, Lin]', '[]', '[Mira]', '[Lin, Ada, Mira]'])
+    expect(method.reviewCriteria).toHaveLength(4)
   })
 
   it('states the non-empty input assumption for loop-based maximum questions', () => {

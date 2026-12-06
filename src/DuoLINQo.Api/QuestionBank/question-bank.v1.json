@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.47",
+  "bankVersion": "1.14.48",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4750,6 +4750,57 @@
       ],
       "explanation": "HashSet<T>.Add returns true only for a new value. Using that result keeps one copy of each name in its first-seen order.",
       "referenceSolution": "if (uniqueNames.Add(name))\n    firstSeen.Add(name);"
+    },
+    {
+      "id": "methods-medium-write-first-seen-names",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "methods-hashset-unique-values",
+      "tags": [
+        "methods",
+        "collections",
+        "sets",
+        "unique-values",
+        "write-method"
+      ],
+      "title": "Return first-seen names",
+      "prompt": "Write a method that returns each name only once, preserving the order of its first appearance. The source must remain unchanged.",
+      "code": "static IReadOnlyList<string> FirstSeenNames(IEnumerable<string> names)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Keep a set of names already encountered and a separate list for the returned order.",
+        "Use the set's insertion result to decide whether to append each name."
+      ],
+      "explanation": "A HashSet tracks membership, and Add returns true only for a first insertion. Append names only then to keep their original order without changing the source.",
+      "referenceSolution": "static IReadOnlyList<string> FirstSeenNames(IEnumerable<string> names)\n{\n    var seen = new HashSet<string>();\n    var result = new List<string>();\n    foreach (var name in names)\n        if (seen.Add(name)) result.Add(name);\n    return result;\n}",
+      "reviewCriteria": [
+        "Tracks names already encountered with a set.",
+        "Adds a name to the result only the first time it appears.",
+        "Preserves the order of first appearances.",
+        "Returns an empty list for empty input and leaves the source unchanged."
+      ],
+      "referenceCases": [
+        {
+          "name": "interleaved repeats",
+          "input": "names=[Ada, Mira, Ada, Lin]",
+          "expected": "[Ada, Mira, Lin]"
+        },
+        {
+          "name": "empty input",
+          "input": "names=[]",
+          "expected": "[]"
+        },
+        {
+          "name": "all values repeat",
+          "input": "names=[Mira, Mira, Mira]",
+          "expected": "[Mira]"
+        },
+        {
+          "name": "keeps first-seen order",
+          "input": "names=[Lin, Ada, Mira]",
+          "expected": "[Lin, Ada, Mira]"
+        }
+      ]
     },
     {
       "id": "foundations-easy-fill-remainder",

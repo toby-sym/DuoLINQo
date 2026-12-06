@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.47", bank.BankVersion);
-        Assert.Equal(136, bank.Questions.Count);
+        Assert.Equal("1.14.48", bank.BankVersion);
+        Assert.Equal(137, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(31, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(32, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -204,6 +204,35 @@ public sealed class QuestionBankTests
         foreach (var value in values)
             if (seen.Add(value)) result.Add(value);
         Assert.Equal(new[] { "Ada", "Mira", "Lin" }, result);
+    }
+
+    [Fact]
+    public void HashSetMethodReturnsEachNameOnceInFirstSeenOrder()
+    {
+        var bank = LoadBank();
+        var method = bank.Questions.Single(item => item.Id == "methods-medium-write-first-seen-names");
+        var fill = bank.Questions.Single(item => item.Id == "methods-medium-fill-hashset-first-name");
+
+        Assert.Equal("write-method", method.Type);
+        Assert.Equal(fill.VariantFamily, method.VariantFamily);
+        Assert.Equal(new[] { "[Ada, Mira, Lin]", "[]", "[Mira]", "[Lin, Ada, Mira]" },
+            method.ReferenceCases.Select(testCase => testCase.Expected).ToArray());
+
+        var source = new[] { "Ada", "Mira", "Ada", "Lin" };
+        Assert.Equal(new[] { "Ada", "Mira", "Lin" }, FirstSeenNames(source));
+        Assert.Equal(new[] { "Ada", "Mira", "Ada", "Lin" }, source);
+        Assert.Empty(FirstSeenNames(Array.Empty<string>()));
+        Assert.Equal(new[] { "Mira" }, FirstSeenNames(new[] { "Mira", "Mira", "Mira" }));
+        Assert.Equal(new[] { "Lin", "Ada", "Mira" }, FirstSeenNames(new[] { "Lin", "Ada", "Mira" }));
+
+        static IReadOnlyList<string> FirstSeenNames(IEnumerable<string> names)
+        {
+            var seen = new HashSet<string>();
+            var result = new List<string>();
+            foreach (var name in names)
+                if (seen.Add(name)) result.Add(name);
+            return result;
+        }
     }
 
     [Fact]
