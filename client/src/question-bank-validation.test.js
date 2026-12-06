@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.52')
-    expect(bank.questions).toHaveLength(138)
+    expect(bank.bankVersion).toBe('1.14.53')
+    expect(bank.questions).toHaveLength(139)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -273,6 +273,17 @@ describe('tagged question bank', () => {
     expect(scores.variantFamily).toBe(tags.variantFamily)
     expect(scores.referenceSolution).toContain('SelectMany')
     expect(scores.referenceCases).toHaveLength(3)
+  })
+
+  it('keeps a distinct medium lookup blank for stored-zero prices', () => {
+    const easy = bank.questions.find((item) => item.id === 'methods-easy-fill-try-get-price')
+    const medium = bank.questions.find((item) => item.id === 'methods-medium-fill-safe-lookup')
+
+    expect(medium.type).toBe('fill-blank')
+    expect(medium.difficulty).toBe('medium')
+    expect(medium.variantFamily).toBe(easy.variantFamily)
+    expect(medium.code).toContain('price == 0m')
+    expect(medium.options.find((option) => option.id === medium.correctOptionId).text).toBe('TryGetValue')
   })
 
   it('checks that TryAdd preserves existing values and inserts missing keys', () => {

@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.52", bank.BankVersion);
-        Assert.Equal(138, bank.Questions.Count);
+        Assert.Equal("1.14.53", bank.BankVersion);
+        Assert.Equal(139, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(21, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -27,6 +27,19 @@ public sealed class QuestionBankTests
         foreach (var topic in bank.Topics)
             foreach (var difficulty in new[] { "easy", "medium", "hard" })
                 Assert.True(bank.Questions.Count(question => question.TopicId == topic.Id && question.Difficulty == difficulty) >= 2);
+    }
+
+    [Fact]
+    public void MediumLookupCardKeepsItsIdAndTestsStoredZeroSeparatelyFromMissing()
+    {
+        var bank = LoadBank();
+        var easy = bank.Questions.Single(item => item.Id == "methods-easy-fill-try-get-price");
+        var medium = bank.Questions.Single(item => item.Id == "methods-medium-fill-safe-lookup");
+
+        Assert.Equal("fill-blank", medium.Type);
+        Assert.Equal(easy.VariantFamily, medium.VariantFamily);
+        Assert.Contains("price == 0m", medium.Code ?? string.Empty);
+        Assert.Equal("TryGetValue", CorrectOptionText(medium));
     }
 
     [Fact]

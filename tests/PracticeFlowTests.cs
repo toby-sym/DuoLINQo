@@ -75,6 +75,47 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     }
 
     [Fact]
+    public async Task ResumesAnActiveQuestionFromThePreviousBankVersion()
+    {
+        var email = $"resume-old-question-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        using var client = factory.CreateClient();
+
+        var registration = await client.PostAsJsonAsync("/api/auth/register", new { email, password });
+        Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = await users.FindByEmailAsync(email) ?? throw new InvalidOperationException("The test account was not created.");
+            var session = new PracticeSession
+            {
+                UserId = user.Id,
+                BankVersion = "1.14.51",
+                Difficulty = "medium",
+                TopicIdsJson = JsonSerializer.Serialize(new[] { "methods" })
+            };
+            session.Questions.Add(new SessionQuestion
+            {
+                Session = session,
+                QuestionId = "methods-medium-fill-safe-lookup",
+                Position = 0
+            });
+            db.PracticeSessions.Add(session);
+            await db.SaveChangesAsync();
+        }
+
+        var resumed = await client.GetAsync("/api/sessions/current");
+        Assert.Equal(HttpStatusCode.OK, resumed.StatusCode);
+        using var resumedJson = JsonDocument.Parse(await resumed.Content.ReadAsStringAsync());
+        var question = resumedJson.RootElement.GetProperty("session").GetProperty("currentQuestion");
+        Assert.Equal("methods-medium-fill-safe-lookup", question.GetProperty("id").GetString());
+        Assert.Equal("fill-blank", question.GetProperty("type").GetString());
+        Assert.Equal("medium", question.GetProperty("difficulty").GetString());
+    }
+
+    [Fact]
     public async Task AccountsCanResumeTheirOwnRoundButCannotReadAnotherAccountsProgress()
     {
         var adaEmail = $"ada-{Guid.NewGuid():N}@example.test";

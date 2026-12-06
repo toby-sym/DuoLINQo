@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Remove the redundant medium dictionary lookup fill-in card; prediction and repair variants still cover zero-versus-missing values.
+- Preserve the medium dictionary lookup question ID for saved rounds and focus it on distinguishing a stored zero from a missing key.
 - Normalize fill-in blank widths in duplicate-content checks and test the duplicate case in both validators.
 
 - Reword the hard out-parameter hint around the meaning of an unsuccessful search.

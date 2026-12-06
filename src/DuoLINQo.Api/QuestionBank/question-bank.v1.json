@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.52",
+  "bankVersion": "1.14.53",
   "schemaVersion": 1,
   "topics": [
     {
@@ -440,6 +440,44 @@
       ],
       "explanation": "TryGetValue returns false only when the key is absent; it returns true for a stored zero and writes that zero to price.",
       "referenceSolution": "static bool TryGetPrice(IReadOnlyDictionary<string, decimal> prices, string sku, out decimal price)\n{\n    return prices.TryGetValue(sku, out price);\n}"
+    },
+    {
+      "id": "methods-medium-fill-safe-lookup",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "methods-dictionary-try-get",
+      "tags": [
+        "methods",
+        "dictionary",
+        "trygetvalue",
+        "out-parameter",
+        "zero-value"
+      ],
+      "title": "Recognize a stored zero price",
+      "prompt": "Which dictionary lookup makes this true only when the SKU exists with a zero price?",
+      "code": "var isZeroPrice = prices._____(sku, out var price) && price == 0m;",
+      "options": [
+        {
+          "id": "a",
+          "text": "GetValueOrDefault"
+        },
+        {
+          "id": "b",
+          "text": "TryGetValue"
+        },
+        {
+          "id": "c",
+          "text": "Add"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A missing key and a stored zero can look identical if you inspect only the numeric value.",
+        "Choose a lookup that reports key presence separately from the out value."
+      ],
+      "explanation": "TryGetValue reports whether the SKU exists and writes its price to the out variable. The condition checks for zero only when the lookup succeeds.",
+      "referenceSolution": "Use prices.TryGetValue(sku, out var price) && price == 0m."
     },
     {
       "id": "methods-hard-predict-refill",
