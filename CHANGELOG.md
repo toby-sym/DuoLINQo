@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Methods/easy FIFO queue pair for Enqueue, Dequeue, Peek, and removal of the oldest item.
+
 - Add a Foundations/hard pair for record value equality, object identity, and value-based HashSet membership.
 
 - Add an Interfaces/hard pair for IEnumerable covariance and safe narrowing with OfType, verified across mixed and empty sequences.

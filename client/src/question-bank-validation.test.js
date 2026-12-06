@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.60')
-    expect(bank.questions).toHaveLength(152)
+    expect(bank.bankVersion).toBe('1.14.61')
+    expect(bank.questions).toHaveLength(154)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -344,6 +344,16 @@ describe('tagged question bank', () => {
     expect(scores.variantFamily).toBe(tags.variantFamily)
     expect(scores.referenceSolution).toContain('SelectMany')
     expect(scores.referenceCases).toHaveLength(3)
+  })
+
+  it('covers FIFO queue operations and removes the oldest value', () => {
+    const prediction = bank.questions.find((item) => item.id === 'methods-easy-predict-queue-fifo')
+    const repair = bank.questions.find((item) => item.id === 'methods-easy-fix-queue-dequeue')
+
+    expect(prediction.variantFamily).toBe('queue-fifo')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('Ada, Mira, 2')
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('tasks.Dequeue()')
   })
 
   it('keeps a distinct medium lookup blank for stored-zero prices', () => {

@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.60",
+  "bankVersion": "1.14.61",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5954,6 +5954,80 @@
       ],
       "explanation": "ReferenceEquals only succeeds when both references point to the same object. HashSet<Badge>.Contains uses the default equality comparer, which applies the record's value equality.",
       "referenceSolution": "Use badges.Contains(candidate). EqualityComparer<Badge>.Default applies the record's generated value equality."
+    },
+    {
+      "id": "methods-easy-predict-queue-fifo",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "queue-fifo",
+      "tags": [
+        "methods",
+        "collections",
+        "queue",
+        "fifo"
+      ],
+      "title": "Read queued work in arrival order",
+      "prompt": "What three values are printed, in order?",
+      "code": "var tasks = new Queue<string>(new[] { \"Ada\", \"Mira\" });\ntasks.Enqueue(\"Lin\");\nConsole.WriteLine(tasks.Dequeue());\nConsole.WriteLine(tasks.Peek());\nConsole.WriteLine(tasks.Count);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ada, Mira, 2"
+        },
+        {
+          "id": "b",
+          "text": "Lin, Mira, 2"
+        },
+        {
+          "id": "c",
+          "text": "Ada, Lin, 3"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A queue follows first-in, first-out order; new values join at the back.",
+        "Dequeue removes the front value, while Peek reads the next front without removing it."
+      ],
+      "explanation": "Enqueue places Lin at the back. Dequeue returns and removes Ada, Peek then reads Mira without removing it, and two values remain.",
+      "referenceSolution": "The output is Ada, Mira, 2."
+    },
+    {
+      "id": "methods-easy-fix-queue-dequeue",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "queue-fifo",
+      "tags": [
+        "methods",
+        "collections",
+        "queue",
+        "fifo"
+      ],
+      "title": "Remove the next queued value",
+      "prompt": "This stack-style call does not compile for a Queue<int>. Which replacement removes and returns the oldest queued value?",
+      "code": "var tasks = new Queue<int>(new[] { 2, 4, 6 });\nvar next = tasks.Pop();\nConsole.WriteLine(next);",
+      "options": [
+        {
+          "id": "a",
+          "text": "tasks.Dequeue()"
+        },
+        {
+          "id": "b",
+          "text": "tasks.Peek()"
+        },
+        {
+          "id": "c",
+          "text": "tasks.Enqueue(2)"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The oldest queued value is at the front of the FIFO collection.",
+        "Choose the member that removes the front value and returns it."
+      ],
+      "explanation": "Queue<T> uses Dequeue to remove and return its oldest value. Peek only reads that value, and Pop belongs to Stack<T>.",
+      "referenceSolution": "Replace Pop with Dequeue; it removes and returns the oldest queued value."
     }
   ]
 }
