@@ -1491,7 +1491,7 @@ public sealed class QuestionBankTests
         Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
         Assert.Equal("True, then False.", CorrectOptionText(prediction));
         Assert.Equal("Use badges.Contains(candidate), which applies the record's value equality.", CorrectOptionText(repair));
-        Assert.Equal(5, bank.Questions
+        Assert.Equal(6, bank.Questions
             .Where(question => question.TopicId == "foundations" && question.Difficulty == "hard")
             .Select(question => question.VariantFamily)
             .Distinct()
