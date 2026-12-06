@@ -14,7 +14,7 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.37", bank.BankVersion);
+        Assert.Equal("1.14.38", bank.BankVersion);
         Assert.Equal(126, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(27, bank.Questions.Count(question => question.Type == "write-method"));
@@ -566,6 +566,17 @@ public sealed class QuestionBankTests
             Assert.InRange(selected.Select(question => question.VariantFamily).Distinct().Count(), 4, 5);
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
+    }
+
+    [Fact]
+    public void InterfaceDispatchHintGuidesWithoutNamingTheMember()
+    {
+        var question = LoadBank().Questions.Single(item => item.Id == "interfaces-medium-fill-output");
+        var hintText = string.Join(" ", question.Hints);
+
+        Assert.Equal("Format", CorrectOptionText(question));
+        Assert.True(hintText.Contains("interface contract", StringComparison.OrdinalIgnoreCase));
+        Assert.False(hintText.Contains("Format", StringComparison.Ordinal));
     }
 
     [Fact]
