@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.68",
+  "bankVersion": "1.14.69",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6473,6 +6473,132 @@
       ],
       "explanation": "Stack<T>.Pop returns and removes the newest value. Peek only reads it, and Dequeue is a Queue<T> operation.",
       "referenceSolution": "Replace Dequeue with tasks.Pop(); it returns 4 and removes it from the stack."
+    },
+    {
+      "id": "foundations-easy-predict-safe-integer-parse",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "foundations-safe-integer-parsing",
+      "tags": [
+        "foundations",
+        "numeric",
+        "parsing",
+        "int32",
+        "invalid-input"
+      ],
+      "title": "Read whole numbers safely",
+      "prompt": "What values are printed, in order?",
+      "code": "var inputs = new[] { \"18\", \"later\", \"2147483648\", \"-2147483648\" };\nforeach (var input in inputs)\n{\n    if (int.TryParse(input, out var value))\n        Console.WriteLine(value);\n    else\n        Console.WriteLine(\"invalid\");\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "18, 0, 0, -2147483648"
+        },
+        {
+          "id": "b",
+          "text": "18, invalid, 2147483648, -2147483648"
+        },
+        {
+          "id": "c",
+          "text": "18, invalid, invalid, -2147483648"
+        }
+      ],
+      "correctOptionId": "c",
+      "hints": [
+        "A parsed integer must fit inside the signed 32-bit range.",
+        "Only write the parsed value when the operation reports success; the failure branch prints its own text."
+      ],
+      "explanation": "18 and the minimum Int32 value are in range. The word and the value above Int32.MaxValue fail parsing, so each uses the invalid branch.",
+      "referenceSolution": "The output is 18, invalid, invalid, then -2147483648.",
+      "referenceCases": [
+        {
+          "name": "valid positive",
+          "input": "18",
+          "expected": "18"
+        },
+        {
+          "name": "malformed text",
+          "input": "later",
+          "expected": "invalid"
+        },
+        {
+          "name": "above Int32 maximum",
+          "input": "2147483648",
+          "expected": "invalid"
+        },
+        {
+          "name": "minimum Int32",
+          "input": "-2147483648",
+          "expected": "-2147483648"
+        }
+      ]
+    },
+    {
+      "id": "foundations-easy-fix-safe-integer-parse",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "foundations-safe-integer-parsing",
+      "tags": [
+        "foundations",
+        "numeric",
+        "parsing",
+        "int32",
+        "invalid-input",
+        "bug-fix"
+      ],
+      "title": "Use a fallback when parsing fails",
+      "prompt": "This method should return a whole number when input is valid and 0 when the text is malformed or outside the int range. Which replacement handles both paths?",
+      "code": "static int ReadWholeNumber(string input)\n{\n    return int.Parse(input);\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "int.TryParse(input, out var value) ? value : 0"
+        },
+        {
+          "id": "b",
+          "text": "int.Parse(input) ?? 0"
+        },
+        {
+          "id": "c",
+          "text": "int.TryParse(input, out var value) ? 0 : value"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Choose an operation that reports success without throwing on malformed input.",
+        "Use the parsed number on success and the fallback only on failure."
+      ],
+      "explanation": "TryParse provides a success flag and the parsed value. The conditional expression returns the value for a valid int and zero for malformed or out-of-range text.",
+      "referenceSolution": "Use int.TryParse(input, out var value) ? value : 0; malformed and out-of-range text returns 0.",
+      "referenceCases": [
+        {
+          "name": "positive whole number",
+          "input": "25",
+          "expected": "25"
+        },
+        {
+          "name": "negative whole number",
+          "input": "-3",
+          "expected": "-3"
+        },
+        {
+          "name": "maximum Int32",
+          "input": "2147483647",
+          "expected": "2147483647"
+        },
+        {
+          "name": "malformed text",
+          "input": "later",
+          "expected": "0"
+        },
+        {
+          "name": "above Int32 maximum",
+          "input": "2147483648",
+          "expected": "0"
+        }
+      ]
     }
   ]
 }
