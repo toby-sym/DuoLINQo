@@ -787,7 +787,7 @@ public sealed class QuestionBankTests
         Assert.Equal("linq-join-duplicate-keys", prediction.VariantFamily);
         Assert.Equal("4 rows", CorrectOptionText(prediction));
         Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
-        Assert.Equal("Append Distinct() before Count().", CorrectOptionText(repair));
+        Assert.Equal("Apply Distinct() to the projected join result before counting.", CorrectOptionText(repair));
         Assert.Contains(".Distinct().Count()", repair.ReferenceSolution);
         Assert.False(repair.Hints.Any(hint => hint.Contains("Distinct", StringComparison.OrdinalIgnoreCase)));
 

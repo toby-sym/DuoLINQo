@@ -118,11 +118,11 @@ describe('tagged question bank', () => {
     expect(prediction.difficulty).toBe('hard')
     expect(prediction.variantFamily).toBe('linq-join-duplicate-keys')
     expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('4 rows')
-    expect(prediction.referenceSolution).toContain('two submitted values with ID 7')
+    expect(prediction.referenceSolution).toContain('2 submitted values with ID 7')
 
     expect(repair.type).toBe('fix-bug')
     expect(repair.variantFamily).toBe(prediction.variantFamily)
-    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('Append Distinct() before Count().')
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('Apply Distinct() to the projected join result before counting.')
     expect(repair.referenceSolution).toContain('.Distinct().Count()')
     expect(repair.hints.join(' ')).not.toMatch(/distinct/i)
   })

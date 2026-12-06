@@ -5202,7 +5202,7 @@
       "options": [
         {
           "id": "after-join",
-          "text": "Append Distinct() before Count()."
+          "text": "Apply Distinct() to the projected join result before counting."
         },
         {
           "id": "left-only",
