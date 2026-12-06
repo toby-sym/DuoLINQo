@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Foundations/medium null-fallback card that distinguishes null from an empty string and avoids mutating the original value.
+
 - Keep an advanced round moving if its separate progress refresh fails, so a retry cannot skip a question.
 
 - Add a LINQ/medium SelectMany pair that practices filtering and flattening nested sequences, source order, and empty groups with C# reference checks.

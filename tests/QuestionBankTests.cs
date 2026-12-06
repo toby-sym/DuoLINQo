@@ -14,12 +14,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.54", bank.BankVersion);
-        Assert.Equal(141, bank.Questions.Count);
+        Assert.Equal("1.14.55", bank.BankVersion);
+        Assert.Equal(142, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(47, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(23, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -78,6 +78,28 @@ public sealed class QuestionBankTests
             .Select(value => value + 1)
             .ToArray();
         Assert.Equal(new[] { 3, 7 }, result);
+    }
+
+    [Fact]
+    public void NullFallbackUsesOnlyNullAndDoesNotAssignBack()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.Single(item => item.Id == "foundations-medium-fill-null-coalescing-fallback");
+
+        Assert.Equal("medium", question.Difficulty);
+        Assert.Equal("fill-blank", question.Type);
+        Assert.Equal("foundations-null-coalescing", question.VariantFamily);
+        Assert.Equal("??", CorrectOptionText(question));
+        Assert.Contains("nickname ?? \"Guest\"", question.ReferenceSolution);
+        Assert.False(question.Hints.Any(hint => hint.Contains("??", StringComparison.Ordinal)));
+
+        string? nickname = null;
+        var label = nickname ?? "Guest";
+        Assert.Equal("Guest", label);
+        Assert.Null(nickname);
+
+        string? emptyNickname = string.Empty;
+        Assert.Equal(string.Empty, emptyNickname ?? "Guest");
     }
 
     [Fact]

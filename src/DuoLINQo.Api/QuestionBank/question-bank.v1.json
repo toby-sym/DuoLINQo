@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.54",
+  "bankVersion": "1.14.55",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5523,6 +5523,44 @@
       ],
       "explanation": "The inner Where keeps 2 and 6; the empty array adds nothing. SelectMany combines those matches in order, then Select adds one to each, giving 3 and 7.",
       "referenceSolution": "The result contains 3, then 7."
+    },
+    {
+      "id": "foundations-medium-fill-null-coalescing-fallback",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "fill-blank",
+      "variantFamily": "foundations-null-coalescing",
+      "tags": [
+        "foundations",
+        "null",
+        "nullable",
+        "null-coalescing",
+        "empty-string"
+      ],
+      "title": "Use a fallback only when null",
+      "prompt": "Choose the operator that uses Guest when nickname is null without assigning back to nickname.",
+      "code": "string? nickname = null;\nvar label = nickname ___ \"Guest\";",
+      "options": [
+        {
+          "id": "a",
+          "text": "??="
+        },
+        {
+          "id": "b",
+          "text": "??"
+        },
+        {
+          "id": "c",
+          "text": "?."
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "nickname is null here; the fallback should be used for that case.",
+        "The task only asks for a value in label, not a change to nickname."
+      ],
+      "explanation": "The null-coalescing operator uses Guest only when nickname is null. An empty string is non-null and stays empty; ??= would also assign back to nickname.",
+      "referenceSolution": "var label = nickname ?? \"Guest\";"
     }
   ]
 }
