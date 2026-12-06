@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Methods/Hard second-distinct-maximum variants for demoting the former maximum and skipping duplicate maxima.
+
 - Scope focused-retry history checks to variants in the current concept family.
 
 - Keep focused retries on question variants the learner has not attempted before.

@@ -502,6 +502,10 @@ public sealed class QuestionBankTests
 
         Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
         Assert.Equal("fix-bug", repair.Type);
+        Assert.Equal(write.VariantFamily, prediction.VariantFamily);
+        Assert.Equal(write.VariantFamily, demotionBlank.VariantFamily);
+        Assert.Equal("predict-output", prediction.Type);
+        Assert.Equal("fill-blank", demotionBlank.Type);
         Assert.Equal("return values.Count > 0 && values.All(value => value > 0);", CorrectOptionText(repair));
         Assert.Contains("values.Count > 0 && values.All", repair.ReferenceSolution);
         Assert.False(repair.Hints.Any(hint => hint.Contains(".All(", StringComparison.Ordinal) ||
@@ -847,12 +851,18 @@ public sealed class QuestionBankTests
         var bank = LoadBank();
         var write = bank.Questions.Single(item => item.Id == "methods-hard-write-second-distinct-maximum");
         var repair = bank.Questions.Single(item => item.Id == "methods-hard-fix-distinct-maximum-tie");
+        var prediction = bank.Questions.Single(item => item.Id == "methods-hard-predict-second-distinct-demotion");
+        var demotionBlank = bank.Questions.Single(item => item.Id == "methods-hard-fill-second-distinct-demotion");
 
         Assert.Equal("second-distinct-maximum", write.VariantFamily);
         Assert.Equal(write.VariantFamily, repair.VariantFamily);
         Assert.Equal("write-method", write.Type);
         Assert.Equal("fix-bug", repair.Type);
         Assert.Equal("value < largest.Value && (second is null || value > second.Value)", CorrectOptionText(repair));
+        Assert.Equal("25", CorrectOptionText(prediction));
+        Assert.Equal("25", prediction.ReferenceSolution.Replace("The code prints ", "").TrimEnd('.'));
+        Assert.Equal("largest", CorrectOptionText(demotionBlank));
+        Assert.Contains("second = largest;", demotionBlank.ReferenceSolution);
         Assert.Equal(
             new[] { "8", "-7", "-2147483648", "null", "null" },
             write.ReferenceCases.Select(testCase => testCase.Expected).ToArray());
@@ -880,6 +890,7 @@ public sealed class QuestionBankTests
 
         Assert.Equal<int?>(12, CountDuplicateMaximumAsSecond(new[] { 8, 12, 12, 5 }));
         Assert.Equal<int?>(8, SecondLargestDistinct(new[] { 8, 12, 12, 5 }));
+        Assert.Equal<int?>(25, SecondLargestDistinct(new[] { 20, 14, 30, 30, 25 }));
 
         static int? SecondLargestDistinct(IEnumerable<int> values)
         {

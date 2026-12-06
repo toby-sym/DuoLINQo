@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.73",
+  "bankVersion": "1.14.74",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6947,6 +6947,82 @@
       ],
       "explanation": "Comparer<int>.Create supplies an IComparer<int> whose comparison reverses the natural numeric order. Array.Sort uses it to put larger numbers first, so the sequence is 7, 4, -2.",
       "referenceSolution": "The reversed comparison makes Array.Sort order the integers from largest to smallest: 7, 4, -2."
+    },
+    {
+      "id": "methods-hard-predict-second-distinct-demotion",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "second-distinct-maximum",
+      "tags": [
+        "methods",
+        "collections",
+        "loops",
+        "distinct-values",
+        "update-order"
+      ],
+      "title": "A later maximum moves the runner-up",
+      "prompt": "After these values are processed in order, what does `second` print?",
+      "code": "int? largest = null;\nint? second = null;\nforeach (var value in new[] { 20, 14, 30, 30, 25 })\n{\n    if (largest is null || value > largest.Value)\n    {\n        second = largest;\n        largest = value;\n    }\n    else if (value < largest.Value && (second is null || value > second.Value))\n    {\n        second = value;\n    }\n}\nConsole.WriteLine(second);",
+      "options": [
+        {
+          "id": "a",
+          "text": "30"
+        },
+        {
+          "id": "b",
+          "text": "20"
+        },
+        {
+          "id": "c",
+          "text": "25"
+        }
+      ],
+      "correctOptionId": "c",
+      "hints": [
+        "When a new largest value appears, the previous largest moves down to second place.",
+        "The repeated 30 is skipped, then 25 improves the saved second value."
+      ],
+      "explanation": "20 becomes the largest first, then 30 moves it down to second. The repeated 30 is not distinct; 25 is below the largest but above the saved second, so it takes second place.",
+      "referenceSolution": "The code prints 25."
+    },
+    {
+      "id": "methods-hard-fill-second-distinct-demotion",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "second-distinct-maximum",
+      "tags": [
+        "methods",
+        "collections",
+        "loops",
+        "distinct-values",
+        "update-order"
+      ],
+      "title": "Carry the old maximum down",
+      "prompt": "When a new value exceeds the current largest, which value should move into second place before `largest` changes?",
+      "code": "if (largest is null || value > largest.Value)\n{\n    second = ___;\n    largest = value;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "largest"
+        },
+        {
+          "id": "b",
+          "text": "value"
+        },
+        {
+          "id": "c",
+          "text": "second"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The assignment to `second` happens before the new value replaces the current largest.",
+        "Keep the former top value as the new runner-up."
+      ],
+      "explanation": "At the point of the first assignment, `largest` still holds the old maximum (or null for the first value). Save that value before assigning the new maximum.",
+      "referenceSolution": "Assign `second = largest;` before replacing largest."
     }
   ]
 }
