@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add medium-level exercises for dispatching and calling explicit interface implementations.
+
 - Restate the selected multiple-choice answer in the focused feedback panel.
 
 - Add beginner `IEnumerable<T>` practice that passes arrays and `List<T>` through the same method and checks empty inputs.
