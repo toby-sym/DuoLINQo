@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add hard interface comparer questions, including case-insensitive ordering and a custom descending comparison with edge-case references.
+
 - Wrap long C# answer-choice tokens within phone-width cards.
 
 - Preserve exercise-style and concept variety when recent-question filters leave only one fresh style.
