@@ -304,7 +304,14 @@ public static class ApiEndpoints
                 SubmittedOptionId = request.OptionId,
                 HintsUsed = row.HintsUsed
             });
-            await db.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException exception) when (IsDuplicateSessionQuestionAttempt(exception))
+            {
+                return Results.Conflict(new { message = "This question already has an answer. Continue or try a fresh variation." });
+            }
             return Results.Ok(new
             {
                 correct,
@@ -345,7 +352,14 @@ public static class ApiEndpoints
                 HintsUsed = row.HintsUsed
             });
             row.CodeDraft = null;
-            await db.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException exception) when (IsDuplicateSessionQuestionAttempt(exception))
+            {
+                return Results.Conflict(new { message = "This response is already saved. Review it or try a fresh variation." });
+            }
             return Results.Ok(new
             {
                 openResponse = true,
@@ -464,6 +478,18 @@ public static class ApiEndpoints
             if (current is PostgresException postgres &&
                 postgres.SqlState == PostgresErrorCodes.UniqueViolation &&
                 postgres.ConstraintName == "IX_PracticeSessions_UserId_Active")
+                return true;
+        }
+        return false;
+    }
+
+    private static bool IsDuplicateSessionQuestionAttempt(DbUpdateException exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is PostgresException postgres &&
+                postgres.SqlState == PostgresErrorCodes.UniqueViolation &&
+                postgres.ConstraintName == "IX_PracticeAttempts_SessionId_QuestionId")
                 return true;
         }
         return false;
