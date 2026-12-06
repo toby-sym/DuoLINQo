@@ -379,6 +379,7 @@ a { color: inherit; }
   .kind-label { max-width: 105px; text-align: right; font-size: 12px; }
   .session-counter small { font-size: 10px; }
   .option-card { align-items: flex-start; font-size: 14px; }
+  .option-card > span:not(.option-key) { min-width: 0; overflow-wrap: anywhere; }
   .option-key { width: 22px; height: 22px; font-size: 11px; }
   .editor-heading { font-size: 11px; }
   .editor-heading > span:last-child { font-size: 9px; }
