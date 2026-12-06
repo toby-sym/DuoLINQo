@@ -235,6 +235,37 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void LinqHardSnapshotVariantsVerifySafeMutation()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "linq-hard-predict-snapshot-remove-matches");
+        var fill = bank.Questions.Single(item => item.Id == "linq-hard-fill-materialize-matches");
+        var firstFix = bank.Questions.Single(item => item.Id == "linq-hard-fix-lazy-filter");
+        var secondFix = bank.Questions.Single(item => item.Id == "linq-hard-fix-materialized-snapshot");
+
+        Assert.Equal("materialize-before-mutation", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, fill.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, firstFix.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, secondFix.VariantFamily);
+        Assert.Equal("predict-output", prediction.Type);
+        Assert.Equal("fill-blank", fill.Type);
+        Assert.Equal("3, 5", CorrectOptionText(prediction));
+        Assert.Equal("ToList", CorrectOptionText(fill));
+        Assert.False(fill.Hints.Any(hint => hint.Contains("ToList", StringComparison.OrdinalIgnoreCase)));
+
+        var values = new List<int> { 2, 3, 4, 5, 6 };
+        var matching = values.Where(value => value % 2 == 0).ToList();
+        foreach (var value in matching) values.Remove(value);
+        Assert.Equal(new[] { 2, 4, 6 }, matching);
+        Assert.Equal(new[] { 3, 5 }, values);
+
+        var emptyValues = new List<int>();
+        var emptySnapshot = emptyValues.Where(value => value % 2 == 0).ToList();
+        foreach (var value in emptySnapshot) emptyValues.Remove(value);
+        Assert.Empty(emptyValues);
+    }
+
+    [Fact]
     public void LinqGroupingCountsMembersWithoutCountingTheSource()
     {
         var bank = LoadBank();

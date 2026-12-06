@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.76",
+  "bankVersion": "1.14.77",
   "schemaVersion": 1,
   "topics": [
     {
@@ -7102,6 +7102,82 @@
           "expected": "(empty)"
         }
       ]
+    },
+    {
+      "id": "linq-hard-predict-snapshot-remove-matches",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "materialize-before-mutation",
+      "tags": [
+        "linq",
+        "deferred-execution",
+        "collections",
+        "mutation",
+        "snapshot"
+      ],
+      "title": "Remove from a stable snapshot",
+      "prompt": "After the snapshot matches are removed from the original list, what values remain?",
+      "code": "var values = new List<int> { 2, 3, 4, 5, 6 };\nvar matching = values.Where(value => value % 2 == 0).ToList();\nforeach (var value in matching)\n{\n    values.Remove(value);\n}\nConsole.WriteLine(string.Join(\", \", values));",
+      "options": [
+        {
+          "id": "a",
+          "text": "2, 3, 4, 5, 6"
+        },
+        {
+          "id": "b",
+          "text": "3, 5"
+        },
+        {
+          "id": "c",
+          "text": "4, 5, 6"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The snapshot holds the even values from the starting list in their original order.",
+        "Each snapshot value is removed from the original list; the odd values remain."
+      ],
+      "explanation": "The snapshot contains 2, 4, and 6. Removing those values from the original leaves 3 and 5.",
+      "referenceSolution": "The remaining values are 3, 5."
+    },
+    {
+      "id": "linq-hard-fill-materialize-matches",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "materialize-before-mutation",
+      "tags": [
+        "linq",
+        "deferred-execution",
+        "collections",
+        "mutation",
+        "snapshot"
+      ],
+      "title": "Build a stable list before removal",
+      "prompt": "Choose the call that eagerly builds the separate list before the loop removes matches from `numbers`.",
+      "code": "List<int> matching = numbers\n    .Where(number => number % 2 == 0)\n    .___();\nforeach (var number in matching)\n{\n    numbers.Remove(number);\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "ToList"
+        },
+        {
+          "id": "b",
+          "text": "Where"
+        },
+        {
+          "id": "c",
+          "text": "Select"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Where alone does not copy the matching values.",
+        "Choose the call that evaluates the filter now and returns a separate collection."
+      ],
+      "explanation": "The loop changes `numbers`, so it needs a separate result first. ToList eagerly evaluates the filter and creates that list snapshot.",
+      "referenceSolution": "Call ToList() after Where(...) and before the removal loop."
     }
   ]
 }

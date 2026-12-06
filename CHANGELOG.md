@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add LINQ/Hard snapshot variants for safe mutation in output-prediction and blank-completion styles.
+
 - Add LINQ/Hard GroupBy variants for per-team point totals, with duplicate-team and empty-input references.
 
 - Keep bank-growth checks on version format, topic/difficulty minimums, and exercise-style coverage.
