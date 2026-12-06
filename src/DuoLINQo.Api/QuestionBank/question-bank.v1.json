@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.43",
+  "bankVersion": "1.14.44",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1804,6 +1804,43 @@
       ],
       "explanation": "The doubled outer braces print literal braces, and {count} inserts 3. The output is {3} files.",
       "referenceSolution": "The output is {3} files."
+    },
+    {
+      "id": "foundations-easy-fix-interpolation-marker",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "string-interpolation",
+      "tags": [
+        "foundations",
+        "strings",
+        "interpolation",
+        "bug-fix"
+      ],
+      "title": "Show the computed values",
+      "prompt": "This line should print C#: 6 minute rounds. Which edit makes the expressions in braces evaluate?",
+      "code": "var language = \"C#\";\nvar minutes = 5;\nConsole.WriteLine(\"{language}: {minutes + 1} minute rounds\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add $ before the opening quote."
+        },
+        {
+          "id": "b",
+          "text": "Add @ before the opening quote."
+        },
+        {
+          "id": "c",
+          "text": "Put $ immediately after the opening quote."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A regular string keeps the brace contents as characters.",
+        "The expressions should be evaluated as the line is written."
+      ],
+      "explanation": "A regular string treats braces as text. Put the interpolation marker before the opening quote so language contributes C# and minutes + 1 contributes 6.",
+      "referenceSolution": "Console.WriteLine($\"{language}: {minutes + 1} minute rounds\");"
     },
     {
       "id": "foundations-easy-fix-index-last-item",

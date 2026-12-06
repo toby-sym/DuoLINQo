@@ -14,19 +14,37 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.43", bank.BankVersion);
-        Assert.Equal(132, bank.Questions.Count);
+        Assert.Equal("1.14.44", bank.BankVersion);
+        Assert.Equal(133, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(29, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(35, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(36, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
             foreach (var difficulty in new[] { "easy", "medium", "hard" })
                 Assert.True(bank.Questions.Count(question => question.TopicId == topic.Id && question.Difficulty == difficulty) >= 2);
+    }
+
+    [Fact]
+    public void FoundationsInterpolationCanBeRepairedByEnablingInterpolation()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.Single(item => item.Id == "foundations-easy-fix-interpolation-marker");
+        var prediction = bank.Questions.Single(item => item.Id == "foundations-easy-predict-interpolation");
+
+        Assert.Equal("string-interpolation", question.VariantFamily);
+        Assert.Equal(question.VariantFamily, prediction.VariantFamily);
+        Assert.Equal("fix-bug", question.Type);
+        Assert.Equal("Add $ before the opening quote.", CorrectOptionText(question));
+        Assert.Equal("Console.WriteLine($\"{language}: {minutes + 1} minute rounds\");", question.ReferenceSolution);
+
+        var language = "C#";
+        var minutes = 5;
+        Assert.Equal("C#: 6 minute rounds", $"{language}: {minutes + 1} minute rounds");
     }
 
     [Fact]

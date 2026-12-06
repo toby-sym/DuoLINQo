@@ -10,13 +10,24 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.43')
-    expect(bank.questions).toHaveLength(132)
+    expect(bank.bankVersion).toBe('1.14.44')
+    expect(bank.questions).toHaveLength(133)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('offers a repair variant for string interpolation', () => {
+    const prediction = bank.questions.find((item) => item.id === 'foundations-easy-predict-interpolation')
+    const fix = bank.questions.find((item) => item.id === 'foundations-easy-fix-interpolation-marker')
+
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(prediction.variantFamily)
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toBe('Add $ before the opening quote.')
+    expect(fix.referenceSolution).toContain('Console.WriteLine($"')
+    expect(fix.hints.join(' ')).not.toMatch(/\$|@|interpolat/i)
   })
 
   it('teaches C# remainders and verifies signed parity references', () => {
