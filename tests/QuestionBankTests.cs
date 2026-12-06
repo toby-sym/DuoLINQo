@@ -913,12 +913,12 @@ public sealed class QuestionBankTests
             .Select(seed => SessionPlanner.Select(methodsStretch, [], 5, new Random(seed)))
             .ToList();
 
-        Assert.Equal(4, methodsStretch.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(5, methodsStretch.Select(question => question.VariantFamily).Distinct().Count());
         Assert.All(selections, selected =>
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }
