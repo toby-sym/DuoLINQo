@@ -10,13 +10,31 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.70')
-    expect(bank.questions).toHaveLength(170)
+    expect(bank.bankVersion).toBe('1.14.71')
+    expect(bank.questions).toHaveLength(172)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('covers IDisposable cleanup at scope exit and all control-flow paths', () => {
+    const prediction = bank.questions.find((item) => item.id === 'interfaces-medium-predict-using-disposal')
+    const repair = bank.questions.find((item) => item.id === 'interfaces-medium-fix-using-all-exits')
+
+    expect(prediction.variantFamily).toBe('interface-disposable-lifetime')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text)
+      .toBe('False, False, True')
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text)
+      .toBe('using (resource) { if (!hasValue) return false; work(); return true; }')
+    expect(repair.referenceCases.map(({ expected }) => expected)).toEqual([
+      'returns false; resource disposed',
+      'returns true; resource disposed',
+      'exception escapes; resource disposed',
+    ])
+    expect(repair.hints.join(' ')).not.toMatch(/using|Dispose/i)
   })
 
   it('distinguishes writable and read-only collection contracts', () => {
