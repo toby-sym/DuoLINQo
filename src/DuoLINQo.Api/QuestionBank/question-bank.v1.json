@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.71",
+  "bankVersion": "1.14.72",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6795,6 +6795,84 @@
           "expected": "exception escapes; resource disposed"
         }
       ]
+    },
+    {
+      "id": "interfaces-hard-fill-ordinal-comparer",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "fill-blank",
+      "variantFamily": "interface-comparer-contract",
+      "sourceTemplate": "interfaces-hard-sort-comparer-name",
+      "tags": [
+        "interfaces",
+        "generics",
+        "sorting",
+        "icomparer",
+        "ordinal"
+      ],
+      "title": "Supply the ordering rule",
+      "prompt": "Fill the blank to sort the names using an ordinal comparer that ignores case, independent of the current culture.",
+      "code": "string[] names = { \"pear\", \"Apple\", \"apricot\" };\nArray.Sort(names, ___);\nConsole.WriteLine(string.Join(\", \", names));",
+      "options": [
+        {
+          "id": "ordinal-ignore-case",
+          "text": "StringComparer.OrdinalIgnoreCase"
+        },
+        {
+          "id": "current-culture",
+          "text": "StringComparer.CurrentCultureIgnoreCase"
+        },
+        {
+          "id": "ordinal-case-sensitive",
+          "text": "StringComparer.Ordinal"
+        }
+      ],
+      "correctOptionId": "ordinal-ignore-case",
+      "hints": [
+        "Array.Sort has an overload that accepts an IComparer<string> beside the array.",
+        "Choose the comparer that ignores case while using ordinal, culture-independent ordering."
+      ],
+      "explanation": "StringComparer.OrdinalIgnoreCase implements IComparer<string> and supplies the ordering rule to Array.Sort. It ignores letter case without relying on the current culture, so the names print as Apple, apricot, pear.",
+      "referenceSolution": "Array.Sort(names, StringComparer.OrdinalIgnoreCase);"
+    },
+    {
+      "id": "interfaces-hard-predict-custom-comparer-order",
+      "topicId": "interfaces",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "interface-comparer-contract",
+      "sourceTemplate": "interfaces-hard-sort-custom-descending",
+      "tags": [
+        "interfaces",
+        "generics",
+        "sorting",
+        "icomparer",
+        "comparison"
+      ],
+      "title": "Read the comparer sign",
+      "prompt": "What does the custom IComparer<int> place first, and which sequence is printed?",
+      "code": "var scores = new[] { 7, -2, 4 };\nIComparer<int> descending = Comparer<int>.Create(\n    (left, right) => right.CompareTo(left));\nArray.Sort(scores, descending);\nConsole.WriteLine(string.Join(\", \", scores));",
+      "options": [
+        {
+          "id": "descending",
+          "text": "It places larger scores first and prints 7, 4, -2."
+        },
+        {
+          "id": "ascending",
+          "text": "It places smaller scores first and prints -2, 4, 7."
+        },
+        {
+          "id": "unchanged",
+          "text": "The array keeps its original order and prints 7, -2, 4."
+        }
+      ],
+      "correctOptionId": "descending",
+      "hints": [
+        "Compare returns a negative value when the left item should come before the right one.",
+        "The lambda compares the right value to the left, which reverses the natural numeric order."
+      ],
+      "explanation": "Comparer<int>.Create supplies an IComparer<int> whose comparison reverses the natural numeric order. Array.Sort uses it to put larger numbers first, so the sequence is 7, 4, -2.",
+      "referenceSolution": "The reversed comparison makes Array.Sort order the integers from largest to smallest: 7, 4, -2."
     }
   ]
 }
