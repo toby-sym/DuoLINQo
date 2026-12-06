@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.49",
+  "bankVersion": "1.14.50",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3038,6 +3038,65 @@
       ],
       "explanation": "Take(2) keeps 7 and 10 from the filtered sequence, then Select adds one to produce 8 and 11.",
       "referenceSolution": "Fill the blank with 2."
+    },
+    {
+      "id": "linq-medium-write-first-two-above",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "linq-where-take-select",
+      "tags": [
+        "linq",
+        "where",
+        "take",
+        "select",
+        "predicate",
+        "projection",
+        "write-method"
+      ],
+      "title": "Transform the first two matches",
+      "prompt": "Write FirstTwoAbovePlusOne. It returns the first two values strictly above minimum, each increased by one, in source order.",
+      "code": "static int[] FirstTwoAbovePlusOne(IEnumerable<int> values, int minimum)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "The threshold applies to original values, and only passing values count toward the limit.",
+        "After keeping the first two matches, transform each match by adding one."
+      ],
+      "explanation": "Filter the original sequence before taking its first two matches. Then increase only those values. Moving the limit before the filter can return fewer matches than intended.",
+      "referenceSolution": "static int[] FirstTwoAbovePlusOne(IEnumerable<int> values, int minimum) => values.Where(value => value > minimum).Take(2).Select(value => value + 1).ToArray();",
+      "reviewCriteria": [
+        "Filters strictly above minimum before applying the limit.",
+        "Uses only the first two matching values in their original order.",
+        "Increases each selected value by one.",
+        "Returns an empty array when no value matches.",
+        "Does not change the source sequence."
+      ],
+      "referenceCases": [
+        {
+          "name": "filters before the limit",
+          "input": "values=[4,8,6,11,10], minimum=5",
+          "expected": "[9,7]"
+        },
+        {
+          "name": "strict boundary and source order",
+          "input": "values=[9,5,8,12], minimum=5",
+          "expected": "[10,9]"
+        },
+        {
+          "name": "one matching value",
+          "input": "values=[5,6], minimum=5",
+          "expected": "[7]"
+        },
+        {
+          "name": "no matches",
+          "input": "values=[2,5], minimum=5",
+          "expected": "[]"
+        },
+        {
+          "name": "empty input",
+          "input": "values=[], minimum=5",
+          "expected": "[]"
+        }
+      ]
     },
     {
       "id": "linq-medium-predict-where-select-boundary",

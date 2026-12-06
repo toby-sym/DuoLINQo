@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.49", bank.BankVersion);
-        Assert.Equal(138, bank.Questions.Count);
+        Assert.Equal("1.14.50", bank.BankVersion);
+        Assert.Equal(139, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(33, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -380,6 +380,32 @@ public sealed class QuestionBankTests
         Assert.Equal(new[] { "maple" }, words.Where(word => word.Length > 3).ToArray());
         Assert.Empty(Array.Empty<string>().Where(word => word.Length > 3));
         Assert.Equal(new[] { "cedar" }, new[] { "elm", "cedar" }.Where(word => word.Length > 3).ToArray());
+    }
+
+    [Fact]
+    public void LinqMediumMethodFiltersBeforeTakingAndPreservesSourceOrder()
+    {
+        var bank = LoadBank();
+        var method = bank.Questions.Single(item => item.Id == "linq-medium-write-first-two-above");
+        var prediction = bank.Questions.Single(item => item.Id == "linq-medium-predict-filter-then-take");
+        var fill = bank.Questions.Single(item => item.Id == "linq-medium-fill-take-after-filter");
+
+        Assert.Equal("write-method", method.Type);
+        Assert.Equal(prediction.VariantFamily, method.VariantFamily);
+        Assert.Equal(fill.VariantFamily, method.VariantFamily);
+        Assert.Equal(new[] { "[9,7]", "[10,9]", "[7]", "[]", "[]" },
+            method.ReferenceCases.Select(testCase => testCase.Expected).ToArray());
+
+        var values = new[] { 4, 8, 6, 11, 10 };
+        Assert.Equal(new[] { 9, 7 }, FirstTwoAbovePlusOne(values, 5));
+        Assert.Equal(new[] { 4, 8, 6, 11, 10 }, values);
+        Assert.Equal(new[] { 10, 9 }, FirstTwoAbovePlusOne(new[] { 9, 5, 8, 12 }, 5));
+        Assert.Equal(new[] { 7 }, FirstTwoAbovePlusOne(new[] { 5, 6 }, 5));
+        Assert.Empty(FirstTwoAbovePlusOne(new[] { 2, 5 }, 5));
+        Assert.Empty(FirstTwoAbovePlusOne(Array.Empty<int>(), 5));
+
+        static int[] FirstTwoAbovePlusOne(IEnumerable<int> source, int minimum) =>
+            source.Where(value => value > minimum).Take(2).Select(value => value + 1).ToArray();
     }
 
     [Fact]

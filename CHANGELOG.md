@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a LINQ/medium method-writing variant that filters before taking the first two matches, with boundary, order, no-match, and empty-input references.
+
 - Add a Foundations/medium method-writing retry for safe in-place list removal, with adjacent-match and empty-list references.
 
 - Add a Methods/medium HashSet method variant with duplicate, empty-input, source-order, and non-mutation references.

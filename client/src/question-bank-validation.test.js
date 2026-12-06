@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.49')
-    expect(bank.questions).toHaveLength(138)
+    expect(bank.bankVersion).toBe('1.14.50')
+    expect(bank.questions).toHaveLength(139)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -345,6 +345,19 @@ describe('tagged question bank', () => {
     expect(method.referenceSolution).toContain('.Where(value => value > minimum).Select(value => value * 2)')
     expect(method.referenceCases.map((testCase) => testCase.expected)).toEqual(['[16,22]', '[]', '[18,12]', '[]'])
     expect(method.reviewCriteria).toHaveLength(4)
+  })
+
+  it('gives the filter-then-take family a method-writing retry', () => {
+    const prediction = bank.questions.find((item) => item.id === 'linq-medium-predict-filter-then-take')
+    const fill = bank.questions.find((item) => item.id === 'linq-medium-fill-take-after-filter')
+    const method = bank.questions.find((item) => item.id === 'linq-medium-write-first-two-above')
+
+    expect(method.type).toBe('write-method')
+    expect(method.variantFamily).toBe(prediction.variantFamily)
+    expect(method.variantFamily).toBe(fill.variantFamily)
+    expect(method.referenceSolution).toContain('.Where(value => value > minimum).Take(2).Select(value => value + 1)')
+    expect(method.referenceCases.map((testCase) => testCase.expected)).toEqual(['[9,7]', '[10,9]', '[7]', '[]', '[]'])
+    expect(method.reviewCriteria).toHaveLength(5)
   })
 
   it('balances the LINQ warm-up with boundary practice and short filter methods', () => {
