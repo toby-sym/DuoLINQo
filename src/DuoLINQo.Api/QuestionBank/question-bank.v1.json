@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.69",
+  "bankVersion": "1.14.70",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6597,6 +6597,110 @@
           "name": "above Int32 maximum",
           "input": "2147483648",
           "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "interfaces-medium-predict-mutable-collection-add",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "interface-mutable-collection-contract",
+      "tags": [
+        "interfaces",
+        "collections",
+        "mutable-contract",
+        "add",
+        "count"
+      ],
+      "title": "Add through the collection contract",
+      "prompt": "How many entries are in tags after the collection adds one label?",
+      "code": "ICollection<string> tags = new List<string> { \"new\" };\ntags.Add(\"featured\");\nConsole.WriteLine(tags.Count);",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "The call does not compile."
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Count reads how many elements are stored in the collection.",
+        "The declared contract exposes an insertion operation for this List."
+      ],
+      "explanation": "ICollection<string> exposes Count and Add. The List starts with one label, and adding another makes the count two.",
+      "referenceSolution": "The output is 2. ICollection<string> exposes Count and Add, so the list grows from one label to two.",
+      "referenceCases": [
+        {
+          "name": "one current label",
+          "input": "[\"new\"] then add \"featured\"",
+          "expected": "2"
+        },
+        {
+          "name": "empty list",
+          "input": "[] then add \"sale\"",
+          "expected": "1"
+        },
+        {
+          "name": "list keeps duplicates",
+          "input": "[\"new\", \"sale\"] then add \"new\"",
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "interfaces-medium-fix-mutable-collection-contract",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "interface-mutable-collection-contract",
+      "tags": [
+        "interfaces",
+        "collections",
+        "mutable-contract",
+        "bug-fix"
+      ],
+      "title": "Choose a writable collection contract",
+      "prompt": "This helper must add a tag through its parameter and still let callers read Count. The declared read-only contract has no Add member. Which replacement makes both operations available?",
+      "code": "static void AddFeatured(IReadOnlyCollection<string> tags)\n{\n    tags.Add(\"featured\");\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "ICollection<string>"
+        },
+        {
+          "id": "b",
+          "text": "IReadOnlyCollection<string>"
+        },
+        {
+          "id": "c",
+          "text": "IEnumerable<string>"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A method may call only the members exposed by its parameter contract.",
+        "Choose the mutable collection contract that includes insertion and a count."
+      ],
+      "explanation": "ICollection<string> exposes both Add and Count. IReadOnlyCollection<string> exposes Count and enumeration, while IEnumerable<string> supports enumeration only.",
+      "referenceSolution": "Use ICollection<string>. It exposes Add and Count through the interface parameter.",
+      "referenceCases": [
+        {
+          "name": "existing tag",
+          "input": "[\"new\"] then add \"featured\"",
+          "expected": "[\"new\", \"featured\"]"
+        },
+        {
+          "name": "no existing tags",
+          "input": "[] then add \"featured\"",
+          "expected": "[\"featured\"]"
         }
       ]
     }
