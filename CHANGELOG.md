@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the dashboard hidden when account progress or a saved round cannot load, and offer a focused retry.
+
 - Add hard interface comparer questions, including case-insensitive ordering and a custom descending comparison with edge-case references.
 
 - Wrap long C# answer-choice tokens within phone-width cards.
