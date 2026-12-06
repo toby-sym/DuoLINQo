@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Initialize the active method draft before paint so fast typing cannot be overwritten by the first draft-state reset.
+
 - Add a Foundations/easy interpolation repair card so learners practice activating value expressions, not only predicting their output.
 
 - Add a LINQ/easy bug-fix variant for counting predicate matches, with strict-boundary and empty/no-match C# references.

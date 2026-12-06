@@ -168,7 +168,7 @@ function App() {
     setSelectedOption(current?.feedback?.submittedOptionId || '')
   }, [current?.id, current?.hintsUsed, current?.feedback?.submittedOptionId])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     draftRevision.current += 1
     setCodeDraft(current?.feedback?.submittedCode || current?.draft || '')
     setDraftSaveState(current?.draft != null || current?.feedback?.submittedCode ? 'saved' : 'idle')
