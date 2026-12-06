@@ -502,10 +502,6 @@ public sealed class QuestionBankTests
 
         Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
         Assert.Equal("fix-bug", repair.Type);
-        Assert.Equal(write.VariantFamily, prediction.VariantFamily);
-        Assert.Equal(write.VariantFamily, demotionBlank.VariantFamily);
-        Assert.Equal("predict-output", prediction.Type);
-        Assert.Equal("fill-blank", demotionBlank.Type);
         Assert.Equal("return values.Count > 0 && values.All(value => value > 0);", CorrectOptionText(repair));
         Assert.Contains("values.Count > 0 && values.All", repair.ReferenceSolution);
         Assert.False(repair.Hints.Any(hint => hint.Contains(".All(", StringComparison.Ordinal) ||
@@ -858,6 +854,10 @@ public sealed class QuestionBankTests
         Assert.Equal(write.VariantFamily, repair.VariantFamily);
         Assert.Equal("write-method", write.Type);
         Assert.Equal("fix-bug", repair.Type);
+        Assert.Equal(write.VariantFamily, prediction.VariantFamily);
+        Assert.Equal(write.VariantFamily, demotionBlank.VariantFamily);
+        Assert.Equal("predict-output", prediction.Type);
+        Assert.Equal("fill-blank", demotionBlank.Type);
         Assert.Equal("value < largest.Value && (second is null || value > second.Value)", CorrectOptionText(repair));
         Assert.Equal("25", CorrectOptionText(prediction));
         Assert.Equal("25", prediction.ReferenceSolution.Replace("The code prints ", "").TrimEnd('.'));
