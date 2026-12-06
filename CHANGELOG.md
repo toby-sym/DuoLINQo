@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add beginner `IEnumerable<T>` practice that passes arrays and `List<T>` through the same method and checks empty inputs.
+
 - Move focus into the custom session picker from every opener and return it to the opener when closed.
 
 - Keep the phone code scratchpad at 16px so focusing it does not trigger mobile browser zoom.
