@@ -14,19 +14,41 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.35", bank.BankVersion);
-        Assert.Equal(122, bank.Questions.Count);
+        Assert.Equal("1.14.36", bank.BankVersion);
+        Assert.Equal(124, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(27, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(43, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(44, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(30, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(31, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
         foreach (var topic in bank.Topics)
             foreach (var difficulty in new[] { "easy", "medium", "hard" })
                 Assert.True(bank.Questions.Count(question => question.TopicId == topic.Id && question.Difficulty == difficulty) >= 2);
+    }
+
+    [Fact]
+    public void FoundationsConditionalsTeachTheInclusiveThreshold()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(question => question.Id == "foundations-easy-predict-branch-boundary");
+        var correction = bank.Questions.Single(question => question.Id == "foundations-easy-fix-inclusive-branch-boundary");
+
+        Assert.Equal("foundations-conditional-branch", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, correction.VariantFamily);
+        Assert.Equal("predict-output", prediction.Type);
+        Assert.Equal("fix-bug", correction.Type);
+        Assert.Equal("pass", prediction.Options.Single(option => option.Id == prediction.CorrectOptionId).Text);
+        Assert.Equal("Use score >= 7.", correction.Options.Single(option => option.Id == correction.CorrectOptionId).Text);
+        Assert.Contains("equal to the threshold 7", prediction.ReferenceSolution);
+        Assert.Contains("true for 7 and 8, and false for 6", correction.ReferenceSolution);
+
+        static bool Passes(int score) => score >= 7;
+        Assert.False(Passes(6));
+        Assert.True(Passes(7));
+        Assert.True(Passes(8));
     }
 
     [Fact]
