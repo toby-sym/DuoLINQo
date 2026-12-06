@@ -10,8 +10,7 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.75')
-    expect(bank.questions).toHaveLength(178)
+    expect(bank.bankVersion).toMatch(/^\d+\.\d+\.\d+$/)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)

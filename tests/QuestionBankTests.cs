@@ -23,13 +23,11 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.75", bank.BankVersion);
-        Assert.Equal(178, bank.Questions.Count);
+        Assert.Matches(@"^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$", bank.BankVersion);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(64, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(27, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(52, bank.Questions.Count(question => question.Type == "fix-bug"));
+        var practiceStyles = new[] { "write-method", "predict-output", "fill-blank", "fix-bug" };
+        Assert.All(practiceStyles, style =>
+            Assert.True(bank.Questions.Count(question => question.Type == style) >= 5, $"Expected at least five {style} questions."));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep bank-growth checks on version format, topic/difficulty minimums, and exercise-style coverage.
+
 - Add Methods/Hard second-distinct-maximum variants for demoting the former maximum and skipping duplicate maxima.
 
 - Scope focused-retry history checks to variants in the current concept family.
