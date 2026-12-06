@@ -3687,7 +3687,7 @@
         "case-sensitivity"
       ],
       "title": "Compare text without case",
-      "prompt": "What does this print?",
+      "prompt": "What does this ordinal comparison print?",
       "code": "var same = string.Equals(\"READY\", \"ready\", StringComparison.OrdinalIgnoreCase);\nConsole.WriteLine(same);",
       "options": [
         {
