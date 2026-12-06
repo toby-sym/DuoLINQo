@@ -591,7 +591,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.Equal(HttpStatusCode.OK, retryResponse.StatusCode);
             using var retryJson = JsonDocument.Parse(await retryResponse.Content.ReadAsStringAsync());
             Assert.False(retryJson.RootElement.GetProperty("available").GetBoolean());
-            Assert.Contains("every variation", retryJson.RootElement.GetProperty("message").GetString()!.ToLowerInvariant());
+            Assert.Contains("every available variation", retryJson.RootElement.GetProperty("message").GetString()!.ToLowerInvariant());
             var currentQuestion = retryJson.RootElement.GetProperty("session").GetProperty("currentQuestion");
             Assert.Equal(original.Id, currentQuestion.GetProperty("id").GetString());
             Assert.False(currentQuestion.GetProperty("feedback").GetProperty("canRetry").GetBoolean());
