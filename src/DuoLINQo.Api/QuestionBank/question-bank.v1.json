@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.45",
+  "bankVersion": "1.14.46",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3000,6 +3000,45 @@
       ],
       "explanation": "Sum() and Length are both int, so 3 / 2 is evaluated as integer division and produces 1. The method then converts that whole-number result to double. Convert before dividing to preserve 1.5.",
       "referenceSolution": "The output is 1."
+    },
+    {
+      "id": "foundations-easy-fix-safe-average",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "safe-average",
+      "tags": [
+        "foundations",
+        "collections",
+        "numeric",
+        "integer-division",
+        "overflow",
+        "bug-fix"
+      ],
+      "title": "Preserve the average",
+      "prompt": "This calculation must produce 1.5 for [1, 2] and work for two int.MaxValue values. Which replacement does both?",
+      "code": "static double Average(int[] values) => values.Sum() / values.Length;",
+      "options": [
+        {
+          "id": "a",
+          "text": "static double Average(int[] values) => values.Sum(value => (double)value) / values.Length;"
+        },
+        {
+          "id": "b",
+          "text": "static double Average(int[] values) => (double)(values.Sum() / values.Length);"
+        },
+        {
+          "id": "c",
+          "text": "static double Average(int[] values) => (double)values.Sum() / values.Length;"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The sum and divisor are both int, so division truncates before assignment.",
+        "Casting after Sum can still overflow before the conversion."
+      ],
+      "explanation": "Sum() can overflow as an int, and dividing int values truncates before conversion to double. Convert each value to double before summing; then the divisor produces a fractional average.",
+      "referenceSolution": "static double Average(int[] values) => values.Sum(value => (double)value) / values.Length;"
     },
     {
       "id": "interfaces-medium-predict-tax-through-interface",

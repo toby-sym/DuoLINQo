@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.45')
-    expect(bank.questions).toHaveLength(134)
+    expect(bank.bankVersion).toBe('1.14.46')
+    expect(bank.questions).toHaveLength(135)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -290,6 +290,17 @@ describe('tagged question bank', () => {
     expect(predict.variantFamily).toBe(fill.variantFamily)
     expect(predict.options.find((option) => option.id === predict.correctOptionId).text).toBe('Guest')
     expect(predict.hints.join(' ')).not.toMatch(/\?\./)
+  })
+
+  it('pairs integer-average prediction with a fractional and overflow repair', () => {
+    const prediction = bank.questions.find((item) => item.id === 'foundations-easy-predict-integer-average')
+    const fix = bank.questions.find((item) => item.id === 'foundations-easy-fix-safe-average')
+
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(prediction.variantFamily)
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toBe('static double Average(int[] values) => values.Sum(value => (double)value) / values.Length;')
+    expect(fix.referenceSolution).toBe(fix.options.find((option) => option.id === fix.correctOptionId).text)
+    expect(fix.hints.join(' ')).not.toContain('Sum(value => (double)value)')
   })
 
   it('offers method-writing practice for filtering then shaping a sequence', () => {

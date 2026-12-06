@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.45", bank.BankVersion);
-        Assert.Equal(134, bank.Questions.Count);
+        Assert.Equal("1.14.46", bank.BankVersion);
+        Assert.Equal(135, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(30, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(36, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -45,6 +45,30 @@ public sealed class QuestionBankTests
         var language = "C#";
         var minutes = 5;
         Assert.Equal("C#: 6 minute rounds", $"{language}: {minutes + 1} minute rounds");
+    }
+
+    [Fact]
+    public void FoundationsAverageRepairPreservesFractionsAndAvoidsIntegerOverflow()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.Single(item => item.Id == "foundations-easy-fix-safe-average");
+        var prediction = bank.Questions.Single(item => item.Id == "foundations-easy-predict-integer-average");
+
+        Assert.Equal("fix-bug", question.Type);
+        Assert.Equal("safe-average", question.VariantFamily);
+        Assert.Equal(question.VariantFamily, prediction.VariantFamily);
+        Assert.Equal("a", question.CorrectOptionId);
+        Assert.Equal("static double Average(int[] values) => values.Sum(value => (double)value) / values.Length;",
+            CorrectOptionText(question));
+        Assert.Equal(CorrectOptionText(question), question.ReferenceSolution);
+
+        var fractional = new[] { 1, 2 };
+        Assert.Equal(1, fractional.Sum() / fractional.Length);
+        Assert.Equal(1.5d, fractional.Sum(value => (double)value) / fractional.Length);
+
+        var large = new[] { int.MaxValue, int.MaxValue };
+        Assert.Throws<OverflowException>(() => large.Sum());
+        Assert.Equal((double)int.MaxValue, large.Sum(value => (double)value) / large.Length);
     }
 
     [Fact]

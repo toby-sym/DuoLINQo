@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Foundations/easy average repair card that preserves fractions and avoids integer overflow, with C# reference checks.
+
 - Add a LINQ/easy method-writing variant that filters original values before doubling them, with strict-boundary, ordering, empty, and non-mutation references.
 
 - Initialize the active method draft before paint so fast typing cannot be overwritten by the first draft-state reset.
