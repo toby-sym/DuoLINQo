@@ -14,10 +14,10 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.46", bank.BankVersion);
-        Assert.Equal(135, bank.Questions.Count);
+        Assert.Equal("1.14.47", bank.BankVersion);
+        Assert.Equal(136, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(30, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(31, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(37, bank.Questions.Count(question => question.Type == "fix-bug"));
@@ -1148,6 +1148,34 @@ public sealed class QuestionBankTests
         var narrowPool = bank.Questions.Where(question => question.TopicId == "foundations" && question.Difficulty == "hard").Take(4);
         var selected = SessionPlanner.Select(narrowPool, [], 5, new Random(4));
         Assert.Equal(4, selected.Count);
+    }
+
+    [Fact]
+    public void MethodsMediumMaximumMethodHandlesEmptyAndNegativeSequences()
+    {
+        var bank = LoadBank();
+        var method = bank.Questions.Single(item => item.Id == "methods-medium-write-maximum-or-null");
+        var fix = bank.Questions.Single(item => item.Id == "methods-medium-fix-maximum-negative-values");
+
+        Assert.Equal("write-method", method.Type);
+        Assert.Equal("loop-maximum", method.VariantFamily);
+        Assert.Equal(method.VariantFamily, fix.VariantFamily);
+        Assert.Equal(new[] { "11", "-3", "null", "9", "8" },
+            method.ReferenceCases.Select(testCase => testCase.Expected).ToArray());
+
+        Assert.Equal<int?>(11, LargestOrNull([4, -2, 11, 7]));
+        Assert.Equal<int?>(-3, LargestOrNull([-7, -3, -5]));
+        Assert.Null(LargestOrNull([]));
+        Assert.Equal<int?>(9, LargestOrNull([9]));
+        Assert.Equal<int?>(8, LargestOrNull([4, 8, 8]));
+
+        static int? LargestOrNull(IEnumerable<int> values)
+        {
+            int? largest = null;
+            foreach (var value in values)
+                if (largest is null || value > largest.Value) largest = value;
+            return largest;
+        }
     }
 
     [Fact]

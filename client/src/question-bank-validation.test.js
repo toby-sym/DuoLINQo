@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.46')
-    expect(bank.questions).toHaveLength(135)
+    expect(bank.bankVersion).toBe('1.14.47')
+    expect(bank.questions).toHaveLength(136)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -290,6 +290,17 @@ describe('tagged question bank', () => {
     expect(predict.variantFamily).toBe(fill.variantFamily)
     expect(predict.options.find((option) => option.id === predict.correctOptionId).text).toBe('Guest')
     expect(predict.hints.join(' ')).not.toMatch(/\?\./)
+  })
+
+  it('gives maximum-loop learners a method-writing retry', () => {
+    const fix = bank.questions.find((item) => item.id === 'methods-medium-fix-maximum-negative-values')
+    const method = bank.questions.find((item) => item.id === 'methods-medium-write-maximum-or-null')
+
+    expect(method.type).toBe('write-method')
+    expect(method.variantFamily).toBe(fix.variantFamily)
+    expect(method.referenceSolution).toContain('int? largest = null')
+    expect(method.referenceCases.map((testCase) => testCase.expected)).toEqual(['11', '-3', 'null', '9', '8'])
+    expect(method.reviewCriteria).toHaveLength(4)
   })
 
   it('pairs integer-average prediction with a fractional and overflow repair', () => {

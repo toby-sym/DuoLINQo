@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.46",
+  "bankVersion": "1.14.47",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1510,6 +1510,63 @@
       ],
       "explanation": "Zero is not a safe starting maximum when every score is negative. Starting from the first score lets the loop find -3, the largest value in this list.",
       "referenceSolution": "Initialize largest from scores[0], then return the greatest value found after checking the remaining scores."
+    },
+    {
+      "id": "methods-medium-write-maximum-or-null",
+      "topicId": "methods",
+      "difficulty": "medium",
+      "type": "write-method",
+      "variantFamily": "loop-maximum",
+      "tags": [
+        "methods",
+        "loops",
+        "maximum",
+        "nullable",
+        "edge-case",
+        "write-method"
+      ],
+      "title": "Find a maximum or no value",
+      "prompt": "Write LargestOrNull. It returns the largest number, or null when the source has no values.",
+      "code": "static int? LargestOrNull(IEnumerable<int> values)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "An empty sequence has no maximum, so it should not start from an arbitrary number.",
+        "The first real value can become the current largest; replace it only when a later value is greater."
+      ],
+      "explanation": "Use a nullable accumulator to represent that no value has been seen yet. Compare each later value with the current maximum, then return null if the source was empty.",
+      "referenceSolution": "static int? LargestOrNull(IEnumerable<int> values)\n{\n    int? largest = null;\n    foreach (var value in values)\n        if (largest is null || value > largest.Value) largest = value;\n    return largest;\n}",
+      "reviewCriteria": [
+        "Returns null for an empty source.",
+        "Uses a real source value as the initial maximum so all-negative values work.",
+        "Updates the maximum only when a later value is greater.",
+        "Handles a single value and tied maximum values."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "values=[4,-2,11,7]",
+          "expected": "11"
+        },
+        {
+          "name": "all negative values",
+          "input": "values=[-7,-3,-5]",
+          "expected": "-3"
+        },
+        {
+          "name": "empty source",
+          "input": "values=[]",
+          "expected": "null"
+        },
+        {
+          "name": "single value",
+          "input": "values=[9]",
+          "expected": "9"
+        },
+        {
+          "name": "tied maximum",
+          "input": "values=[4,8,8]",
+          "expected": "8"
+        }
+      ]
     },
     {
       "id": "methods-hard-predict-out-not-found",

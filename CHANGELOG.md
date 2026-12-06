@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Methods/medium maximum method variant with empty, single, all-negative, and tied-value references.
+
 - Add a Foundations/easy average repair card that preserves fractions and avoids integer overflow, with C# reference checks.
 
 - Add a LINQ/easy method-writing variant that filters original values before doubling them, with strict-boundary, ordering, empty, and non-mutation references.
