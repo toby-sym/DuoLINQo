@@ -428,7 +428,7 @@ describe('tagged question bank', () => {
       const answerWord = new RegExp(`\b${correctAnswer}\b`, 'i')
       expect(question.hints.every((hint) => !answerWord.test(hint))).toBe(true)
     }
-    expect(bank.questions.find((item) => item.id === 'interfaces-medium-fill-output').hints[1]).toContain('capitalization')
+    expect(bank.questions.find((item) => item.id === 'interfaces-medium-fill-output').hints[1]).toContain('case-sensitive')
   })
 
   it('rejects fill-in-the-blank questions without a visible code marker', () => {
