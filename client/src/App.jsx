@@ -107,6 +107,7 @@ function App() {
   const [difficulty, setDifficulty] = useState('mixed')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [restoreError, setRestoreError] = useState('')
   const [toast, setToast] = useState('')
   const [hints, setHints] = useState([])
   const [selectedOption, setSelectedOption] = useState('')
@@ -128,6 +129,7 @@ function App() {
   const feedbackRef = useRef(null)
   const nextQuestionButtonRef = useRef(null)
   const completeHeadingRef = useRef(null)
+  const restoreHeadingRef = useRef(null)
   const pickerTriggerRef = useRef(null)
   const pickerCloseButtonRef = useRef(null)
 
@@ -138,11 +140,17 @@ function App() {
   const roundPercent = session?.total ? Math.round((session.position - (current ? 1 : 0)) / session.total * 100) : 0
 
   const loadAccount = useCallback(async () => {
+    setAccountLoading(true)
+    setRestoreError('')
+    setError('')
     try {
       const who = await api('/api/auth/me')
       if (!who.authenticated) {
         setIdentity(null)
+        setProgress(null)
         setRecentAttempts([])
+        setSession(null)
+        setScreen('home')
         return
       }
       setIdentity(who)
@@ -155,7 +163,7 @@ function App() {
       setSession(active.session)
       if (active.session) setScreen(active.session.completed ? 'complete' : 'session')
     } catch (problem) {
-      setError(problem.message)
+      setRestoreError(problem.message)
     } finally {
       setAccountLoading(false)
     }
@@ -233,6 +241,10 @@ function App() {
 
   useEffect(() => {
     if (accountLoading) return
+    if (restoreError) {
+      restoreHeadingRef.current?.focus()
+      return
+    }
     if (screen === 'session') {
       if (current?.feedback?.openResponse && current.feedback.reviewed) nextQuestionButtonRef.current?.focus()
       else if (current?.hasResponse) feedbackRef.current?.focus()
@@ -242,7 +254,7 @@ function App() {
     } else if (screen === 'home') {
       (identity ? dashboardHeadingRef : authHeadingRef).current?.focus()
     }
-  }, [accountLoading, screen, current?.id, current?.hasResponse, current?.feedback?.openResponse, current?.feedback?.reviewed, identity?.email])
+  }, [accountLoading, restoreError, screen, current?.id, current?.hasResponse, current?.feedback?.openResponse, current?.feedback?.reviewed, identity?.email])
 
   useEffect(() => {
     const pendingFocus = pendingFinalHintFocus.current
@@ -271,7 +283,9 @@ function App() {
     setBusy(true)
     setAccountLoading(true)
     setError('')
+    setRestoreError('')
     const form = new FormData(event.currentTarget)
+    let authenticated = false
     try {
       const route = authMode === 'register' ? '/api/auth/register' : '/api/auth/login'
       const who = await api(route, {
@@ -279,6 +293,7 @@ function App() {
         body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
       })
       setIdentity(who)
+      authenticated = true
       const [stats, active] = await Promise.all([api('/api/progress'), api('/api/sessions/current')])
       setProgress(stats)
       setRecentAttempts(stats.recentAttempts || [])
@@ -286,7 +301,8 @@ function App() {
       setScreen(active.session ? (active.session.completed ? 'complete' : 'session') : 'home')
       setError('')
     } catch (problem) {
-      setError(problem.message)
+      if (authenticated) setRestoreError(problem.message)
+      else setError(problem.message)
     } finally {
       setBusy(false)
       setAccountLoading(false)
@@ -306,6 +322,8 @@ function App() {
       }
       await api('/api/auth/logout', { method: 'POST', body: '{}' })
       setIdentity(null)
+      setRestoreError('')
+      setError('')
       setSession(null)
       setProgress(null)
       setRecentAttempts([])
@@ -584,6 +602,23 @@ function App() {
           <div className="eyebrow"><span className="eyebrow-dot" /> YOUR PRACTICE SPACE</div>
           <h1>Finding your<br /><em>place.</em></h1>
           <p className="complete-lead">Checking your saved round and progress…</p>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  if (restoreError) {
+    return (
+      <div className="page-shell app-shell" id="top">
+        <Header identity={identity} onSignOut={signOut} busy={busy} />
+        <main className="complete-layout" aria-labelledby="restore-heading">
+          <div className="eyebrow"><span className="eyebrow-dot" /> YOUR PRACTICE SPACE</div>
+          <h1 id="restore-heading" ref={restoreHeadingRef} tabIndex="-1">Let’s reconnect to your<br /><em>practice space.</em></h1>
+          <p className="complete-lead">We couldn’t confirm your saved progress or in-flight round. Retry to load them; this won’t create or change a session.</p>
+          <p className="form-error" role="alert">{restoreError}</p>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="primary-button" type="button" onClick={loadAccount} disabled={accountLoading || busy}>{accountLoading ? 'Checking…' : 'Retry saved progress'} <span>↻</span></button>
         </main>
         <Footer />
       </div>
