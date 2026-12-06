@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.59",
+  "bankVersion": "1.14.60",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5880,6 +5880,80 @@
       ],
       "explanation": "The source contains objects, so covariance cannot narrow it to strings. OfType<string>() keeps only string values. Cast<string>() throws on the integer, while Select(...ToString()) converts that integer instead of filtering it.",
       "referenceSolution": "IEnumerable<string> names = values.OfType<string>();"
+    },
+    {
+      "id": "foundations-hard-predict-record-value-equality",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "record-value-equality",
+      "tags": [
+        "foundations",
+        "records",
+        "equality",
+        "reference-identity"
+      ],
+      "title": "Compare record values and object identity",
+      "prompt": "What two values are printed, in order?",
+      "code": "var saved = new Badge(\"LINQ\");\nvar candidate = new Badge(\"LINQ\");\nConsole.WriteLine(saved == candidate);\nConsole.WriteLine(object.ReferenceEquals(saved, candidate));\nrecord Badge(string Code);",
+      "options": [
+        {
+          "id": "a",
+          "text": "True, then False."
+        },
+        {
+          "id": "b",
+          "text": "False, then True."
+        },
+        {
+          "id": "c",
+          "text": "True, then True."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Read the two checks separately: one compares the values and the other asks whether they are the same object.",
+        "A record class generates equality members from its components."
+      ],
+      "explanation": "Each new expression creates a separate object, so ReferenceEquals is false. The generated record equality compares Code, so the == check is true.",
+      "referenceSolution": "The output is True, then False."
+    },
+    {
+      "id": "foundations-hard-fix-record-membership-equality",
+      "topicId": "foundations",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "record-value-equality",
+      "tags": [
+        "foundations",
+        "records",
+        "equality",
+        "collections"
+      ],
+      "title": "Find an equal record in a set",
+      "prompt": "This prints False even though both Badge records have the same code. Which change checks for an equal record value rather than the same object?",
+      "code": "var saved = new Badge(\"LINQ\");\nvar candidate = new Badge(\"LINQ\");\nvar badges = new HashSet<Badge> { saved };\nvar contains = badges.Any(badge => object.ReferenceEquals(badge, candidate));\nConsole.WriteLine(contains);\nrecord Badge(string Code);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use badges.Contains(candidate), which applies the record's value equality."
+        },
+        {
+          "id": "b",
+          "text": "Use object.ReferenceEquals(badges, candidate)."
+        },
+        {
+          "id": "c",
+          "text": "Compare badges.GetHashCode() with candidate.GetHashCode()."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The collection and candidate were created separately, even though their record components match.",
+        "Use the equality behavior generated for the record when checking collection membership."
+      ],
+      "explanation": "ReferenceEquals only succeeds when both references point to the same object. HashSet<Badge>.Contains uses the default equality comparer, which applies the record's value equality.",
+      "referenceSolution": "Use badges.Contains(candidate). EqualityComparer<Badge>.Default applies the record's generated value equality."
     }
   ]
 }

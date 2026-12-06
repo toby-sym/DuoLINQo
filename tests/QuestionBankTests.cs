@@ -7,6 +7,8 @@ namespace DuoLINQo.Api.Tests;
 
 public sealed class QuestionBankTests
 {
+    private sealed record ReferenceBadge(string Code);
+
     private static QuestionBankDocument LoadBank() => QuestionBankLoader.Load(
         Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
 
@@ -14,13 +16,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.59", bank.BankVersion);
-        Assert.Equal(150, bank.Questions.Count);
+        Assert.Equal("1.14.60", bank.BankVersion);
+        Assert.Equal(152, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(50, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(51, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(41, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(42, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -1191,6 +1193,48 @@ public sealed class QuestionBankTests
             output.WriteLine(Increment(int.MaxValue));
         });
         Assert.Empty(output.ToString());
+    }
+
+    [Fact]
+    public void HardFoundationsRecordEqualityDistinguishesValuesFromReferencesAndSupportsSetLookup()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "foundations-hard-predict-record-value-equality");
+        var repair = bank.Questions.Single(item => item.Id == "foundations-hard-fix-record-membership-equality");
+
+        Assert.Equal("record-value-equality", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("True, then False.", CorrectOptionText(prediction));
+        Assert.Equal("Use badges.Contains(candidate), which applies the record's value equality.", CorrectOptionText(repair));
+        Assert.Equal(5, bank.Questions
+            .Where(question => question.TopicId == "foundations" && question.Difficulty == "hard")
+            .Select(question => question.VariantFamily)
+            .Distinct()
+            .Count());
+
+        var saved = new ReferenceBadge("LINQ");
+        var candidate = new ReferenceBadge("LINQ");
+        var different = new ReferenceBadge("Methods");
+        Assert.False(object.ReferenceEquals(saved, candidate));
+        Assert.True(saved == candidate);
+        Assert.False(saved == different);
+
+        var badges = new HashSet<ReferenceBadge> { saved };
+        Assert.True(badges.Contains(candidate));
+        Assert.False(badges.Any(badge => object.ReferenceEquals(badge, candidate)));
+
+        var stretch = bank.Questions
+            .Where(question => question.TopicId == "foundations" && question.Difficulty == "hard")
+            .ToList();
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(stretch, [], 5, new Random(seed)))
+            .ToList();
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
     }
 
     [Theory]

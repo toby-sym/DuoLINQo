@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.59')
-    expect(bank.questions).toHaveLength(150)
+    expect(bank.bankVersion).toBe('1.14.60')
+    expect(bank.questions).toHaveLength(152)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -699,6 +699,16 @@ describe('tagged question bank', () => {
     const wrongLevel = structuredClone(bank)
     wrongLevel.questions.find((question) => question.id === 'linq-medium-predict-where-select-boundary').difficulty = 'hard'
     expect(validateQuestionBank(wrongLevel).some((error) => error.includes('same difficulty'))).toBe(true)
+  })
+
+  it('covers record value equality separately from object identity', () => {
+    const prediction = bank.questions.find((item) => item.id === 'foundations-hard-predict-record-value-equality')
+    const repair = bank.questions.find((item) => item.id === 'foundations-hard-fix-record-membership-equality')
+
+    expect(prediction.variantFamily).toBe('record-value-equality')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('True, then False.')
+    expect(repair.referenceSolution).toContain('badges.Contains(candidate)')
   })
 
   it('materializes offline parameterized variants and checks their answer keys against reference behavior', async () => {
