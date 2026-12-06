@@ -10,13 +10,29 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.69')
-    expect(bank.questions).toHaveLength(168)
+    expect(bank.bankVersion).toBe('1.14.70')
+    expect(bank.questions).toHaveLength(170)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('distinguishes writable and read-only collection contracts', () => {
+    const prediction = bank.questions.find((item) => item.id === 'interfaces-medium-predict-mutable-collection-add')
+    const repair = bank.questions.find((item) => item.id === 'interfaces-medium-fix-mutable-collection-contract')
+
+    expect(prediction.difficulty).toBe('medium')
+    expect(prediction.variantFamily).toBe('interface-mutable-collection-contract')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(repair.type).toBe('fix-bug')
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('2')
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('ICollection<string>')
+    expect(prediction.referenceCases.map(({ expected }) => expected)).toEqual(['2', '1', '3'])
+    expect(repair.referenceCases.map(({ expected }) => expected)).toEqual(['["new", "featured"]', '["featured"]'])
+    expect(repair.hints.join(' ')).not.toContain('ICollection')
+    expect(repair.hints.join(' ')).not.toContain('.Add(')
   })
 
   it('covers safe integer parsing across malformed and boundary inputs', () => {
