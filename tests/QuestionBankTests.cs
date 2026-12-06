@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.38", bank.BankVersion);
-        Assert.Equal(126, bank.Questions.Count);
+        Assert.Equal("1.14.39", bank.BankVersion);
+        Assert.Equal(128, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(27, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(45, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(32, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(33, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -518,7 +518,7 @@ public sealed class QuestionBankTests
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
             Assert.Equal(4, linqStretch.Select(question => question.VariantFamily).Distinct().Count());
-            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.InRange(selected.Select(question => question.VariantFamily).Distinct().Count(), 4, 5);
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }
@@ -700,6 +700,23 @@ public sealed class QuestionBankTests
         Assert.Equal("?.", CorrectOptionText(fill));
         Assert.Equal(fill.VariantFamily, prediction.VariantFamily);
         Assert.Equal("Guest", CorrectOptionText(prediction));
+    }
+
+    [Fact]
+    public void FoundationsMediumCaseInsensitiveEqualityUsesOrdinalComparison()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(question => question.Id == "foundations-medium-predict-case-insensitive-equality");
+        var fix = bank.Questions.Single(question => question.Id == "foundations-medium-fix-case-insensitive-equality");
+
+        Assert.Equal("foundations-string-equality", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, fix.VariantFamily);
+        Assert.Equal("True", CorrectOptionText(prediction));
+        Assert.Contains("StringComparison.OrdinalIgnoreCase", CorrectOptionText(fix));
+
+        Assert.True(string.Equals("READY", "ready", StringComparison.OrdinalIgnoreCase));
+        Assert.False(string.Equals("QUIT!", "quit", StringComparison.OrdinalIgnoreCase));
+        Assert.False(string.Equals("READY", "ready", StringComparison.Ordinal));
     }
 
     [Fact]

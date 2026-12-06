@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Foundations/medium pair for case-insensitive string equality, with C# checks for case-only matches and exact whole-string boundaries.
+
 - Refine the interface-dispatch hint so learners must read the contract to find the member name.
 
 - Add paired LINQ/medium practice for deferred Where execution and materialized snapshots.

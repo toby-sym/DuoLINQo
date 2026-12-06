@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.38",
+  "bankVersion": "1.14.39",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3673,6 +3673,81 @@
       ],
       "explanation": "The conditional member access produces null because profile is null. The fallback then supplies Guest, which is printed.",
       "referenceSolution": "The output is Guest."
+    },
+    {
+      "id": "foundations-medium-predict-case-insensitive-equality",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "foundations-string-equality",
+      "tags": [
+        "foundations",
+        "strings",
+        "comparison",
+        "case-sensitivity"
+      ],
+      "title": "Compare text without case",
+      "prompt": "What does this print?",
+      "code": "var same = string.Equals(\"READY\", \"ready\", StringComparison.OrdinalIgnoreCase);\nConsole.WriteLine(same);",
+      "options": [
+        {
+          "id": "a",
+          "text": "False"
+        },
+        {
+          "id": "b",
+          "text": "True"
+        },
+        {
+          "id": "c",
+          "text": "It checks only whether the strings have the same length."
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The method uses an explicit rule to compare the strings.",
+        "That rule ignores differences in letter casing while still comparing the full values."
+      ],
+      "explanation": "StringComparison.OrdinalIgnoreCase treats letter-case differences alike while comparing the whole string, so the output is True.",
+      "referenceSolution": "The output is True because READY and ready are equal under StringComparison.OrdinalIgnoreCase."
+    },
+    {
+      "id": "foundations-medium-fix-case-insensitive-equality",
+      "topicId": "foundations",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "foundations-string-equality",
+      "tags": [
+        "foundations",
+        "strings",
+        "comparison",
+        "case-sensitivity",
+        "exact-match"
+      ],
+      "title": "Match a command ignoring case",
+      "prompt": "Command keywords should match regardless of letter case, and extra characters must still make them different. Which edit provides an exact, culture-independent comparison?",
+      "code": "var command = \"QUIT\";\nvar isQuit = command == \"quit\";",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use string.Equals(command, \"quit\", StringComparison.OrdinalIgnoreCase)."
+        },
+        {
+          "id": "b",
+          "text": "Use command.Contains(\"quit\", StringComparison.OrdinalIgnoreCase)."
+        },
+        {
+          "id": "c",
+          "text": "Use command.ToLower() == \"quit\"."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The == operator compares string contents with their original casing.",
+        "Compare the entire identifier using ordinal character rules and ignore only its case."
+      ],
+      "explanation": "The == check is case-sensitive. Contains would accept extra characters, while ToLower uses the current culture. Ordinal case-insensitive equality matches the complete command without either issue.",
+      "referenceSolution": "Use string.Equals(command, \"quit\", StringComparison.OrdinalIgnoreCase)."
     },
     {
       "id": "linq-easy-predict-inclusive-threshold",
