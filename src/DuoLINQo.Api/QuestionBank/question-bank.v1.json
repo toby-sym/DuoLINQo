@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.35",
+  "bankVersion": "1.14.36",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4691,6 +4691,78 @@
       ],
       "explanation": "An explicit checked expression throws when the addition is outside the int range. The unchecked alternative wraps, and clamping would change the requested behavior.",
       "referenceSolution": "static int Increment(int value) => checked(value + 1);"
+    },
+    {
+      "id": "foundations-easy-predict-branch-boundary",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "foundations-conditional-branch",
+      "tags": [
+        "foundations",
+        "conditionals",
+        "comparisons"
+      ],
+      "title": "Choose the passing branch",
+      "prompt": "What does this print for score 7?",
+      "code": "int score = 7;\nif (score >= 7)\n{\n    Console.WriteLine(\"pass\");\n}\nelse\n{\n    Console.WriteLine(\"try again\");\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "try again"
+        },
+        {
+          "id": "b",
+          "text": "pass"
+        },
+        {
+          "id": "c",
+          "text": "Nothing"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Check the condition before reading either branch.",
+        "The score is equal to the threshold, and the condition uses >=."
+      ],
+      "explanation": "The condition score >= 7 is true when score is exactly 7, so the first branch prints pass.",
+      "referenceSolution": "The output is pass because 7 is equal to the threshold 7."
+    },
+    {
+      "id": "foundations-easy-fix-inclusive-branch-boundary",
+      "topicId": "foundations",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "foundations-conditional-branch",
+      "tags": [
+        "foundations",
+        "conditionals",
+        "comparisons"
+      ],
+      "title": "Keep the threshold inclusive",
+      "prompt": "Every score of 7 or higher should pass. Which replacement includes the boundary score and larger scores?",
+      "code": "var score = 7;\nvar passed = score > 7;\nConsole.WriteLine(passed);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use score >= 7."
+        },
+        {
+          "id": "b",
+          "text": "Use score == 7."
+        },
+        {
+          "id": "c",
+          "text": "Keep score > 7."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "A strict > comparison excludes a value equal to the number on its right.",
+        "The rule includes equality and values greater than the threshold."
+      ],
+      "explanation": "The current check fails when score is 7. >= includes both 7 and every higher score; == would only include 7.",
+      "referenceSolution": "Use var passed = score >= 7;. It is true for 7 and 8, and false for 6."
     }
   ]
 }
