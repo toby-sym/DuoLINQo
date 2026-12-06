@@ -830,7 +830,7 @@
       ],
       "title": "Call the explicit implementation",
       "prompt": "PrefixWriter explicitly implements Write, so this call does not compile. Which edit calls the existing implementation without changing the class?",
-      "code": "interface INameWriter { void Write(string name); }\nsealed class PrefixWriter : INameWriter\n{\n    void INameWriter.Write(string name) => Console.WriteLine($\"Name: {name}\");\n}\nvar writer = new PrefixWriter();\nwriter.Write(\"Ada\");",
+      "code": "interface INameWriter { string Write(string name); }\nsealed class PrefixWriter : INameWriter\n{\n    string INameWriter.Write(string name) => $\"Name: {name}\";\n}\nvar writer = new PrefixWriter();\nwriter.Write(\"Ada\");",
       "options": [
         {
           "id": "interface-reference",
@@ -851,7 +851,7 @@
         "Call the member through a reference whose declared type is INameWriter."
       ],
       "explanation": "The explicit method can be called through INameWriter, but PrefixWriter does not expose a public Write member for a concrete-class call.",
-      "referenceSolution": "INameWriter nameWriter = writer;\nnameWriter.Write(\"Ada\");"
+      "referenceSolution": "INameWriter nameWriter = writer;\nConsole.WriteLine(nameWriter.Write(\"Ada\"));"
     },
     {
       "id": "interfaces-hard-fix-default-method",
