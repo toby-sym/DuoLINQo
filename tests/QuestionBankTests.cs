@@ -1344,7 +1344,11 @@ public sealed class QuestionBankTests
     public void PlannerUsesLeastRecentlySeenCardsWhenNoFreshQuestionRemains()
     {
         var bank = LoadBank();
-        var pool = bank.Questions.Take(4).ToList();
+        var pool = bank.Questions
+            .Where(question => question.TopicId == "linq" && question.Difficulty == "easy" &&
+                question.VariantFamily == "linq-where-select" && question.Type == "predict-output")
+            .Take(4)
+            .ToList();
         var recentlySeenNewestFirst = pool.Select(question => question.Id).ToArray();
 
         var selected = SessionPlanner.Select(pool, recentlySeenNewestFirst, 5, new Random(21));
@@ -1352,6 +1356,23 @@ public sealed class QuestionBankTests
         Assert.Equal(pool.Count, selected.Count);
         Assert.Equal(pool[^1].Id, selected[0].Id);
         Assert.Equal(pool.Count, selected.Select(question => question.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void PlannerPreservesConceptVarietyWhenEveryHardQuestionWasSeen()
+    {
+        var bank = LoadBank();
+        var pool = bank.Questions
+            .Where(question => question.TopicId == "linq" && question.Difficulty == "hard")
+            .ToList();
+        var recentlySeenNewestFirst = pool.Select(question => question.Id).ToArray();
+
+        var selected = SessionPlanner.Select(pool, recentlySeenNewestFirst, 5, new Random(21));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
     }
 
     [Fact]

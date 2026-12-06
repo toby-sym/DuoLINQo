@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve concept and style variety after every question in a focused pool has been seen, while choosing older cards first among eligible options.
+
 - Add a hard LINQ join pair for duplicate-key multiplication and counting unique matched IDs.
 
 - Add paired LINQ practice for `All` on empty sequences and the non-empty guard needed by a stricter contract.

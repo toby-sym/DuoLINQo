@@ -33,7 +33,6 @@ public static class SessionPlanner
 
             var freshAvailable = available.Where(question => !recentRank.ContainsKey(question.Id)).ToList();
             if (freshAvailable.Count > 0) available = freshAvailable;
-            else available = available.Take(1).ToList();
 
             var unusedTypes = available.Where(question => !usedTypes.Contains(question.Type)).ToList();
             if (unusedTypes.Count > 0)
