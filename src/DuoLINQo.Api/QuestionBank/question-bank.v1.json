@@ -7229,7 +7229,7 @@
         "shorter-sequence"
       ],
       "title": "Stop at the shorter sequence",
-      "prompt": "What values are printed, in order?",
+      "prompt": "Which name and score pairs are printed, in order, when the scores end before the names?",
       "code": "var names = new[] { \"Ada\", \"Lin\", \"Mira\" };\nvar scores = new[] { 8, 6 };\nvar pairs = names.Zip(scores, (name, score) => $\"{name}: {score}\");\nConsole.WriteLine(string.Join(\" | \", pairs));",
       "options": [
         {
