@@ -23,7 +23,7 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Matches(@"^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$", bank.BankVersion);
+        Assert.Matches(@"^\d+\.\d+\.\d+$", bank.BankVersion);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         var practiceStyles = new[] { "write-method", "predict-output", "fill-blank", "fix-bug" };
         Assert.All(practiceStyles, style =>
