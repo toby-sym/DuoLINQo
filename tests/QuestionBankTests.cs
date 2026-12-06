@@ -10,6 +10,12 @@ public sealed class QuestionBankTests
     private sealed record ReferenceBadge(string Code);
     private sealed record DistinctByBook(string Code, string Title);
 
+    private sealed class TrackingDisposable : IDisposable
+    {
+        public bool IsDisposed { get; private set; }
+        public void Dispose() => IsDisposed = true;
+    }
+
     private static QuestionBankDocument LoadBank() => QuestionBankLoader.Load(
         Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
 
@@ -17,13 +23,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.70", bank.BankVersion);
-        Assert.Equal(170, bank.Questions.Count);
+        Assert.Equal("1.14.71", bank.BankVersion);
+        Assert.Equal(172, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(60, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(61, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(51, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(52, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -599,6 +605,40 @@ public sealed class QuestionBankTests
 
         static IEnumerable<int> DoubleAbove(IEnumerable<int> values, int minimum) =>
             values.Where(value => value > minimum).Select(value => value * 2);
+    }
+
+    [Fact]
+    public void DisposableInterfaceCardsCoverScopeExitReturnsAndExceptions()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "interfaces-medium-predict-using-disposal");
+        var repair = bank.Questions.Single(item => item.Id == "interfaces-medium-fix-using-all-exits");
+
+        Assert.Equal("interface-disposable-lifetime", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("False, False, True", CorrectOptionText(prediction));
+        Assert.Contains("using (resource)", CorrectOptionText(repair));
+
+        var tracked = new TrackingDisposable();
+        var observed = new List<bool> { tracked.IsDisposed };
+        using (tracked)
+            observed.Add(tracked.IsDisposed);
+        observed.Add(tracked.IsDisposed);
+        Assert.Equal(new[] { false, false, true }, observed);
+
+        var noValue = new TrackingDisposable();
+        Assert.False(ProcessOwnedResource(noValue, false, () => throw new InvalidOperationException()));
+        Assert.True(noValue.IsDisposed);
+
+        var completed = new TrackingDisposable();
+        Assert.True(ProcessOwnedResource(completed, true, () => { }));
+        Assert.True(completed.IsDisposed);
+
+        var failed = new TrackingDisposable();
+        Assert.Throws<InvalidOperationException>(() =>
+            ProcessOwnedResource(failed, true, () => throw new InvalidOperationException()));
+        Assert.True(failed.IsDisposed);
+        Assert.Equal(3, repair.ReferenceCases.Count);
     }
 
     [Fact]
@@ -2484,6 +2524,16 @@ public sealed class QuestionBankTests
         public string Read() => message;
 
         public void Reset() => message = "";
+    }
+
+    private static bool ProcessOwnedResource(IDisposable resource, bool hasValue, Action work)
+    {
+        using (resource)
+        {
+            if (!hasValue) return false;
+            work();
+            return true;
+        }
     }
 
     private static int ParseIntegerOrZero(string raw) =>
