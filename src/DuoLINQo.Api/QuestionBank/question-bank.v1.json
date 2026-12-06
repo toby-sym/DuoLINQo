@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.67",
+  "bankVersion": "1.14.68",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5896,6 +5896,80 @@
       ],
       "explanation": "labels.Count() is 5 for every group. group.Count() counts the members of that group, giving 3 for pear and 2 for plum.",
       "referenceSolution": "Set Count to group.Count(); pear has 3 values and plum has 2."
+    },
+    {
+      "id": "linq-medium-predict-distinct-by-code",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "linq-distinct-values",
+      "tags": [
+        "linq",
+        "distinctby",
+        "records",
+        "key-selection"
+      ],
+      "title": "Keep one book per code",
+      "prompt": "How many books remain after keeping one book per Code?",
+      "code": "var books = new[]\n{\n    new Book(\"A1\", \"LINQ\"),\n    new Book(\"A1\", \"LINQ guide\"),\n    new Book(\"B2\", \"C#\")\n};\nvar uniqueCount = books.DistinctBy(book => book.Code).Count();\nConsole.WriteLine(uniqueCount);\nrecord Book(string Code, string Title);",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "1"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Two records share Code A1 even though their Titles differ.",
+        "The result keeps one record for each different Code."
+      ],
+      "explanation": "The two A1 books have different titles but the same key. DistinctBy compares only Code, so A1 and B2 leave two books.",
+      "referenceSolution": "The output is 2."
+    },
+    {
+      "id": "linq-medium-fix-distinct-by-key",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "linq-distinct-values",
+      "tags": [
+        "linq",
+        "distinctby",
+        "records",
+        "key-selection"
+      ],
+      "title": "Deduplicate by the selected key",
+      "prompt": "This report should contain one Book per Code, even when two titles use the same code. Which change fixes uniqueBooks?",
+      "code": "var books = new[]\n{\n    new Book(\"A1\", \"LINQ\"),\n    new Book(\"A1\", \"LINQ guide\"),\n    new Book(\"B2\", \"C#\")\n};\nvar uniqueBooks = books.Distinct();\nConsole.WriteLine(uniqueBooks.Count());\nrecord Book(string Code, string Title);",
+      "options": [
+        {
+          "id": "a",
+          "text": "books.DistinctBy(book => book.Code)"
+        },
+        {
+          "id": "b",
+          "text": "books.Distinct()"
+        },
+        {
+          "id": "c",
+          "text": "books.DistinctBy(book => book.Title)"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Two records can share a Code while having different Titles.",
+        "The uniqueness rule is about Code, not the complete record or its Title."
+      ],
+      "explanation": "A record's default equality compares both Code and Title, so Distinct keeps both A1 books. DistinctBy uses the chosen Code key and keeps one record for A1 and one for B2.",
+      "referenceSolution": "Use books.DistinctBy(book => book.Code); it keeps one book per Code."
     },
     {
       "id": "foundations-medium-fill-null-coalescing-fallback",

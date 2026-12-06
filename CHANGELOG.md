@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Extend beginner Distinct practice into medium DistinctBy questions that deduplicate records by a selected key.
+
 - Revise a LINQ materialization hint so it teaches when to take a snapshot without naming the answer API.
 
 - Darken the large heading accent and test its contrast against the app's pale theme surfaces.

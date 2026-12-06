@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.67')
-    expect(bank.questions).toHaveLength(164)
+    expect(bank.bankVersion).toBe('1.14.68')
+    expect(bank.questions).toHaveLength(166)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -84,6 +84,18 @@ describe('tagged question bank', () => {
     expect(parity.options.find((option) => option.id === parity.correctOptionId).text).toBe('value % 2 == 0')
     expect(parity.referenceSolution).toContain('-5 % 2 as -1')
     expect(parity.hints.join(' ')).not.toContain('value % 2 == 0')
+  })
+
+  it('covers key-based LINQ Distinct for records with different titles', () => {
+    const prediction = bank.questions.find((item) => item.id === 'linq-medium-predict-distinct-by-code')
+    const repair = bank.questions.find((item) => item.id === 'linq-medium-fix-distinct-by-key')
+
+    expect(prediction.variantFamily).toBe('linq-distinct-values')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('2')
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('books.DistinctBy(book => book.Code)')
+    expect(repair.referenceSolution).toContain('DistinctBy(book => book.Code)')
+    expect(repair.hints.join(' ')).not.toMatch(/DistinctBy/i)
   })
 
   it('covers LINQ grouping and counts the members of each group', () => {

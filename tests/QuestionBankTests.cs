@@ -8,6 +8,7 @@ namespace DuoLINQo.Api.Tests;
 public sealed class QuestionBankTests
 {
     private sealed record ReferenceBadge(string Code);
+    private sealed record DistinctByBook(string Code, string Title);
 
     private static QuestionBankDocument LoadBank() => QuestionBankLoader.Load(
         Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
@@ -16,13 +17,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.67", bank.BankVersion);
-        Assert.Equal(164, bank.Questions.Count);
+        Assert.Equal("1.14.68", bank.BankVersion);
+        Assert.Equal(166, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(57, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(58, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(48, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(49, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -598,6 +599,35 @@ public sealed class QuestionBankTests
 
         static IEnumerable<int> DoubleAbove(IEnumerable<int> values, int minimum) =>
             values.Where(value => value > minimum).Select(value => value * 2);
+    }
+
+    [Fact]
+    public void LinqDistinctByUsesOnlyTheSelectedKey()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "linq-medium-predict-distinct-by-code");
+        var repair = bank.Questions.Single(item => item.Id == "linq-medium-fix-distinct-by-key");
+
+        Assert.Equal("linq-distinct-values", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("2", prediction.Options.Single(option => option.Id == prediction.CorrectOptionId).Text);
+        Assert.Equal("books.DistinctBy(book => book.Code)", repair.Options.Single(option => option.Id == repair.CorrectOptionId).Text);
+
+        var books = new[]
+        {
+            new DistinctByBook("A1", "LINQ"),
+            new DistinctByBook("A1", "LINQ guide"),
+            new DistinctByBook("B2", "C#")
+        };
+        Assert.Equal(3, books.Distinct().Count());
+        Assert.Equal(2, books.DistinctBy(book => book.Code).Count());
+        Assert.Equal(0, Array.Empty<DistinctByBook>().DistinctBy(book => book.Code).Count());
+        Assert.Equal(new[]
+        {
+            new DistinctByBook("A1", "LINQ"),
+            new DistinctByBook("A1", "LINQ guide"),
+            new DistinctByBook("B2", "C#")
+        }, books);
     }
 
     [Fact]
