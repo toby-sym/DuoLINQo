@@ -134,8 +134,6 @@ namespace DuoLINQo.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SessionId");
-
                     b.HasIndex("SessionId", "QuestionId")
                         .IsUnique()
                         .HasDatabaseName("IX_PracticeAttempts_SessionId_QuestionId");
