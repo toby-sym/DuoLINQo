@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.63",
+  "bankVersion": "1.14.64",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4471,6 +4471,80 @@
           "expected": "[\"cedar\"]"
         }
       ]
+    },
+    {
+      "id": "linq-easy-predict-distinct-count",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-distinct-values",
+      "tags": [
+        "linq",
+        "distinct",
+        "duplicates",
+        "collections"
+      ],
+      "title": "Count unique labels",
+      "prompt": "How many labels remain after duplicate values are removed?",
+      "code": "var labels = new[] { \"maple\", \"pine\", \"maple\", \"birch\" }\n    .Distinct();\nConsole.WriteLine(labels.Count());",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "4"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Trace the four input labels first.",
+        "The second \"maple\" is already represented, while \"pine\" and \"birch\" are new."
+      ],
+      "explanation": "Distinct removes repeated equal strings from the sequence. The two occurrences of \"maple\" contribute only one value, so three labels remain.",
+      "referenceSolution": "The output is 3."
+    },
+    {
+      "id": "linq-easy-fix-distinct-count",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "linq-distinct-values",
+      "tags": [
+        "linq",
+        "distinct",
+        "duplicates",
+        "collections"
+      ],
+      "title": "Count each code once",
+      "prompt": "The report should count each exact code only once. Which change fixes uniqueCount?",
+      "code": "var codes = new[] { \"A4\", \"B2\", \"A4\" };\nvar uniqueCount = codes.Count();\nConsole.WriteLine(uniqueCount);",
+      "options": [
+        {
+          "id": "a",
+          "text": "codes.Distinct().Count()"
+        },
+        {
+          "id": "b",
+          "text": "codes.Select(code => code).Count()"
+        },
+        {
+          "id": "c",
+          "text": "codes.Where(code => code == \"A4\").Count()"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Count includes every item, even if the same code appears again.",
+        "Keep one representative from each group of equal values before counting."
+      ],
+      "explanation": "Count alone includes both A4 items. Distinct keeps one of each equal string value before Count runs, so uniqueCount becomes 2.",
+      "referenceSolution": "Use codes.Distinct().Count(); it returns 2."
     },
     {
       "id": "linq-medium-write-flatten-tags",

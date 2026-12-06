@@ -16,13 +16,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.63", bank.BankVersion);
-        Assert.Equal(158, bank.Questions.Count);
+        Assert.Equal("1.14.64", bank.BankVersion);
+        Assert.Equal(160, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(54, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(55, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(45, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(46, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -166,6 +166,26 @@ public sealed class QuestionBankTests
         Assert.False(Passes(6));
         Assert.True(Passes(7));
         Assert.True(Passes(8));
+    }
+
+    [Fact]
+    public void LinqDistinctQuestionsCountRepeatedValuesOnceWithoutChangingTheSource()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "linq-easy-predict-distinct-count");
+        var repair = bank.Questions.Single(item => item.Id == "linq-easy-fix-distinct-count");
+
+        Assert.Equal("linq-distinct-values", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("3", prediction.Options.Single(option => option.Id == prediction.CorrectOptionId).Text);
+        Assert.Equal("codes.Distinct().Count()", repair.Options.Single(option => option.Id == repair.CorrectOptionId).Text);
+
+        var labels = new[] { "maple", "pine", "maple", "birch" };
+        Assert.Equal(3, labels.Distinct().Count());
+        Assert.Equal(new[] { "maple", "pine", "maple", "birch" }, labels);
+        Assert.Equal(0, Array.Empty<string>().Distinct().Count());
+        Assert.Equal(1, new[] { "maple", "maple" }.Distinct().Count());
+        Assert.Equal(2, new[] { "Maple", "maple" }.Distinct().Count());
     }
 
     [Fact]
