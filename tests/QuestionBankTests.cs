@@ -23,12 +23,12 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.71", bank.BankVersion);
-        Assert.Equal(172, bank.Questions.Count);
+        Assert.Equal("1.14.72", bank.BankVersion);
+        Assert.Equal(174, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(61, bank.Questions.Count(question => question.Type == "predict-output"));
-        Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
+        Assert.Equal(62, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(25, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(52, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
@@ -1547,7 +1547,7 @@ public sealed class QuestionBankTests
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(expectedFamilyCount, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(Math.Min(5, expectedFamilyCount), selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
         Assert.True(selections.SelectMany(selected => selected).Select(question => question.Id).Distinct().Count() > 5);
