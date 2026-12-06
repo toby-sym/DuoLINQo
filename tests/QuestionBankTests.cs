@@ -1791,6 +1791,24 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void PlannerUsesRecentCardsWhenTheyPreserveQuestionStyleVariety()
+    {
+        var pool = LoadBank().Questions
+            .Where(question => question.TopicId == "linq" && question.Difficulty == "easy")
+            .ToList();
+        var recentIds = pool
+            .Where(question => question.Type != "predict-output")
+            .Select(question => question.Id)
+            .ToArray();
+
+        var selected = SessionPlanner.Select(pool, recentIds, 5, new Random(9));
+
+        Assert.Equal(5, selected.Count);
+        Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        Assert.Contains(selected, question => recentIds.Contains(question.Id));
+    }
+
+    [Fact]
     public void PlannerAvoidsRecentQuestionsAndVariesQuestionTypes()
     {
         var bank = LoadBank();
