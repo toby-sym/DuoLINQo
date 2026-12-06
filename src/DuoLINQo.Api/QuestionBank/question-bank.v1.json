@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.36",
+  "bankVersion": "1.14.37",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4763,6 +4763,78 @@
       ],
       "explanation": "The current check fails when score is 7. >= includes both 7 and every higher score; == would only include 7.",
       "referenceSolution": "Use var passed = score >= 7;. It is true for 7 and 8, and false for 6."
+    },
+    {
+      "id": "linq-medium-predict-deferred-where",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "linq-deferred-execution",
+      "tags": [
+        "linq",
+        "deferred-execution",
+        "collections"
+      ],
+      "title": "See when Where runs",
+      "prompt": "What values are printed?",
+      "code": "var values = new List<int> { 1, 2 };\nvar aboveOne = values.Where(value => value > 1);\nvalues.Add(3);\nConsole.WriteLine(string.Join(\", \", aboveOne));",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "2, 3"
+        },
+        {
+          "id": "c",
+          "text": "1, 2, 3"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "Where builds a query and delays reading the matching values until enumeration.",
+        "The list changes before string.Join enumerates the query."
+      ],
+      "explanation": "Where is deferred. Enumeration starts inside string.Join, after 3 has been added, so the matching values are 2 and 3.",
+      "referenceSolution": "The query is enumerated when string.Join runs. It sees the list's then-current values and prints 2, 3."
+    },
+    {
+      "id": "linq-medium-fix-materialized-where",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "linq-deferred-execution",
+      "tags": [
+        "linq",
+        "deferred-execution",
+        "collections"
+      ],
+      "title": "Freeze a filtered result",
+      "prompt": "The report should include only values present when the filtered result is created. Which correction makes that snapshot?",
+      "code": "var values = new List<int> { 2, 5 };\nvar positive = values.Where(value => value > 0);\nvalues.Add(7);\nConsole.WriteLine(string.Join(\", \", positive));",
+      "options": [
+        {
+          "id": "a",
+          "text": "Materialize with ToList() before adding 7."
+        },
+        {
+          "id": "b",
+          "text": "Call ToList() after adding 7."
+        },
+        {
+          "id": "c",
+          "text": "Replace Where with Select."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Where is deferred, so the list is read when positive is enumerated.",
+        "Call ToList() while the list still contains only 2 and 5."
+      ],
+      "explanation": "The query currently sees 7 because it is enumerated after the list changes. ToList() must materialize the filtered values before 7 is added.",
+      "referenceSolution": "Set positive to values.Where(value => value > 0).ToList() before values.Add(7). The printed values are 2 and 5."
     }
   ]
 }
