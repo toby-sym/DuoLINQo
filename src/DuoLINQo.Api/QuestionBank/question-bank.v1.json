@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.74",
+  "bankVersion": "1.14.75",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6981,7 +6981,7 @@
       "correctOptionId": "c",
       "hints": [
         "When a new largest value appears, the previous largest moves down to second place.",
-        "The repeated 30 is skipped, then 25 improves the saved second value."
+        "A duplicate top value cannot take second place; a later in-between value can replace the saved runner-up."
       ],
       "explanation": "20 becomes the largest first, then 30 moves it down to second. The repeated 30 is not distinct; 25 is below the largest but above the saved second, so it takes second place.",
       "referenceSolution": "The code prints 25."
@@ -7018,8 +7018,8 @@
       ],
       "correctOptionId": "a",
       "hints": [
-        "The assignment to `second` happens before the new value replaces the current largest.",
-        "Keep the former top value as the new runner-up."
+        "The assignment to `second` happens before the top-value tracker is overwritten.",
+        "Copy the value that was leading the sequence up to this point."
       ],
       "explanation": "At the point of the first assignment, `largest` still holds the old maximum (or null for the first value). Save that value before assigning the new maximum.",
       "referenceSolution": "Assign `second = largest;` before replacing largest."
