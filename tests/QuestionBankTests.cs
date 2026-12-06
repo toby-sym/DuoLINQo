@@ -17,13 +17,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.69", bank.BankVersion);
-        Assert.Equal(168, bank.Questions.Count);
+        Assert.Equal("1.14.70", bank.BankVersion);
+        Assert.Equal(170, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(59, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(60, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(50, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(51, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -599,6 +599,30 @@ public sealed class QuestionBankTests
 
         static IEnumerable<int> DoubleAbove(IEnumerable<int> values, int minimum) =>
             values.Where(value => value > minimum).Select(value => value * 2);
+    }
+
+    [Fact]
+    public void MediumMutableCollectionCardsUseTheWritableContract()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "interfaces-medium-predict-mutable-collection-add");
+        var repair = bank.Questions.Single(item => item.Id == "interfaces-medium-fix-mutable-collection-contract");
+
+        Assert.Equal("interface-mutable-collection-contract", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("2", CorrectOptionText(prediction));
+        Assert.Equal("ICollection<string>", CorrectOptionText(repair));
+
+        ICollection<string> tags = new List<string> { "new" };
+        tags.Add("featured");
+        Assert.Equal(2, tags.Count);
+        Assert.Equal(new[] { "new", "featured" }, tags);
+
+        ICollection<string> emptyTags = new List<string>();
+        emptyTags.Add("sale");
+        Assert.Equal(1, emptyTags.Count);
+        Assert.Equal(new[] { "sale" }, emptyTags);
+        Assert.Equal(new[] { "2", "1", "3" }, prediction.ReferenceCases.Select(testCase => testCase.Expected));
     }
 
     [Fact]
