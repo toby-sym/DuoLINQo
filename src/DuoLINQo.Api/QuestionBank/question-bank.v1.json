@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.33",
+  "bankVersion": "1.14.34",
   "schemaVersion": 1,
   "topics": [
     {
@@ -623,6 +623,89 @@
       ],
       "explanation": "IPrintable requires a public method named Print with no parameters and no return value.",
       "referenceSolution": "Declare public void Print()."
+    },
+    {
+      "id": "interfaces-easy-write-count-positive-enumerable",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "write-method",
+      "variantFamily": "interface-enumeration-contract",
+      "tags": [
+        "interfaces",
+        "IEnumerable<T>",
+        "foreach",
+        "collections",
+        "edge-case"
+      ],
+      "title": "Count positive values from a sequence",
+      "prompt": "Implement CountPositive so it returns the number of values greater than zero. The input is non-null and must remain unchanged.",
+      "code": "static int CountPositive(IEnumerable<int> values)\n{\n    int count = 0;\n    foreach (var value in values)\n    {\n        if (value > 0)\n        {\n            // Increment count.\n        }\n    }\n    return count;\n}",
+      "hints": [
+        "IEnumerable<int> can be read one item at a time with foreach; it does not promise a Count property or an indexer.",
+        "Zero is not positive. Increment the counter only when the current value is greater than zero."
+      ],
+      "explanation": "IEnumerable<int> lets the method read any integer sequence, such as an array or List<int>, without changing it. Count only values greater than zero; an empty sequence returns zero.",
+      "referenceSolution": "static int CountPositive(IEnumerable<int> values)\n{\n    int count = 0;\n    foreach (var value in values)\n    {\n        if (value > 0) count++;\n    }\n    return count;\n}",
+      "reviewCriteria": [
+        "Reads the sequence with foreach instead of relying on an array or list indexer.",
+        "Increments the count only for values greater than zero.",
+        "Leaves the input sequence unchanged."
+      ],
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "values=[3, -2, 0, 8]",
+          "expected": "2"
+        },
+        {
+          "name": "empty sequence",
+          "input": "values=[]",
+          "expected": "0"
+        },
+        {
+          "name": "no positive values",
+          "input": "values=[0, -3]",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "interfaces-easy-predict-enumerable-array-and-list",
+      "topicId": "interfaces",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "interface-enumeration-contract",
+      "tags": [
+        "interfaces",
+        "IEnumerable<T>",
+        "arrays",
+        "List<T>",
+        "foreach"
+      ],
+      "title": "Pass different sequences to one method",
+      "prompt": "What values are printed, in order, when CountPositive is called with an array and then a List<int>?",
+      "code": "static int CountPositive(IEnumerable<int> values)\n{\n    int count = 0;\n    foreach (var value in values)\n        if (value > 0) count++;\n    return count;\n}\nint[] levels = { 3, -2, 0 };\nvar bonus = new List<int> { 5, 1, -1 };\nConsole.WriteLine(CountPositive(levels));\nConsole.WriteLine(CountPositive(bonus));",
+      "options": [
+        {
+          "id": "one-then-two",
+          "text": "1, then 2"
+        },
+        {
+          "id": "array-count",
+          "text": "It does not compile because an array cannot be passed as IEnumerable<int>."
+        },
+        {
+          "id": "nonzero-counts",
+          "text": "3, then 3"
+        }
+      ],
+      "correctOptionId": "one-then-two",
+      "hints": [
+        "IEnumerable<int> is a sequence contract implemented by both arrays and List<int>.",
+        "Count only numbers greater than zero in each collection; ignore zero and negative values."
+      ],
+      "explanation": "Both the array and List<int> can be passed to the same IEnumerable<int> parameter. The array has one positive value; the list has two.",
+      "referenceSolution": "The output is 1, then 2. Both collection types implement IEnumerable<int>."
     },
     {
       "id": "interfaces-medium-fix-signature",
