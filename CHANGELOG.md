@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Revise a LINQ materialization hint so it teaches when to take a snapshot without naming the answer API.
+
 - Darken the large heading accent and test its contrast against the app's pale theme surfaces.
 
 - Add a LINQ/medium GroupBy pair that counts matching values within each group and distinguishes group counts from source counts.

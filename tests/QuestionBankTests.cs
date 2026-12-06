@@ -16,7 +16,7 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.66", bank.BankVersion);
+        Assert.Equal("1.14.67", bank.BankVersion);
         Assert.Equal(164, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
@@ -611,6 +611,7 @@ public sealed class QuestionBankTests
         Assert.Equal(prediction.VariantFamily, correction.VariantFamily);
         Assert.Equal("2, 3", prediction.Options.Single(option => option.Id == prediction.CorrectOptionId).Text);
         Assert.Equal("Materialize with ToList() before adding 7.", correction.Options.Single(option => option.Id == correction.CorrectOptionId).Text);
+        Assert.DoesNotContain("ToList", string.Join(" ", correction.Hints));
 
         var values = new List<int> { 1, 2 };
         var deferred = values.Where(value => value > 1);

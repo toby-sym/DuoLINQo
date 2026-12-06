@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.66",
+  "bankVersion": "1.14.67",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5740,7 +5740,7 @@
       "correctOptionId": "a",
       "hints": [
         "Where is deferred, so the list is read when positive is enumerated.",
-        "Call ToList() while the list still contains only 2 and 5."
+        "Capture the matching values before Add(7) changes the source list."
       ],
       "explanation": "The query currently sees 7 because it is enumerated after the list changes. ToList() must materialize the filtered values before 7 is added.",
       "referenceSolution": "Set positive to values.Where(value => value > 0).ToList() before values.Add(7). The printed values are 2 and 5."

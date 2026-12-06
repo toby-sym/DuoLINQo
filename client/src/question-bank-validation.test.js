@@ -10,7 +10,7 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.66')
+    expect(bank.bankVersion).toBe('1.14.67')
     expect(bank.questions).toHaveLength(164)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
@@ -577,10 +577,15 @@ describe('tagged question bank', () => {
     expect(question.hints.join(' ').toLowerCase()).not.toContain('removeall')
   })
 
-  it('keeps the snapshot hint from naming the answer API', () => {
-    const question = bank.questions.find((item) => item.id === 'linq-hard-fix-materialized-snapshot')
-    expect(question.hints[1]).toContain('separate collection')
-    expect(question.hints.join(' ')).not.toMatch(/\b(?:ToArray|ToList)\b/i)
+  it('keeps materialization hints from naming the answer API', () => {
+    const medium = bank.questions.find((item) => item.id === 'linq-medium-fix-materialized-where')
+    const hard = bank.questions.find((item) => item.id === 'linq-hard-fix-materialized-snapshot')
+
+    expect(medium.hints[1]).toContain('before Add(7)')
+    expect(hard.hints[1]).toContain('separate collection')
+    for (const question of [medium, hard]) {
+      expect(question.hints.join(' ')).not.toMatch(/\b(?:ToArray|ToList)\b/i)
+    }
   })
 
   it('keeps interface hints from spelling out answer tokens', () => {
