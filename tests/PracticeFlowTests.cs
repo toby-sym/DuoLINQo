@@ -135,18 +135,18 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             VariantFamily = "methods-dictionary-try-get",
             Tags = ["methods", "dictionary", "trygetvalue"],
             Title = "Keep the values from the saved question",
-            Prompt = "Choose the filtering operator.",
-            Code = "var ready = values.___(value => value.IsReady);",
+            Prompt = "Which lookup reports that FREE exists while returning its stored zero price?",
+            Code = "var found = prices.___(\"FREE\", out var price);",
             Options =
             [
-                new QuestionOption { Id = "where", Text = "Where" },
-                new QuestionOption { Id = "select", Text = "Select" },
-                new QuestionOption { Id = "count", Text = "Count" }
+                new QuestionOption { Id = "try-get", Text = "TryGetValue" },
+                new QuestionOption { Id = "get-default", Text = "GetValueOrDefault" },
+                new QuestionOption { Id = "contains", Text = "ContainsKey" }
             ],
-            CorrectOptionId = "where",
-            Hints = ["The condition should decide which original values remain.", "The output should still contain the source values."],
-            Explanation = "Where keeps values that pass the condition.",
-            ReferenceSolution = "values.Where(value => value.IsReady)"
+            CorrectOptionId = "try-get",
+            Hints = ["A zero price can be stored, so the value alone cannot tell you whether the key exists.", "Choose a lookup that reports key presence and assigns the stored value."],
+            Explanation = "TryGetValue reports that the key exists and assigns its stored 0m price.",
+            ReferenceSolution = "prices.TryGetValue(\"FREE\", out var price)"
         };
 
         Guid sessionId;
@@ -185,7 +185,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.False(question.TryGetProperty("referenceSolution", out _));
         }
 
-        var answer = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new { optionId = "select" });
+        var answer = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new { optionId = "get-default" });
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
         using (var answerJson = JsonDocument.Parse(await answer.Content.ReadAsStringAsync()))
         {
@@ -206,7 +206,7 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
         var progress = await client.GetFromJsonAsync<JsonElement>("/api/progress");
         var recent = progress.GetProperty("recentAttempts")[0];
         Assert.Equal(savedQuestion.Title, recent.GetProperty("questionTitle").GetString());
-        Assert.Equal("Select", recent.GetProperty("yourAnswer").GetString());
+        Assert.Equal("GetValueOrDefault", recent.GetProperty("yourAnswer").GetString());
         Assert.Equal(savedQuestion.ReferenceSolution, recent.GetProperty("referenceSolution").GetString());
     }
 
