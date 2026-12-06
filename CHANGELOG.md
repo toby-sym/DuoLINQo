@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a retryable Foundations warm-up pair for if/else branching and inclusive threshold checks.
+
 - Prevent concurrent choice and code submissions from creating duplicate practice history for one card.
 
 - Keep hint counts tied to pre-answer hints by rejecting hint requests after feedback is saved.
