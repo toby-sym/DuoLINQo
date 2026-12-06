@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add beginner LINQ Sum practice with negative values, empty-sequence behavior, and a Count-versus-total repair.
+
 - Add a LINQ/easy Distinct pair that counts duplicate string values once, with empty, repeated, and case-sensitive reference checks.
 
 - Add a Methods/easy `Stack<T>` pair that contrasts LIFO Pop/Peek behavior with FIFO queue operations.

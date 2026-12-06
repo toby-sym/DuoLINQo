@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.64",
+  "bankVersion": "1.14.65",
   "schemaVersion": 1,
   "topics": [
     {
@@ -4545,6 +4545,80 @@
       ],
       "explanation": "Count alone includes both A4 items. Distinct keeps one of each equal string value before Count runs, so uniqueCount becomes 2.",
       "referenceSolution": "Use codes.Distinct().Count(); it returns 2."
+    },
+    {
+      "id": "linq-easy-predict-sum-mixed-values",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "linq-sum-values",
+      "tags": [
+        "linq",
+        "sum",
+        "aggregation",
+        "negative-values"
+      ],
+      "title": "Add the values",
+      "prompt": "What value does total hold?",
+      "code": "var total = new[] { 4, -2, 5 }.Sum();\nConsole.WriteLine(total);",
+      "options": [
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "9"
+        },
+        {
+          "id": "c",
+          "text": "11"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Include every value in the sequence.",
+        "Add the negative value as well as the two positive values."
+      ],
+      "explanation": "Sum adds all values, including -2: 4 + (-2) + 5 = 7.",
+      "referenceSolution": "total is 7."
+    },
+    {
+      "id": "linq-easy-fix-sum-count",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "linq-sum-values",
+      "tags": [
+        "linq",
+        "sum",
+        "aggregation",
+        "count"
+      ],
+      "title": "Return a total, not a count",
+      "prompt": "This method should return the arithmetic total, but it returns how many values there are. Which change fixes it?",
+      "code": "static int Total(IEnumerable<int> values)\n{\n    return values.Count();\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "return values.Sum();"
+        },
+        {
+          "id": "b",
+          "text": "return values.Count();"
+        },
+        {
+          "id": "c",
+          "text": "return values.Max();"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Count reports how many items there are, regardless of their values.",
+        "Use the LINQ aggregate that adds every integer and returns zero for an empty sequence."
+      ],
+      "explanation": "Count returns the number of items. Sum adds their values, does not change the source, and returns zero when there are no items.",
+      "referenceSolution": "Replace Count() with Sum(); an empty integer sequence then produces 0."
     },
     {
       "id": "linq-medium-write-flatten-tags",

@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.64')
-    expect(bank.questions).toHaveLength(160)
+    expect(bank.bankVersion).toBe('1.14.65')
+    expect(bank.questions).toHaveLength(162)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -84,6 +84,18 @@ describe('tagged question bank', () => {
     expect(parity.options.find((option) => option.id === parity.correctOptionId).text).toBe('value % 2 == 0')
     expect(parity.referenceSolution).toContain('-5 % 2 as -1')
     expect(parity.hints.join(' ')).not.toContain('value % 2 == 0')
+  })
+
+  it('covers beginner LINQ Sum for negative and empty inputs', () => {
+    const prediction = bank.questions.find((item) => item.id === 'linq-easy-predict-sum-mixed-values')
+    const repair = bank.questions.find((item) => item.id === 'linq-easy-fix-sum-count')
+
+    expect(prediction.variantFamily).toBe('linq-sum-values')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('7')
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('return values.Sum();')
+    expect(repair.referenceSolution).toContain('Sum()')
+    expect(repair.hints.join(' ')).not.toMatch(/\.Sum\s*\(/i)
   })
 
   it('covers LINQ Distinct for repeated string values', () => {

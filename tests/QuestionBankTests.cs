@@ -16,13 +16,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.64", bank.BankVersion);
-        Assert.Equal(160, bank.Questions.Count);
+        Assert.Equal("1.14.65", bank.BankVersion);
+        Assert.Equal(162, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(55, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(56, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(46, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(47, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -186,6 +186,25 @@ public sealed class QuestionBankTests
         Assert.Equal(0, Array.Empty<string>().Distinct().Count());
         Assert.Equal(1, new[] { "maple", "maple" }.Distinct().Count());
         Assert.Equal(2, new[] { "Maple", "maple" }.Distinct().Count());
+    }
+
+    [Fact]
+    public void LinqSumQuestionsAddValuesIncludingNegativeAndEmptyInputs()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "linq-easy-predict-sum-mixed-values");
+        var repair = bank.Questions.Single(item => item.Id == "linq-easy-fix-sum-count");
+
+        Assert.Equal("linq-sum-values", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("7", prediction.Options.Single(option => option.Id == prediction.CorrectOptionId).Text);
+        Assert.Equal("return values.Sum();", repair.Options.Single(option => option.Id == repair.CorrectOptionId).Text);
+
+        var values = new[] { 4, -2, 5 };
+        Assert.Equal(7, values.Sum());
+        Assert.Equal(new[] { 4, -2, 5 }, values);
+        Assert.Equal(0, Array.Empty<int>().Sum());
+        Assert.Equal(-9, new[] { -4, -5 }.Sum());
     }
 
     [Fact]
