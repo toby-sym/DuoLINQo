@@ -428,6 +428,7 @@ public static class ApiEndpoints
                 session.Questions.Remove(plannedRow);
             }
             currentRow.QuestionId = candidate.Id;
+            currentRow.QuestionSnapshotJson = PracticeQuestionSnapshots.Capture(candidate);
             currentRow.HintsUsed = 0;
             currentRow.CodeDraft = null;
             var orderedRows = session.Questions.OrderBy(row => row.Position).ToList();
