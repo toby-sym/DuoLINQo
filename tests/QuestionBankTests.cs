@@ -16,13 +16,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.65", bank.BankVersion);
-        Assert.Equal(162, bank.Questions.Count);
+        Assert.Equal("1.14.66", bank.BankVersion);
+        Assert.Equal(164, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(56, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(57, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(47, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(48, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -205,6 +205,26 @@ public sealed class QuestionBankTests
         Assert.Equal(new[] { 4, -2, 5 }, values);
         Assert.Equal(0, Array.Empty<int>().Sum());
         Assert.Equal(-9, new[] { -4, -5 }.Sum());
+    }
+
+    [Fact]
+    public void LinqGroupingCountsMembersWithoutCountingTheSource()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "linq-medium-predict-group-count");
+        var repair = bank.Questions.Single(item => item.Id == "linq-medium-fix-group-count-source");
+
+        Assert.Equal("linq-grouped-aggregates", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("3", prediction.Options.Single(option => option.Id == prediction.CorrectOptionId).Text);
+        Assert.Equal("Count = group.Count()", repair.Options.Single(option => option.Id == repair.CorrectOptionId).Text);
+
+        var labels = new[] { "pear", "plum", "pear", "pear", "plum" };
+        var counts = labels.GroupBy(label => label).ToDictionary(group => group.Key, group => group.Count());
+        Assert.Equal(3, counts["pear"]);
+        Assert.Equal(2, counts["plum"]);
+        Assert.Equal(new[] { "pear", "plum", "pear", "pear", "plum" }, labels);
+        Assert.Empty(Array.Empty<string>().GroupBy(label => label));
     }
 
     [Fact]

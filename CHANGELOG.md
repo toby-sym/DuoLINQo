@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a LINQ/medium GroupBy pair that counts matching values within each group and distinguishes group counts from source counts.
+
 - Add beginner LINQ Sum practice with negative values, empty-sequence behavior, and a Count-versus-total repair.
 
 - Add a LINQ/easy Distinct pair that counts duplicate string values once, with empty, repeated, and case-sensitive reference checks.

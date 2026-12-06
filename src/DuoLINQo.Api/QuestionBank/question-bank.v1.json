@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.65",
+  "bankVersion": "1.14.66",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5821,6 +5821,81 @@
       ],
       "explanation": "The inner Where keeps 2 and 6; the empty array adds nothing. SelectMany combines those matches in order, then Select adds one to each, giving 3 and 7.",
       "referenceSolution": "The result contains 3, then 7."
+    },
+    {
+      "id": "linq-medium-predict-group-count",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "linq-grouped-aggregates",
+      "tags": [
+        "linq",
+        "groupby",
+        "grouping",
+        "count"
+      ],
+      "title": "Count the labels in one group",
+      "prompt": "How many labels are in the pear group?",
+      "code": "var labels = new[] { \"pear\", \"plum\", \"pear\", \"pear\", \"plum\" };\nvar pearCount = labels\n    .GroupBy(label => label)\n    .Single(group => group.Key == \"pear\")\n    .Count();\nConsole.WriteLine(pearCount);",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "GroupBy collects equal labels into separate groups.",
+        "The pear group contains all three occurrences of pear."
+      ],
+      "explanation": "GroupBy makes one group for pear and one for plum. The pear group contains three labels, so its Count is 3.",
+      "referenceSolution": "The output is 3."
+    },
+    {
+      "id": "linq-medium-fix-group-count-source",
+      "topicId": "linq",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "linq-grouped-aggregates",
+      "tags": [
+        "linq",
+        "groupby",
+        "grouping",
+        "count",
+        "source-vs-group"
+      ],
+      "title": "Count each group, not the source",
+      "prompt": "This report gives every label group the total number of labels. Which change counts only the items in each group?",
+      "code": "var labels = new[] { \"pear\", \"plum\", \"pear\", \"pear\", \"plum\" };\nvar counts = labels\n    .GroupBy(label => label)\n    .Select(group => new { Label = group.Key, Count = labels.Count() });",
+      "options": [
+        {
+          "id": "a",
+          "text": "Count = group.Count()"
+        },
+        {
+          "id": "b",
+          "text": "Count = labels.Count()"
+        },
+        {
+          "id": "c",
+          "text": "Count = group.Key.Length"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The source has five labels, but each group contains only matching labels.",
+        "Count the items inside the group rather than the entire source sequence."
+      ],
+      "explanation": "labels.Count() is 5 for every group. group.Count() counts the members of that group, giving 3 for pear and 2 for plum.",
+      "referenceSolution": "Set Count to group.Count(); pear has 3 values and plum has 2."
     },
     {
       "id": "foundations-medium-fill-null-coalescing-fallback",
