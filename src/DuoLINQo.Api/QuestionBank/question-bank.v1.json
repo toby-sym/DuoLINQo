@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.78",
+  "bankVersion": "1.14.79",
   "schemaVersion": 1,
   "topics": [
     {
@@ -7252,6 +7252,82 @@
       ],
       "explanation": "The first two positions produce Ada: 8 and Lin: 6. Zip stops when the shorter scores sequence ends, so Mira is not included.",
       "referenceSolution": "The output is Ada: 8 | Lin: 6. Zip pairs corresponding items and produces no result for the unmatched name."
+    },
+    {
+      "id": "methods-easy-fill-queue-try-dequeue",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "fill-blank",
+      "variantFamily": "queue-fifo",
+      "tags": [
+        "methods",
+        "collections",
+        "queue",
+        "try-dequeue",
+        "empty-safe"
+      ],
+      "title": "Remove queued work safely",
+      "prompt": "Which queue operation removes the oldest task and reports whether an item was there?",
+      "code": "if (tasks._____(out var nextTask))\n{\n    Console.WriteLine(nextTask);\n}\nelse\n{\n    Console.WriteLine(\"No work\");\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "TryDequeue"
+        },
+        {
+          "id": "b",
+          "text": "Dequeue"
+        },
+        {
+          "id": "c",
+          "text": "TryPeek"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The method should both remove the front item and tell you whether it found one.",
+        "Dequeue throws on an empty queue, while TryPeek reads without removing."
+      ],
+      "explanation": "TryDequeue removes and returns the oldest task when one exists. It returns false when the queue is empty; Dequeue would throw, and TryPeek would leave the task in place.",
+      "referenceSolution": "Use tasks.TryDequeue(out var nextTask). Check its returned bool before using nextTask."
+    },
+    {
+      "id": "methods-easy-predict-queue-try-dequeue-zero",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "queue-fifo",
+      "tags": [
+        "methods",
+        "collections",
+        "queue",
+        "try-dequeue",
+        "default-value"
+      ],
+      "title": "Tell an empty queue from zero",
+      "prompt": "What text is written by the two attempts?",
+      "code": "var tasks = new Queue<int>(new[] { 0 });\nvar removedFirst = tasks.TryDequeue(out var first);\nvar removedAgain = tasks.TryDequeue(out var second);\nConsole.WriteLine($\"{removedFirst}: {first} | {removedAgain}: {second}\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "True: 0 | False: 0"
+        },
+        {
+          "id": "b",
+          "text": "True: 0 | False: empty"
+        },
+        {
+          "id": "c",
+          "text": "False: 0 | False: 0"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The first call removes the stored zero; the next call sees the queue after that removal.",
+        "When the queue is empty, the out int is 0 by default, so use the returned bool to tell whether an item was removed."
+      ],
+      "explanation": "The first attempt succeeds and removes the queued zero. The second attempt fails, but its out value is still the default int value, 0; the bool distinguishes a real item from an empty queue.",
+      "referenceSolution": "The output is True: 0 | False: 0. The bool, not the out value alone, tells whether an item was removed."
     }
   ]
 }

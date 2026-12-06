@@ -1385,6 +1385,32 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void MethodsEasyTryDequeueDistinguishesAStoredZeroFromAnEmptyQueue()
+    {
+        var bank = LoadBank();
+        var fill = bank.Questions.Single(item => item.Id == "methods-easy-fill-queue-try-dequeue");
+        var prediction = bank.Questions.Single(item => item.Id == "methods-easy-predict-queue-try-dequeue-zero");
+
+        Assert.Equal("easy", fill.Difficulty);
+        Assert.Equal("fill-blank", fill.Type);
+        Assert.Equal("queue-fifo", fill.VariantFamily);
+        Assert.Equal("TryDequeue", CorrectOptionText(fill));
+        Assert.Contains("tasks.TryDequeue(out var nextTask)", fill.ReferenceSolution);
+        Assert.False(fill.Hints.Any(hint => hint.Contains("TryDequeue", StringComparison.OrdinalIgnoreCase)));
+
+        Assert.Equal(fill.VariantFamily, prediction.VariantFamily);
+        Assert.Equal("predict-output", prediction.Type);
+        Assert.Equal("True: 0 | False: 0", CorrectOptionText(prediction));
+
+        var tasks = new Queue<int>(new[] { 0 });
+        Assert.True(tasks.TryDequeue(out var storedZero));
+        Assert.Equal(0, storedZero);
+        Assert.Empty(tasks);
+        Assert.False(tasks.TryDequeue(out var missingValue));
+        Assert.Equal(0, missingValue);
+    }
+
+    [Fact]
     public void MethodsEasyCounterStartsAtZeroAndMatchesItsReferenceCases()
     {
         var bank = LoadBank();
