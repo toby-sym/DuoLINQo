@@ -5483,7 +5483,7 @@
         "The result should contain individual integers rather than one array for each batch."
       ],
       "explanation": "Where keeps the ready batches. The flattening step combines their values in order; the empty ready batch contributes nothing, so the result is 2, 5.",
-      "referenceSolution": "Use SelectMany. It flattens the selected arrays and preserves their item order."
+      "referenceSolution": "Use .SelectMany(batch => batch.Values) to flatten the selected arrays and preserve their item order."
     },
     {
       "id": "linq-medium-predict-flatten-filtered-values",

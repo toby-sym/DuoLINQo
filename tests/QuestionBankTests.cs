@@ -54,6 +54,7 @@ public sealed class QuestionBankTests
         Assert.Equal("fill-blank", fill.Type);
         Assert.Equal("linq-select-many-flatten", fill.VariantFamily);
         Assert.Equal("SelectMany", CorrectOptionText(fill));
+        Assert.Contains(".SelectMany(batch => batch.Values)", fill.ReferenceSolution);
         Assert.False(fill.Hints.Any(hint => hint.Contains("SelectMany", StringComparison.OrdinalIgnoreCase)));
 
         Assert.Equal(fill.VariantFamily, prediction.VariantFamily);
