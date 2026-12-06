@@ -12,6 +12,10 @@ namespace DuoLINQo.Api.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropIndex(
+                name: "IX_PracticeAttempts_SessionId",
+                table: "PracticeAttempts");
+
             migrationBuilder.CreateIndex(
                 name: "IX_PracticeAttempts_SessionId_QuestionId",
                 table: "PracticeAttempts",
@@ -24,6 +28,11 @@ namespace DuoLINQo.Api.Migrations
             migrationBuilder.DropIndex(
                 name: "IX_PracticeAttempts_SessionId_QuestionId",
                 table: "PracticeAttempts");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PracticeAttempts_SessionId",
+                table: "PracticeAttempts",
+                column: "SessionId");
         }
     }
 }
