@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.70",
+  "bankVersion": "1.14.71",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6701,6 +6701,98 @@
           "name": "no existing tags",
           "input": "[] then add \"featured\"",
           "expected": "[\"featured\"]"
+        }
+      ]
+    },
+    {
+      "id": "interfaces-medium-predict-using-disposal",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "predict-output",
+      "variantFamily": "interface-disposable-lifetime",
+      "tags": [
+        "interfaces",
+        "idisposable",
+        "using",
+        "resource-lifetime"
+      ],
+      "title": "Dispose when the scope ends",
+      "prompt": "What values does IsDisposed print before, inside, and after the using block?",
+      "code": "var resource = new SampleResource();\nConsole.WriteLine(resource.IsDisposed);\nusing (resource)\n{\n    Console.WriteLine(resource.IsDisposed);\n}\nConsole.WriteLine(resource.IsDisposed);\n\nsealed class SampleResource : IDisposable\n{\n    public bool IsDisposed { get; private set; }\n    public void Dispose() => IsDisposed = true;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "False, True, True"
+        },
+        {
+          "id": "b",
+          "text": "False, False, True"
+        },
+        {
+          "id": "c",
+          "text": "False, False, False"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "The resource stays available while the block body is running.",
+        "Cleanup happens as execution leaves the block."
+      ],
+      "explanation": "The resource has not been disposed before or during the using block. When control leaves that block, C# calls Dispose, so the final value is true.",
+      "referenceSolution": "The values are False, False, then True."
+    },
+    {
+      "id": "interfaces-medium-fix-using-all-exits",
+      "topicId": "interfaces",
+      "difficulty": "medium",
+      "type": "fix-bug",
+      "variantFamily": "interface-disposable-lifetime",
+      "tags": [
+        "interfaces",
+        "idisposable",
+        "using",
+        "resource-lifetime",
+        "bug-fix"
+      ],
+      "title": "Dispose on every exit",
+      "prompt": "Process owns resource and must dispose it when hasValue is false, when work succeeds, and when work throws. Which replacement guarantees cleanup on every path?",
+      "code": "static bool Process(IDisposable resource, bool hasValue, Action work)\n{\n    if (!hasValue) return false;\n    work();\n    resource.Dispose();\n    return true;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "using (resource) { if (!hasValue) return false; work(); return true; }"
+        },
+        {
+          "id": "b",
+          "text": "if (!hasValue) return false; using (resource) { work(); return true; }"
+        },
+        {
+          "id": "c",
+          "text": "if (!hasValue) return false; work(); resource.Dispose(); return true;"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "An early return or a thrown exception skips statements that come after it.",
+        "Place the cleanup scope before the first branch can exit."
+      ],
+      "explanation": "A using block disposes the resource when its scope exits, including an early return and an exception. The other choices leave at least one path without cleanup.",
+      "referenceSolution": "Use `using (resource) { if (!hasValue) return false; work(); return true; }` so Dispose runs on every exit.",
+      "referenceCases": [
+        {
+          "name": "no value to process",
+          "input": "hasValue is false",
+          "expected": "returns false; resource disposed"
+        },
+        {
+          "name": "work completes",
+          "input": "hasValue is true and work completes",
+          "expected": "returns true; resource disposed"
+        },
+        {
+          "name": "work throws",
+          "input": "hasValue is true and work throws",
+          "expected": "exception escapes; resource disposed"
         }
       ]
     }
