@@ -132,6 +132,9 @@ function App() {
   const pickerCloseButtonRef = useRef(null)
 
   const current = session?.currentQuestion
+  const submittedOptionText = current?.feedback?.submittedOptionId
+    ? current.options?.find((option) => option.id === current.feedback.submittedOptionId)?.text
+    : null
   const roundPercent = session?.total ? Math.round((session.position - (current ? 1 : 0)) / session.total * 100) : 0
 
   const loadAccount = useCallback(async () => {
@@ -678,6 +681,7 @@ function App() {
             {current.feedback && (
               <div ref={feedbackRef} className={`feedback-card ${current.feedback.openResponse ? 'feedback-open' : current.feedback.correct ? 'feedback-good' : 'feedback-learn'}`} role="region" aria-label="Answer feedback" tabIndex="-1">
                 <div className="feedback-heading"><span className="feedback-icon">{current.feedback.openResponse ? '↳' : current.feedback.correct ? '✓' : '↺'}</span><div><b>{current.feedback.openResponse ? 'Compare, then make it yours.' : current.feedback.correct ? 'That’s it.' : 'A useful thing to notice.'}</b><small>{current.feedback.openResponse ? 'This response is for practice, not a score.' : current.feedback.correct ? 'You solved this question.' : 'Your attempt still counts as practice. Use the explanation to learn from it.'}</small></div></div>
+                {!current.feedback.openResponse && submittedOptionText && <p><b>Your answer:</b> {submittedOptionText}</p>}
                 <p>{current.feedback.explanation}</p>
                 {current.feedback.openResponse && current.feedback.reviewCriteria?.length > 0 && (
                   <div className="review-checklist"><span>WHEN YOU COMPARE, LOOK FOR</span>{current.feedback.reviewCriteria.map((criterion) => <div key={criterion}><i>□</i>{criterion}</div>)}</div>
