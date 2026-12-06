@@ -279,6 +279,7 @@ describe('the practice feedback loop', () => {
       await user.click(screen.getByRole('button', { name: /Check this answer/ }))
       const feedback = await screen.findByRole('region', { name: 'Answer feedback' })
       expect(feedback.textContent).toContain('Where keeps values that pass a condition.')
+      expect(feedback.textContent).toContain('Your answer: Select')
       expect(feedback.textContent).toContain('values.Where(value => value.IsReady)')
       expect(feedback.textContent).toContain('Your attempt still counts as practice.')
 
