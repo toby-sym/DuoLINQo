@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add beginner safe integer parsing practice for valid, malformed, and out-of-range input.
+
 - Extend beginner Distinct practice into medium DistinctBy questions that deduplicate records by a selected key.
 
 - Revise a LINQ materialization hint so it teaches when to take a snapshot without naming the answer API.
