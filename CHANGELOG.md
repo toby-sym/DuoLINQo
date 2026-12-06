@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add paired LINQ/medium practice for deferred Where execution and materialized snapshots.
+
 - Add a retryable Foundations warm-up pair for if/else branching and inclusive threshold checks.
 
 - Prevent concurrent choice and code submissions from creating duplicate practice history for one card.
