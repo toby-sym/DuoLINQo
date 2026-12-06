@@ -446,6 +446,90 @@ describe('the practice feedback loop', () => {
     }
   })
 
+  it('drains queued drafts before saving an open-code attempt', async () => {
+    const submittedCode = 'static int CountPositive(IReadOnlyList<int> values) => values.Count(value => value > 0);'
+    const question = {
+      id: 'code-race-question',
+      topicId: 'methods',
+      topicName: 'Methods & collections',
+      difficulty: 'easy',
+      type: 'write-method',
+      title: 'Count positive values',
+      prompt: 'Write CountPositive.',
+      code: 'static int CountPositive(IReadOnlyList<int> values)',
+      options: [],
+      hintsAvailable: 0,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      draft: null,
+      hasResponse: false,
+      feedback: null,
+    }
+    const initialSession = { ...practiceSession(question), id: 'draft-code-race-session', topicIds: ['methods'], total: 1 }
+    const feedback = {
+      correct: null,
+      openResponse: true,
+      reviewed: false,
+      canRetry: false,
+      explanation: 'Count each value that meets the condition.',
+      referenceSolution: submittedCode,
+      reviewCriteria: ['Checks every value.', 'Returns zero when no values match.'],
+      submittedCode,
+    }
+    const submittedSession = {
+      ...initialSession,
+      currentQuestion: { ...question, hasResponse: true, feedback },
+    }
+    const events = []
+    let finishFirstDraft
+    let finishFinalDraft
+    let draftRequests = 0
+    const fetchMock = vi.fn((path, options = {}) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 0, reviewedCodeCards: 0, completedSessions: 0 }))
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: initialSession }))
+      if (path === '/api/sessions/draft-code-race-session/draft') {
+        expect(JSON.parse(options.body).code).toBe(submittedCode)
+        events.push('draft')
+        draftRequests += 1
+        if (draftRequests === 1) return new Promise((resolve) => { finishFirstDraft = resolve })
+        if (draftRequests === 2) return new Promise((resolve) => { finishFinalDraft = resolve })
+        throw new Error('Unexpected extra draft save.')
+      }
+      if (path === '/api/sessions/draft-code-race-session/code') {
+        events.push('code')
+        expect(JSON.parse(options.body).code).toBe(submittedCode)
+        return Promise.resolve(response({ openResponse: true, codingExecutionEnabled: false, session: submittedSession }))
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const editor = await screen.findByRole('textbox', { name: 'Your C# method attempt' })
+      fireEvent.change(editor, { target: { value: submittedCode } })
+      await waitFor(() => expect(draftRequests).toBe(1), { timeout: 2000 })
+
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: /Save my attempt & compare/ }))
+      expect(events).toEqual(['draft'])
+      expect(screen.queryByRole('region', { name: 'Answer feedback' })).toBeNull()
+
+      await act(async () => finishFirstDraft(response({})))
+      await waitFor(() => expect(draftRequests).toBe(2))
+      expect(events).toEqual(['draft', 'draft'])
+      expect(screen.queryByRole('region', { name: 'Answer feedback' })).toBeNull()
+
+      await act(async () => finishFinalDraft(response({})))
+      expect(await screen.findByRole('region', { name: 'Answer feedback' })).toBeTruthy()
+      expect(events).toEqual(['draft', 'draft', 'code'])
+      expect(screen.queryByRole('alert')).toBeNull()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('keeps open-code attempts ungraded until the learner reviews the reference', async () => {
     const submittedCode = 'static int SumAbove(IEnumerable<int> values, int minimum) => values.Where(value => value > minimum).Sum();'
     const question = {

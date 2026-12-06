@@ -387,15 +387,28 @@ function App() {
 
   async function submitCode() {
     if (!session || !codeDraft.trim()) return
+    const saveRevision = draftRevision.current + 1
+    draftRevision.current = saveRevision
     setBusy(true)
     setError('')
     try {
+      if (draftSaveState !== 'saved') {
+        setDraftSaveState('saving')
+        try {
+          await enqueueDraftSave(session.id, codeDraft)
+          if (draftRevision.current === saveRevision) setDraftSaveState('saved')
+        } catch {
+          if (draftRevision.current === saveRevision) setDraftSaveState('error')
+        }
+      }
       const result = await api(`/api/sessions/${session.id}/code`, {
         method: 'POST',
         body: JSON.stringify({ code: codeDraft }),
       })
+      if (draftRevision.current === saveRevision) setDraftSaveState('saved')
       setSession(result.session)
     } catch (problem) {
+      if (draftRevision.current === saveRevision) setDraftSaveState('pending')
       setError(problem.message)
     } finally {
       setBusy(false)
