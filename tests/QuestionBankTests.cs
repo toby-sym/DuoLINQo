@@ -14,11 +14,11 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.33", bank.BankVersion);
-        Assert.Equal(118, bank.Questions.Count);
+        Assert.Equal("1.14.34", bank.BankVersion);
+        Assert.Equal(120, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(26, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(41, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(27, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(42, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
         Assert.Equal(29, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
@@ -45,6 +45,33 @@ public sealed class QuestionBankTests
         var tickets = new[] { true, false };
         Assert.True(tickets.Any(ticketIsOpen => ticketIsOpen));
         Assert.False(Array.Empty<bool>().Any(ticketIsOpen => ticketIsOpen));
+    }
+
+    [Fact]
+    public void EnumerableContractAcceptsArraysAndListsAndHandlesEmptySequences()
+    {
+        var bank = LoadBank();
+        var method = bank.Questions.Single(item => item.Id == "interfaces-easy-write-count-positive-enumerable");
+        var objective = bank.Questions.Single(item => item.Id == "interfaces-easy-predict-enumerable-array-and-list");
+
+        Assert.Equal("interface-enumeration-contract", method.VariantFamily);
+        Assert.Equal(method.VariantFamily, objective.VariantFamily);
+        Assert.Equal("2", method.ReferenceCases.Single(item => item.Name == "mixed values").Expected);
+        Assert.Equal("0", method.ReferenceCases.Single(item => item.Name == "empty sequence").Expected);
+        Assert.Equal("1, then 2", CorrectOptionText(objective));
+
+        Assert.Equal(1, CountPositive(new[] { 3, -2, 0 }));
+        Assert.Equal(2, CountPositive(new List<int> { 5, 1, -1 }));
+        Assert.Equal(0, CountPositive(Array.Empty<int>()));
+        Assert.Equal(0, CountPositive(new List<int> { 0, -3 }));
+
+        static int CountPositive(IEnumerable<int> values)
+        {
+            var count = 0;
+            foreach (var value in values)
+                if (value > 0) count++;
+            return count;
+        }
     }
 
     [Fact]
