@@ -518,7 +518,7 @@ public sealed class QuestionBankTests
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
             Assert.Equal(4, linqStretch.Select(question => question.VariantFamily).Distinct().Count());
-            Assert.InRange(selected.Select(question => question.VariantFamily).Distinct().Count(), 4, 5);
+            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }
@@ -686,7 +686,7 @@ public sealed class QuestionBankTests
 
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.InRange(selected.Select(question => question.VariantFamily).Distinct().Count(), 4, 5);
     }
 
     [Fact]
