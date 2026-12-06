@@ -228,7 +228,7 @@ describe('tagged question bank', () => {
 
     expect(question.hints[0]).toContain('out parameter')
     expect(question.hints[1]).toMatch(/failed search|not found/i)
-    expect(question.hints.join(' ')).not.toMatch(/sentinel|index\\s*=\\s*-1/i)
+    expect(question.hints.join(' ')).not.toMatch(/sentinel|index\s*=\s*-1/i)
   })
 
   it('covers grouped counting and summing with hard LINQ blanks', () => {
