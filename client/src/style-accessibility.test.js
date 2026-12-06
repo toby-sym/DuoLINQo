@@ -223,6 +223,24 @@ describe('accessible text contrast', () => {
     expect(failures).toEqual([])
   })
 
+  it('keeps large heading accents above the 3:1 WCAG AA threshold', () => {
+    const backgrounds = ['#f4f3ee', '#e0f1e8', '#ebe8f7', '#f9e8df', '#f8f0d7', '#fffefa']
+    const selectors = ['.hero-copy h1 em', '.welcome-row h1 em', '.complete-layout h1 em']
+    const failures = []
+    for (const selector of selectors) {
+      const foreground = declarationColor(selector)
+      if (!foreground?.startsWith('#')) {
+        failures.push(`${selector}: no supported text color found`)
+        continue
+      }
+      for (const background of backgrounds) {
+        const ratio = contrastRatio(foreground, background)
+        if (ratio < 3) failures.push(`${selector}: ${ratio.toFixed(2)}:1 on ${background}`)
+      }
+    }
+    expect(failures).toEqual([])
+  })
+
   it('keeps phone practice text large enough to read comfortably', () => {
     const failures = []
     for (const [selector, minimum] of mobileReadableFontSizes) {

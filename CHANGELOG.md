@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Darken the large heading accent and test its contrast against the app's pale theme surfaces.
+
 - Add a LINQ/medium GroupBy pair that counts matching values within each group and distinguishes group counts from source counts.
 
 - Add beginner LINQ Sum practice with negative values, empty-sequence behavior, and a Count-versus-total repair.
