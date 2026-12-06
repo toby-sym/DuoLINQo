@@ -49,6 +49,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             entity.HasKey(attempt => attempt.Id);
             entity.Property(attempt => attempt.QuestionId).HasMaxLength(160).IsRequired();
+            entity.Property(attempt => attempt.QuestionSnapshotJson).HasColumnType("jsonb");
             entity.Property(attempt => attempt.Outcome).HasMaxLength(32).IsRequired();
             entity.Property(attempt => attempt.Submission).HasMaxLength(20000);
             entity.HasIndex(attempt => new { attempt.UserId, attempt.CreatedAt });

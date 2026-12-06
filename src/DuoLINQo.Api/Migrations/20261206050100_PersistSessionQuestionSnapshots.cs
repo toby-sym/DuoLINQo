@@ -17,10 +17,20 @@ namespace DuoLINQo.Api.Migrations
                 table: "SessionQuestions",
                 type: "jsonb",
                 nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "QuestionSnapshotJson",
+                table: "PracticeAttempts",
+                type: "jsonb",
+                nullable: true);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(
+                name: "QuestionSnapshotJson",
+                table: "PracticeAttempts");
+
             migrationBuilder.DropColumn(
                 name: "QuestionSnapshotJson",
                 table: "SessionQuestions");

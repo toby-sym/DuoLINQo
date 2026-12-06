@@ -128,12 +128,12 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
 
         var savedQuestion = new PracticeQuestion
         {
-            Id = "snapshot-only-linq-question",
-            TopicId = "linq",
-            Difficulty = "easy",
+            Id = "snapshot-only-methods-question",
+            TopicId = "methods",
+            Difficulty = "medium",
             Type = "fill-blank",
-            VariantFamily = "saved-linq-filtering",
-            Tags = ["linq", "where"],
+            VariantFamily = "methods-dictionary-try-get",
+            Tags = ["methods", "dictionary", "trygetvalue"],
             Title = "Keep the values from the saved question",
             Prompt = "Choose the filtering operator.",
             Code = "var ready = values.___(value => value.IsReady);",
@@ -159,8 +159,8 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             {
                 UserId = user.Id,
                 BankVersion = "1.14.54",
-                Difficulty = "easy",
-                TopicIdsJson = JsonSerializer.Serialize(new[] { "linq" })
+                Difficulty = "medium",
+                TopicIdsJson = JsonSerializer.Serialize(new[] { "methods" })
             };
             sessionId = session.Id;
             session.Questions.Add(new SessionQuestion
@@ -185,19 +185,28 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             Assert.False(question.TryGetProperty("referenceSolution", out _));
         }
 
-        var answer = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new { optionId = "where" });
+        var answer = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new { optionId = "select" });
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
         using (var answerJson = JsonDocument.Parse(await answer.Content.ReadAsStringAsync()))
         {
-            Assert.True(answerJson.RootElement.GetProperty("correct").GetBoolean());
+            Assert.False(answerJson.RootElement.GetProperty("correct").GetBoolean());
             var question = answerJson.RootElement.GetProperty("session").GetProperty("currentQuestion");
             Assert.Equal(savedQuestion.ReferenceSolution, question.GetProperty("feedback").GetProperty("referenceSolution").GetString());
+        }
+
+        var retry = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/retry", new { });
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+        using (var retryJson = JsonDocument.Parse(await retry.Content.ReadAsStringAsync()))
+        {
+            Assert.True(retryJson.RootElement.GetProperty("available").GetBoolean());
+            var nextQuestion = retryJson.RootElement.GetProperty("session").GetProperty("currentQuestion");
+            Assert.NotEqual(savedQuestion.Id, nextQuestion.GetProperty("id").GetString());
         }
 
         var progress = await client.GetFromJsonAsync<JsonElement>("/api/progress");
         var recent = progress.GetProperty("recentAttempts")[0];
         Assert.Equal(savedQuestion.Title, recent.GetProperty("questionTitle").GetString());
-        Assert.Equal("Where", recent.GetProperty("yourAnswer").GetString());
+        Assert.Equal("Select", recent.GetProperty("yourAnswer").GetString());
         Assert.Equal(savedQuestion.ReferenceSolution, recent.GetProperty("referenceSolution").GetString());
     }
 

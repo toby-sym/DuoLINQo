@@ -185,7 +185,8 @@ public static class ApiEndpoints
 
             var previousQuestion = previousAttempt.Session.Questions
                 .SingleOrDefault(question => question.QuestionId == previousAttempt.QuestionId);
-            var original = PracticeQuestionSnapshots.TryResolve(previousQuestion, previousAttempt.QuestionId, bank);
+            var original = PracticeQuestionSnapshots.TryResolve(previousAttempt.QuestionSnapshotJson, previousAttempt.QuestionId)
+                ?? PracticeQuestionSnapshots.TryResolve(previousQuestion, previousAttempt.QuestionId, bank);
             if (original is null)
                 return Results.Ok(new { available = false, message = "That question is no longer available in the current bank." });
 
@@ -308,6 +309,7 @@ public static class ApiEndpoints
                 Session = session,
                 UserId = session.UserId,
                 QuestionId = question.Id,
+                QuestionSnapshotJson = PracticeQuestionSnapshots.Capture(question),
                 QuestionType = question.Type,
                 Outcome = correct ? "correct" : "incorrect",
                 IsCorrect = correct,
@@ -355,6 +357,7 @@ public static class ApiEndpoints
                 Session = session,
                 UserId = session.UserId,
                 QuestionId = question.Id,
+                QuestionSnapshotJson = PracticeQuestionSnapshots.Capture(question),
                 QuestionType = question.Type,
                 Outcome = "open-response",
                 IsCorrect = null,

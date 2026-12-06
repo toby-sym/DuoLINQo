@@ -33,6 +33,7 @@ public sealed class PracticeAttempt
     public PracticeSession Session { get; set; } = null!;
     public string UserId { get; set; } = "";
     public string QuestionId { get; set; } = "";
+    public string? QuestionSnapshotJson { get; set; }
     public string QuestionType { get; set; } = "";
     public string Outcome { get; set; } = "";
     public bool? IsCorrect { get; set; }

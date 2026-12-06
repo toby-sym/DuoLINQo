@@ -51,7 +51,8 @@ public static class ProgressReader
         {
             var sessionQuestion = attempt.Session.Questions
                 .SingleOrDefault(question => question.QuestionId == attempt.QuestionId);
-            var question = PracticeQuestionSnapshots.TryResolve(sessionQuestion, attempt.QuestionId, bank);
+            var question = PracticeQuestionSnapshots.TryResolve(attempt.QuestionSnapshotJson, attempt.QuestionId)
+                ?? PracticeQuestionSnapshots.TryResolve(sessionQuestion, attempt.QuestionId, bank);
             var topic = question is null ? null : bank.Topics.SingleOrDefault(item => item.Id == question.TopicId);
             var answer = attempt.SubmittedOptionId is null
                 ? attempt.Submission
