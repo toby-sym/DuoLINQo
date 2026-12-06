@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.75",
+  "bankVersion": "1.14.76",
   "schemaVersion": 1,
   "topics": [
     {
@@ -7023,6 +7023,85 @@
       ],
       "explanation": "At the point of the first assignment, `largest` still holds the old maximum (or null for the first value). Save that value before assigning the new maximum.",
       "referenceSolution": "Assign `second = largest;` before replacing largest."
+    },
+    {
+      "id": "linq-hard-predict-grouped-team-totals",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "linq-grouped-aggregates",
+      "tags": [
+        "linq",
+        "groupby",
+        "dictionary",
+        "sum",
+        "aggregation"
+      ],
+      "title": "Total points by team",
+      "prompt": "After the submissions are grouped and their points added, what text is printed in alphabetical team order?",
+      "code": "var submissions = new[] { (Team: \"Orcas\", Points: 4), (Team: \"Lions\", Points: 3), (Team: \"Orcas\", Points: 5) };\nvar totals = submissions\n    .GroupBy(submission => submission.Team)\n    .ToDictionary(group => group.Key, group => group.Sum(submission => submission.Points));\nConsole.WriteLine(string.Join(\", \", totals.OrderBy(pair => pair.Key).Select(pair => $\"{pair.Key}: {pair.Value}\")));",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lions: 3, Orcas: 9"
+        },
+        {
+          "id": "b",
+          "text": "Lions: 3, Orcas: 5"
+        },
+        {
+          "id": "c",
+          "text": "Lions: 4, Orcas: 5"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Each team appears once in the printed result, even when it has several submissions.",
+        "The result adds every Points value within a team before sorting the team names."
+      ],
+      "explanation": "The Orcas submissions contribute 4 + 5 = 9 points, and Lions contribute 3. The final ordering is alphabetical by team name.",
+      "referenceSolution": "The output is Lions: 3, Orcas: 9."
+    },
+    {
+      "id": "linq-hard-write-grouped-team-totals",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "linq-grouped-aggregates",
+      "tags": [
+        "linq",
+        "groupby",
+        "dictionary",
+        "sum",
+        "aggregation",
+        "edge-case"
+      ],
+      "title": "Return point totals per team",
+      "prompt": "Write a method that returns one points total per team, including every submission for that team. An empty input should produce an empty dictionary.",
+      "code": "static Dictionary<string, int> PointsPerTeam(IEnumerable<(string Team, int Points)> submissions)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "A team may appear more than once; keep those submissions together under one result key.",
+        "Create one result entry for each team and combine the Points values in that team's group."
+      ],
+      "explanation": "Grouping first ensures a team gets one result entry. Add every Points value in each group; when there are no groups, the result is an empty dictionary.",
+      "referenceSolution": "static Dictionary<string, int> PointsPerTeam(IEnumerable<(string Team, int Points)> submissions)\n{\n    return submissions.GroupBy(submission => submission.Team)\n        .ToDictionary(group => group.Key, group => group.Sum(submission => submission.Points));\n}",
+      "reviewCriteria": [
+        "Groups submissions by Team so repeated team names produce one result entry.",
+        "Adds every Points value for each team, including zero and negative values.",
+        "Returns an empty dictionary for an empty input."
+      ],
+      "referenceCases": [
+        {
+          "name": "duplicate team",
+          "input": "[(\"Orcas\", 4), (\"Lions\", 3), (\"Orcas\", 5)]",
+          "expected": "Lions=3;Orcas=9"
+        },
+        {
+          "name": "empty input",
+          "input": "[]",
+          "expected": "(empty)"
+        }
+      ]
     }
   ]
 }

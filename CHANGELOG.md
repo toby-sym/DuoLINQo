@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add LINQ/Hard GroupBy variants for per-team point totals, with duplicate-team and empty-input references.
+
 - Keep bank-growth checks on version format, topic/difficulty minimums, and exercise-style coverage.
 
 - Add Methods/Hard second-distinct-maximum variants for demoting the former maximum and skipping duplicate maxima.

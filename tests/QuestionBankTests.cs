@@ -240,11 +240,27 @@ public sealed class QuestionBankTests
         var bank = LoadBank();
         var prediction = bank.Questions.Single(item => item.Id == "linq-medium-predict-group-count");
         var repair = bank.Questions.Single(item => item.Id == "linq-medium-fix-group-count-source");
+        var hardPrediction = bank.Questions.Single(item => item.Id == "linq-hard-predict-grouped-team-totals");
+        var hardWrite = bank.Questions.Single(item => item.Id == "linq-hard-write-grouped-team-totals");
+        var hardFillCount = bank.Questions.Single(item => item.Id == "linq-hard-fill-group-count");
+        var hardFillPoints = bank.Questions.Single(item => item.Id == "linq-hard-fill-group-points");
 
         Assert.Equal("linq-grouped-aggregates", prediction.VariantFamily);
         Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
         Assert.Equal("3", prediction.Options.Single(option => option.Id == prediction.CorrectOptionId).Text);
         Assert.Equal("Count = group.Count()", repair.Options.Single(option => option.Id == repair.CorrectOptionId).Text);
+
+        Assert.Equal(prediction.VariantFamily, hardPrediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, hardWrite.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, hardFillCount.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, hardFillPoints.VariantFamily);
+        Assert.Equal("hard", hardPrediction.Difficulty);
+        Assert.Equal("hard", hardWrite.Difficulty);
+        Assert.Equal("predict-output", hardPrediction.Type);
+        Assert.Equal("write-method", hardWrite.Type);
+        Assert.Equal("Lions: 3, Orcas: 9", CorrectOptionText(hardPrediction));
+        Assert.Contains("GroupBy(submission => submission.Team)", hardWrite.ReferenceSolution);
+        Assert.Contains("group.Sum(submission => submission.Points)", hardWrite.ReferenceSolution);
 
         var labels = new[] { "pear", "plum", "pear", "pear", "plum" };
         var counts = labels.GroupBy(label => label).ToDictionary(group => group.Key, group => group.Count());
@@ -252,6 +268,26 @@ public sealed class QuestionBankTests
         Assert.Equal(2, counts["plum"]);
         Assert.Equal(new[] { "pear", "plum", "pear", "pear", "plum" }, labels);
         Assert.Empty(Array.Empty<string>().GroupBy(label => label));
+
+        var submissions = new[]
+        {
+            (Team: "Orcas", Points: 4),
+            (Team: "Lions", Points: 3),
+            (Team: "Orcas", Points: 5)
+        };
+        var totals = PointsPerTeam(submissions);
+        Assert.Equal("Lions: 3, Orcas: 9", FormatTeamTotals(totals, ": ", ", "));
+        Assert.Equal(hardWrite.ReferenceCases.Single(testCase => testCase.Name == "duplicate team").Expected, FormatTeamTotals(totals, "=", ";"));
+        var emptyTotals = PointsPerTeam(Array.Empty<(string Team, int Points)>());
+        Assert.Equal(hardWrite.ReferenceCases.Single(testCase => testCase.Name == "empty input").Expected, FormatTeamTotals(emptyTotals, "=", ";"));
+
+        static Dictionary<string, int> PointsPerTeam(IEnumerable<(string Team, int Points)> values) =>
+            values.GroupBy(item => item.Team).ToDictionary(group => group.Key, group => group.Sum(item => item.Points));
+
+        static string FormatTeamTotals(IReadOnlyDictionary<string, int> totals, string separator, string itemSeparator) =>
+            totals.Count == 0
+                ? "(empty)"
+                : string.Join(itemSeparator, totals.OrderBy(item => item.Key).Select(item => $"{item.Key}{separator}{item.Value}"));
     }
 
     [Fact]
