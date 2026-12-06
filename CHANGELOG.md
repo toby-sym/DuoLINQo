@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep an advanced round moving if its separate progress refresh fails, so a retry cannot skip a question.
+
 - Add a LINQ/medium SelectMany pair that practices filtering and flattening nested sequences, source order, and empty groups with C# reference checks.
 
 - Preserve the medium dictionary lookup question ID for saved rounds and focus it on distinguishing a stored zero from a missing key.

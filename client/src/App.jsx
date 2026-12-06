@@ -454,18 +454,22 @@ function App() {
     setError('')
     try {
       await api(`/api/sessions/${session.id}/advance`, { method: 'POST', body: '{}' })
-      const [updated, stats] = await Promise.all([api(`/api/sessions/${session.id}`), api('/api/progress')])
+      const updated = await api(`/api/sessions/${session.id}`)
       setSession(updated)
-      setProgress(stats)
-      setRecentAttempts(stats.recentAttempts || [])
       setScreen(updated.completed ? 'complete' : 'session')
+
+      api('/api/progress').then((stats) => {
+        setProgress(stats)
+        setRecentAttempts(stats.recentAttempts || [])
+      }).catch((problem) => {
+        setError(problem.message)
+      })
     } catch (problem) {
       setError(problem.message)
     } finally {
       setBusy(false)
     }
   }
-
   async function pauseRound() {
     if (busy) return
     const shouldSaveDraft = session?.id

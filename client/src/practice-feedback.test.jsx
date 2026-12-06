@@ -103,6 +103,71 @@ describe('the practice feedback loop', () => {
     }
   })
 
+  it('moves to the next card when refreshing progress fails after advancing', async () => {
+    const answeredQuestion = {
+      id: 'already-answered-card',
+      topicId: 'linq',
+      topicName: 'LINQ',
+      difficulty: 'easy',
+      type: 'fill-blank',
+      title: 'The answered card',
+      prompt: 'Choose the filtering operator.',
+      code: 'values.____(value => value.IsReady)',
+      options: [{ id: 'where', text: 'Where' }, { id: 'select', text: 'Select' }],
+      hintsAvailable: 0,
+      hintsUsed: 0,
+      hintsRevealed: [],
+      hasResponse: true,
+      feedback: {
+        correct: true,
+        openResponse: false,
+        reviewed: true,
+        canRetry: false,
+        submittedOptionId: 'where',
+        explanation: 'Where keeps values that match.',
+        referenceSolution: 'values.Where(value => value.IsReady)',
+      },
+    }
+    const nextQuestion = {
+      ...answeredQuestion,
+      id: 'next-card-after-advance',
+      title: 'The next card',
+      hasResponse: false,
+      feedback: null,
+    }
+    const active = { ...practiceSession(answeredQuestion), id: 'progress-failure-session', position: 1 }
+    const next = { ...active, position: 2, currentQuestion: nextQuestion }
+    let progressReads = 0
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') {
+        progressReads += 1
+        if (progressReads === 1) return Promise.resolve(response({ cardsAttempted: 1, reviewedCodeCards: 0, completedSessions: 0 }))
+        return Promise.reject(new Error('Progress refresh failed.'))
+      }
+      if (path === '/api/sessions/current') return Promise.resolve(response({ session: active }))
+      if (path === '/api/sessions/progress-failure-session/advance') return Promise.resolve(response({}))
+      if (path === '/api/sessions/progress-failure-session') return Promise.resolve(response(next))
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      expect(await screen.findByRole('heading', { name: answeredQuestion.title })).toBeTruthy()
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: /Next question/ }))
+
+      expect(await screen.findByRole('heading', { name: nextQuestion.title })).toBeTruthy()
+      const progress = screen.getByRole('progressbar', { name: 'Round progress' })
+      expect(progress.getAttribute('aria-valuetext')).toBe('33% complete; question 2 of 3')
+      await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Progress refresh failed.'))
+      expect(fetchMock.mock.calls.filter(([path]) => path === '/api/sessions/progress-failure-session/advance')).toHaveLength(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('shows a paused round and resumes the saved question without starting a new set', async () => {
     const question = {
       id: 'paused-card',
