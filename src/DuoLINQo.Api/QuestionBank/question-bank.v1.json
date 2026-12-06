@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.50",
+  "bankVersion": "1.14.51",
   "schemaVersion": 1,
   "topics": [
     {
@@ -1637,7 +1637,7 @@
       "correctOptionId": "a",
       "hints": [
         "An out parameter must be assigned before every method exit.",
-        "The not-found path should assign a sentinel index before returning false."
+        "A failed search needs a result that the caller can recognize as “not found.”"
       ],
       "explanation": "The successful path assigns the found index. The missing path also needs an assignment, such as -1, before it returns false.",
       "referenceSolution": "After the loop, set index = -1; then return false."

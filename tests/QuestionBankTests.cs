@@ -14,7 +14,7 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.50", bank.BankVersion);
+        Assert.Equal("1.14.51", bank.BankVersion);
         Assert.Equal(139, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
@@ -1846,6 +1846,7 @@ public sealed class QuestionBankTests
 
         var outParameter = bank.Questions.Single(item => item.Id == "methods-hard-fix-out-parameter-default");
         Assert.Contains("index = -1", CorrectOptionText(outParameter));
+        Assert.DoesNotContain("sentinel", string.Join(" ", outParameter.Hints));
         Assert.False(TryFind([4, 7, 4], 9, out var missingIndex));
         Assert.Equal(-1, missingIndex);
 

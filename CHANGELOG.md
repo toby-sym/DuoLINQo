@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reword the hard out-parameter hint around the meaning of an unsuccessful search.
+
 - Cover keyboard-selected answer retention and focus when a learner requests a hint.
 
 - Add a LINQ/medium method-writing variant that filters before taking the first two matches, with boundary, order, no-match, and empty-input references.
