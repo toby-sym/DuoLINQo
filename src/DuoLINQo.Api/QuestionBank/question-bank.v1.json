@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.39",
+  "bankVersion": "1.14.40",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3286,6 +3286,61 @@
         {
           "name": "empty list",
           "input": "values []",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "methods-easy-fix-counter-initialization",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "count-matching-values",
+      "tags": [
+        "methods",
+        "loops",
+        "counting",
+        "accumulator",
+        "empty-input"
+      ],
+      "title": "Start a count at zero",
+      "prompt": "This counter reports 1 for an empty list. Which edit makes CountPositive count only values greater than zero?",
+      "code": "static int CountPositive(IReadOnlyList<int> values)\n{\n    var count = 1;\n    foreach (var value in values)\n    {\n        if (value > 0)\n            count++;\n    }\n    return count;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Initialize count to 0 before the loop."
+        },
+        {
+          "id": "b",
+          "text": "Return count before starting the loop."
+        },
+        {
+          "id": "c",
+          "text": "Increment count for every value, then subtract the number of positive values."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Notice the value that count has before the loop runs.",
+        "For an empty list, the loop changes nothing, so the initial value becomes the answer."
+      ],
+      "explanation": "A count starts at the additive identity, zero. Then increment it only for each positive value; an empty or all-nonpositive list correctly returns zero.",
+      "referenceSolution": "Initialize count to 0 before the loop and increment it only when value > 0.",
+      "referenceCases": [
+        {
+          "name": "mixed values",
+          "input": "[4, -1, 7]",
+          "expected": "2"
+        },
+        {
+          "name": "empty list",
+          "input": "[]",
+          "expected": "0"
+        },
+        {
+          "name": "no positive values",
+          "input": "[-2, 0]",
           "expected": "0"
         }
       ]

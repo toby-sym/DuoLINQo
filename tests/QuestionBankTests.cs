@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.39", bank.BankVersion);
-        Assert.Equal(128, bank.Questions.Count);
+        Assert.Equal("1.14.40", bank.BankVersion);
+        Assert.Equal(129, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(27, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(33, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(34, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -637,6 +637,32 @@ public sealed class QuestionBankTests
         Assert.Equal(5, selected.Count);
         Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
         Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+    }
+
+    [Fact]
+    public void MethodsEasyCounterStartsAtZeroAndMatchesItsReferenceCases()
+    {
+        var bank = LoadBank();
+        var question = bank.Questions.Single(item => item.Id == "methods-easy-fix-counter-initialization");
+
+        Assert.Equal("count-matching-values", question.VariantFamily);
+        Assert.Equal("a", question.CorrectOptionId);
+        Assert.Equal("Initialize count to 0 before the loop.", CorrectOptionText(question));
+
+        static int CountPositive(IReadOnlyList<int> values)
+        {
+            var count = 0;
+            foreach (var value in values)
+                if (value > 0) count++;
+            return count;
+        }
+
+        Assert.Equal("2", question.ReferenceCases[0].Expected);
+        Assert.Equal(2, CountPositive([4, -1, 7]));
+        Assert.Equal("0", question.ReferenceCases[1].Expected);
+        Assert.Equal(0, CountPositive([]));
+        Assert.Equal("0", question.ReferenceCases[2].Expected);
+        Assert.Equal(0, CountPositive([-2, 0]));
     }
 
     [Fact]
