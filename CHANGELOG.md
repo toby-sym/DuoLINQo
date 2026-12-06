@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add medium interface questions about `IDisposable`, scope cleanup, early returns, and exceptions.
+
 - Add medium interface practice for writable `ICollection<T>` contracts and their `Add` and `Count` members.
 
 - Add beginner safe integer parsing practice for valid, malformed, and out-of-range input.
