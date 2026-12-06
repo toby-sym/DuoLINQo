@@ -10,13 +10,24 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.57')
-    expect(bank.questions).toHaveLength(146)
+    expect(bank.bankVersion).toBe('1.14.58')
+    expect(bank.questions).toHaveLength(148)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('covers the distinct maximum method family with duplicate and edge references', () => {
+    const method = bank.questions.find((item) => item.id === 'methods-hard-write-second-distinct-maximum')
+    const repair = bank.questions.find((item) => item.id === 'methods-hard-fix-distinct-maximum-tie')
+
+    expect(method.variantFamily).toBe('second-distinct-maximum')
+    expect(repair.variantFamily).toBe(method.variantFamily)
+    expect(method.referenceCases.map((testCase) => testCase.expected)).toEqual(['8', '-7', '-2147483648', 'null', 'null'])
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text)
+      .toBe('value < largest.Value && (second is null || value > second.Value)')
   })
 
   it('covers SelectMany filtering, item order, and empty inner groups', () => {

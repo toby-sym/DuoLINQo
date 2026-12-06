@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.57", bank.BankVersion);
-        Assert.Equal(146, bank.Questions.Count);
+        Assert.Equal("1.14.58", bank.BankVersion);
+        Assert.Equal(148, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
-        Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
+        Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(49, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(39, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(40, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -632,6 +632,85 @@ public sealed class QuestionBankTests
         Assert.False(MeetsThreshold(scores, 10, 5));
         Assert.True(MeetsThreshold(scores, 11, 5));
         Assert.False(MeetsThreshold(scores, 99, 5));
+    }
+
+    [Fact]
+    public void HardMethodsSecondMaximumSkipsDuplicatesAndHandlesEdgeValues()
+    {
+        var bank = LoadBank();
+        var write = bank.Questions.Single(item => item.Id == "methods-hard-write-second-distinct-maximum");
+        var repair = bank.Questions.Single(item => item.Id == "methods-hard-fix-distinct-maximum-tie");
+
+        Assert.Equal("second-distinct-maximum", write.VariantFamily);
+        Assert.Equal(write.VariantFamily, repair.VariantFamily);
+        Assert.Equal("write-method", write.Type);
+        Assert.Equal("fix-bug", repair.Type);
+        Assert.Equal("value < largest.Value && (second is null || value > second.Value)", CorrectOptionText(repair));
+        Assert.Equal(
+            new[] { "8", "-7", "-2147483648", "null", "null" },
+            write.ReferenceCases.Select(testCase => testCase.Expected).ToArray());
+        Assert.Equal(5, bank.Questions
+            .Where(question => question.TopicId == "methods" && question.Difficulty == "hard")
+            .Select(question => question.VariantFamily)
+            .Distinct()
+            .Count());
+
+        var examples = new[]
+        {
+            (Name: "duplicate maximum", Values: new[] { 8, 12, 12, 5 }),
+            (Name: "negative values", Values: new[] { -9, -4, -7 }),
+            (Name: "integer boundary values", Values: new[] { int.MinValue, int.MaxValue }),
+            (Name: "one distinct value", Values: new[] { 3, 3, 3 }),
+            (Name: "empty input", Values: Array.Empty<int>())
+        };
+
+        foreach (var example in examples)
+        {
+            var expected = write.ReferenceCases.Single(testCase => testCase.Name == example.Name).Expected;
+            var actual = SecondLargestDistinct(example.Values)?.ToString(CultureInfo.InvariantCulture) ?? "null";
+            Assert.Equal(expected, actual);
+        }
+
+        Assert.Equal<int?>(12, CountDuplicateMaximumAsSecond(new[] { 8, 12, 12, 5 }));
+        Assert.Equal<int?>(8, SecondLargestDistinct(new[] { 8, 12, 12, 5 }));
+
+        static int? SecondLargestDistinct(IEnumerable<int> values)
+        {
+            int? largest = null;
+            int? second = null;
+            foreach (var value in values)
+            {
+                if (largest is null || value > largest.Value)
+                {
+                    second = largest;
+                    largest = value;
+                }
+                else if (value < largest.Value && (second is null || value > second.Value))
+                {
+                    second = value;
+                }
+            }
+            return second;
+        }
+
+        static int? CountDuplicateMaximumAsSecond(IEnumerable<int> values)
+        {
+            int? largest = null;
+            int? second = null;
+            foreach (var value in values)
+            {
+                if (largest is null || value > largest.Value)
+                {
+                    second = largest;
+                    largest = value;
+                }
+                else if (second is null || value > second.Value)
+                {
+                    second = value;
+                }
+            }
+            return second;
+        }
     }
 
     [Fact]

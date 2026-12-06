@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Methods/hard pair for the second distinct maximum, with duplicate, negative, integer-boundary, and too-few-distinct-value references.
+
 - Preserve concept and style variety after every question in a focused pool has been seen, while choosing older cards first among eligible options.
 
 - Add a hard LINQ join pair for duplicate-key multiplication and counting unique matched IDs.

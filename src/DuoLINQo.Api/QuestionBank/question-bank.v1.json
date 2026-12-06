@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.57",
+  "bankVersion": "1.14.58",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5711,6 +5711,99 @@
       ],
       "explanation": "The null-coalescing operator uses Guest only when nickname is null. An empty string is non-null and stays empty; ??= would also assign back to nickname.",
       "referenceSolution": "var label = nickname ?? \"Guest\";"
+    },
+    {
+      "id": "methods-hard-write-second-distinct-maximum",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "write-method",
+      "variantFamily": "second-distinct-maximum",
+      "tags": [
+        "methods",
+        "collections",
+        "loops",
+        "distinct-values",
+        "edge-case"
+      ],
+      "title": "Find the second distinct maximum",
+      "prompt": "Write a one-pass method that returns the second-largest distinct value, or null when the sequence contains fewer than two distinct values.",
+      "code": "static int? SecondLargestDistinct(IEnumerable<int> values)\n{\n    // Write the method body.\n}",
+      "hints": [
+        "Track the largest and second-largest distinct values, leaving each absent until the sequence supplies it.",
+        "When a new largest value appears, move the old largest into second place. A tie with the largest must not become second."
+      ],
+      "explanation": "Nullable slots work even when every value is negative or is int.MinValue. A new maximum demotes the old one; only a strictly smaller value can replace second place.",
+      "referenceSolution": "static int? SecondLargestDistinct(IEnumerable<int> values)\n{\n    int? largest = null;\n    int? second = null;\n    foreach (var value in values)\n    {\n        if (largest is null || value > largest.Value)\n        {\n            second = largest;\n            largest = value;\n        }\n        else if (value < largest.Value && (second is null || value > second.Value))\n        {\n            second = value;\n        }\n    }\n    return second;\n}",
+      "reviewCriteria": [
+        "Returns null when fewer than two distinct values are present.",
+        "Does not count a duplicate maximum as the second value.",
+        "Returns the largest remaining distinct value, including for negative values."
+      ],
+      "referenceCases": [
+        {
+          "name": "duplicate maximum",
+          "input": "[8, 12, 12, 5]",
+          "expected": "8"
+        },
+        {
+          "name": "negative values",
+          "input": "[-9, -4, -7]",
+          "expected": "-7"
+        },
+        {
+          "name": "integer boundary values",
+          "input": "[int.MinValue, int.MaxValue]",
+          "expected": "-2147483648"
+        },
+        {
+          "name": "one distinct value",
+          "input": "[3, 3, 3]",
+          "expected": "null"
+        },
+        {
+          "name": "empty input",
+          "input": "[]",
+          "expected": "null"
+        }
+      ]
+    },
+    {
+      "id": "methods-hard-fix-distinct-maximum-tie",
+      "topicId": "methods",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "second-distinct-maximum",
+      "tags": [
+        "methods",
+        "collections",
+        "loops",
+        "distinct-values",
+        "edge-case"
+      ],
+      "title": "Do not rank a duplicate maximum twice",
+      "prompt": "For [8, 12, 12, 5], this method returns 12 instead of 8. Which change prevents a repeated maximum from becoming the second-largest distinct value?",
+      "code": "static int? SecondLargestDistinct(IEnumerable<int> values)\n{\n    int? largest = null;\n    int? second = null;\n    foreach (var value in values)\n    {\n        if (largest is null || value > largest.Value)\n        {\n            second = largest;\n            largest = value;\n        }\n        else if (second is null || value > second.Value)\n        {\n            second = value;\n        }\n    }\n    return second;\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "value < largest.Value && (second is null || value > second.Value)"
+        },
+        {
+          "id": "b",
+          "text": "value <= largest.Value && (second is null || value > second.Value)"
+        },
+        {
+          "id": "c",
+          "text": "second is null || value >= second.Value"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The second-place branch can run after the loop has already seen the maximum, including when that number appears twice.",
+        "A candidate must be strictly below the largest and still beat the saved second value."
+      ],
+      "explanation": "The current condition checks only whether a value beats second place. A repeated maximum can therefore replace second. Require a value strictly below the largest before comparing it with the current second value.",
+      "referenceSolution": "Use `value < largest.Value` before checking whether the value improves `second`. This excludes a repeated maximum while still allowing a smaller distinct value into second place."
     }
   ]
 }
