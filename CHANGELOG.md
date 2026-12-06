@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep focused retries on question variants the learner has not attempted before.
+
 - Add a harder nullable fallback pair showing that a stored zero remains different from a missing value.
 
 - Keep the dashboard hidden when account progress or a saved round cannot load, and offer a focused retry.

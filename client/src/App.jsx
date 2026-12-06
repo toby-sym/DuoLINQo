@@ -756,7 +756,7 @@ function App() {
                   {!current.feedback?.correct && (!current.feedback?.openResponse || current.feedback?.reviewed) && current.feedback?.canRetry && <button className="secondary-button" onClick={tryFreshVariation} disabled={busy}>Try a fresh variation <span>↻</span></button>}
                   {(!current.feedback?.openResponse || current.feedback?.reviewed) && <button ref={nextQuestionButtonRef} className="primary-button" onClick={advance} disabled={busy}>{session.position >= session.total ? 'Finish this round' : 'Next question'} <span>→</span></button>}
                   {current.feedback?.openResponse && !current.feedback?.reviewed && <span className="next-note">Compare the reference, then mark it reviewed to continue.</span>}
-                  {!current.feedback?.correct && (!current.feedback?.openResponse || current.feedback?.reviewed) && !current.feedback?.canRetry && <span className="next-note" role="status">No unseen variation for this concept at this level is in the bank yet.</span>}
+                  {!current.feedback?.correct && (!current.feedback?.openResponse || current.feedback?.reviewed) && !current.feedback?.canRetry && <span className="next-note" role="status">You’ve tried all the available variations for this concept.</span>}
                 </div>
               )}
             </div>

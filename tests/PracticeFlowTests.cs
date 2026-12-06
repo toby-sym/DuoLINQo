@@ -533,6 +533,76 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     }
 
     [Fact]
+    public async Task InRoundRetrySkipsVariantsAlreadyAttemptedByTheLearner()
+    {
+        var email = $"retry-seen-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        using var client = factory.CreateClient();
+
+        try
+        {
+            Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(
+                "/api/auth/register", new { email, password })).StatusCode);
+            var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+            var family = bank.Questions
+                .GroupBy(question => new { question.TopicId, question.Difficulty, question.VariantFamily })
+                .First(group => group.Count() == 2 && group.All(question => question.Type != "write-method"));
+            var original = family.First();
+            var alreadySeen = family.Last();
+            await SeedCompletedHistoryAsync(email, [alreadySeen]);
+
+            Guid sessionId;
+            await using (var scope = factory.Services.CreateAsyncScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+                var user = await users.FindByEmailAsync(email) ?? throw new InvalidOperationException("The test account was not created.");
+                var session = new PracticeSession
+                {
+                    UserId = user.Id,
+                    BankVersion = bank.BankVersion,
+                    Difficulty = original.Difficulty,
+                    TopicIdsJson = JsonSerializer.Serialize(new[] { original.TopicId })
+                };
+                session.Questions.Add(new SessionQuestion
+                {
+                    Session = session,
+                    QuestionId = original.Id,
+                    QuestionSnapshotJson = PracticeQuestionSnapshots.Capture(original),
+                    Position = 0
+                });
+                db.PracticeSessions.Add(session);
+                await db.SaveChangesAsync();
+                sessionId = session.Id;
+            }
+
+            var wrongOption = original.Options.First(option => option.Id != original.CorrectOptionId);
+            var answerResponse = await client.PostAsJsonAsync(
+                $"/api/sessions/{sessionId}/answer", new { optionId = wrongOption.Id });
+            Assert.Equal(HttpStatusCode.OK, answerResponse.StatusCode);
+            using (var answerJson = JsonDocument.Parse(await answerResponse.Content.ReadAsStringAsync()))
+            {
+                Assert.False(answerJson.RootElement.GetProperty("canRetry").GetBoolean());
+                Assert.False(answerJson.RootElement.GetProperty("session").GetProperty("currentQuestion")
+                    .GetProperty("feedback").GetProperty("canRetry").GetBoolean());
+            }
+
+            var retryResponse = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/retry", new { });
+            Assert.Equal(HttpStatusCode.OK, retryResponse.StatusCode);
+            using var retryJson = JsonDocument.Parse(await retryResponse.Content.ReadAsStringAsync());
+            Assert.False(retryJson.RootElement.GetProperty("available").GetBoolean());
+            Assert.Contains("every variation", retryJson.RootElement.GetProperty("message").GetString()!.ToLowerInvariant());
+            var currentQuestion = retryJson.RootElement.GetProperty("session").GetProperty("currentQuestion");
+            Assert.Equal(original.Id, currentQuestion.GetProperty("id").GetString());
+            Assert.False(currentQuestion.GetProperty("feedback").GetProperty("canRetry").GetBoolean());
+        }
+        finally
+        {
+            await DeleteUser(email);
+        }
+    }
+
+    [Fact]
     public async Task HistoryRetryStartsAnUnseenVariationOnlyForTheAttemptOwner()
     {
         var adaEmail = $"history-ada-{Guid.NewGuid():N}@example.test";
