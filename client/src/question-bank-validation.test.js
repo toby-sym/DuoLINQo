@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.56')
-    expect(bank.questions).toHaveLength(144)
+    expect(bank.bankVersion).toBe('1.14.57')
+    expect(bank.questions).toHaveLength(146)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -109,6 +109,22 @@ describe('tagged question bank', () => {
     expect(repair.options.find((option) => option.id === repair.correctOptionId).text)
       .toBe('return values.Count > 0 && values.All(value => value > 0);')
     expect(repair.hints.join(' ')).not.toMatch(/\.All\(|&&|\bCount\b/i)
+  })
+
+  it('covers Join multiplicity and counts unique matched IDs after projection', () => {
+    const prediction = bank.questions.find((item) => item.id === 'linq-hard-predict-join-duplicate-keys')
+    const repair = bank.questions.find((item) => item.id === 'linq-hard-fix-join-unique-matches')
+
+    expect(prediction.difficulty).toBe('hard')
+    expect(prediction.variantFamily).toBe('linq-join-duplicate-keys')
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('4 rows')
+    expect(prediction.referenceSolution).toContain('two submitted values with ID 7')
+
+    expect(repair.type).toBe('fix-bug')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('Append Distinct() before Count().')
+    expect(repair.referenceSolution).toContain('.Distinct().Count()')
+    expect(repair.hints.join(' ')).not.toMatch(/distinct/i)
   })
 
   it('distinguishes read-only list and collection interface contracts', () => {

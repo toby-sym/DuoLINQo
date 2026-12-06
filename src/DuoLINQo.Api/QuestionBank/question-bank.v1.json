@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.56",
+  "bankVersion": "1.14.57",
   "schemaVersion": 1,
   "topics": [
     {
@@ -5145,6 +5145,81 @@
       ],
       "explanation": "A second OrderBy starts a new primary sort and can move Beta ahead of Alpha. Use the secondary ordering operation in descending form to keep Team as the primary key.",
       "referenceSolution": "var ordered = entries.OrderBy(entry => entry.Team).ThenByDescending(entry => entry.Score);"
+    },
+    {
+      "id": "linq-hard-predict-join-duplicate-keys",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "predict-output",
+      "variantFamily": "linq-join-duplicate-keys",
+      "tags": [
+        "linq",
+        "join",
+        "duplicate-keys",
+        "cardinality"
+      ],
+      "title": "Count matching rows with duplicate keys",
+      "prompt": "How many labels does this join produce?",
+      "code": "var submittedIds = new[] { 7, 7, 9 };\nvar catalog = new[] { (Id: 7, Label: \"A\"), (Id: 7, Label: \"B\") };\nvar labels = submittedIds.Join(\n    catalog,\n    submittedId => submittedId,\n    item => item.Id,\n    (submittedId, item) => item.Label);\nConsole.WriteLine(labels.Count());",
+      "options": [
+        {
+          "id": "two",
+          "text": "2 rows"
+        },
+        {
+          "id": "three",
+          "text": "3 rows"
+        },
+        {
+          "id": "four",
+          "text": "4 rows"
+        }
+      ],
+      "correctOptionId": "four",
+      "hints": [
+        "Each matching pair creates an output row; duplicate keys on both sides can multiply the matches.",
+        "There are two submitted sevens and two catalog rows with ID seven."
+      ],
+      "explanation": "Join produces one row for every matching pair. Each of the two submitted 7 values matches both catalog rows with ID 7, while 9 has no match, so there are four rows.",
+      "referenceSolution": "There are 4 rows: 2 submitted values with ID 7 × 2 catalog rows with ID 7; the submitted 9 matches none."
+    },
+    {
+      "id": "linq-hard-fix-join-unique-matches",
+      "topicId": "linq",
+      "difficulty": "hard",
+      "type": "fix-bug",
+      "variantFamily": "linq-join-duplicate-keys",
+      "tags": [
+        "linq",
+        "join",
+        "distinct",
+        "duplicate-keys",
+        "cardinality"
+      ],
+      "title": "Count unique matching IDs",
+      "prompt": "Count each matched ID once even when the catalog has duplicate rows. Which change makes this method match that contract?",
+      "code": "var uniqueMatchCount = submittedIds.Join(\n    catalog,\n    submittedId => submittedId,\n    item => item.Id,\n    (submittedId, item) => submittedId)\n    .Count();",
+      "options": [
+        {
+          "id": "after-join",
+          "text": "Append Distinct() before Count()."
+        },
+        {
+          "id": "left-only",
+          "text": "Apply Distinct() to submittedIds before joining."
+        },
+        {
+          "id": "any",
+          "text": "Replace Count() with Any()."
+        }
+      ],
+      "correctOptionId": "after-join",
+      "hints": [
+        "Each matching pair creates a row, so duplicates from both inputs can still appear in the result.",
+        "The contract counts unique IDs in the projected join result, not unique IDs in only one input."
+      ],
+      "explanation": "Join returns one result for every matching pair. Removing duplicates only from submittedIds still leaves duplicate catalog matches; remove repeated IDs from the joined result before counting.",
+      "referenceSolution": "var uniqueMatchCount = submittedIds.Join(catalog, submittedId => submittedId, item => item.Id, (submittedId, item) => submittedId).Distinct().Count();"
     },
     {
       "id": "methods-hard-write-first-maximum-index",

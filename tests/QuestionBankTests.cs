@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.56", bank.BankVersion);
-        Assert.Equal(144, bank.Questions.Count);
+        Assert.Equal("1.14.57", bank.BankVersion);
+        Assert.Equal(146, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(34, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(48, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(49, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(38, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(39, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -777,6 +777,30 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void LinqJoinCountsDuplicateKeyPairsAndDeduplicatesMatchedIds()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "linq-hard-predict-join-duplicate-keys");
+        var repair = bank.Questions.Single(item => item.Id == "linq-hard-fix-join-unique-matches");
+
+        Assert.Equal("hard", prediction.Difficulty);
+        Assert.Equal("linq-join-duplicate-keys", prediction.VariantFamily);
+        Assert.Equal("4 rows", CorrectOptionText(prediction));
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("Append Distinct() before Count().", CorrectOptionText(repair));
+        Assert.Contains(".Distinct().Count()", repair.ReferenceSolution);
+        Assert.False(repair.Hints.Any(hint => hint.Contains("Distinct", StringComparison.OrdinalIgnoreCase)));
+
+        var submittedIds = new[] { 7, 7, 9 };
+        var catalog = new[] { (Id: 7, Label: "A"), (Id: 7, Label: "B") };
+        var joinedLabels = submittedIds.Join(catalog, id => id, item => item.Id, (id, item) => item.Label).ToArray();
+        Assert.Equal(4, joinedLabels.Length);
+        var matchedIds = submittedIds.Join(catalog, id => id, item => item.Id, (id, item) => id).ToArray();
+        Assert.Equal(1, matchedIds.Distinct().Count());
+        Assert.Equal(2, submittedIds.Distinct().Join(catalog, id => id, item => item.Id, (id, item) => id).Count());
+    }
+
+    [Fact]
     public void LinqStretchHasEnoughConceptsAndStylesForAFocusedRound()
     {
         var bank = LoadBank();
@@ -792,8 +816,8 @@ public sealed class QuestionBankTests
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(4, linqStretch.Select(question => question.VariantFamily).Distinct().Count());
-            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(5, linqStretch.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }

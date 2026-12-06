@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a hard LINQ join pair for duplicate-key multiplication and counting unique matched IDs.
+
 - Add paired LINQ practice for `All` on empty sequences and the non-empty guard needed by a stricter contract.
 
 - Snapshot selected question and attempt content so in-flight rounds and review history survive retries and later bank edits.
