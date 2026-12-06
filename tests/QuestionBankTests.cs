@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.36", bank.BankVersion);
-        Assert.Equal(124, bank.Questions.Count);
+        Assert.Equal("1.14.37", bank.BankVersion);
+        Assert.Equal(126, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(27, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(44, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(45, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(31, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(32, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -265,6 +265,28 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void LinqDeferredQueriesObserveChangesUntilMaterialized()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(question => question.Id == "linq-medium-predict-deferred-where");
+        var correction = bank.Questions.Single(question => question.Id == "linq-medium-fix-materialized-where");
+
+        Assert.Equal("linq-deferred-execution", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, correction.VariantFamily);
+        Assert.Equal("2, 3", prediction.Options.Single(option => option.Id == prediction.CorrectOptionId).Text);
+        Assert.Equal("Materialize with ToList() before adding 7.", correction.Options.Single(option => option.Id == correction.CorrectOptionId).Text);
+
+        var values = new List<int> { 1, 2 };
+        var deferred = values.Where(value => value > 1);
+        values.Add(3);
+        Assert.Equal(new[] { 2, 3 }, deferred);
+
+        var snapshot = values.Where(value => value > 1).ToList();
+        values.Add(4);
+        Assert.Equal(new[] { 2, 3 }, snapshot);
+    }
+
+    [Fact]
     public void LinqSelectManyVariantsFlattenNestedSequencesInOrder()
     {
         var bank = LoadBank();
@@ -474,7 +496,7 @@ public sealed class QuestionBankTests
         {
             Assert.Equal(5, selected.Count);
             Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
-            Assert.Equal(4, selected.Select(question => question.VariantFamily).Distinct().Count());
+            Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
     }
