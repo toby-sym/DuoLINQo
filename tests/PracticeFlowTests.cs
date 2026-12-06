@@ -527,6 +527,82 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     }
 
     [Fact]
+    public async Task ConcurrentAnswersAndCodeResponsesCreateOnlyOneAttemptPerCard()
+    {
+        var email = $"concurrent-attempt-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        using var client = factory.CreateClient();
+        var bank = QuestionBankLoader.Load(Path.Combine(AppContext.BaseDirectory, "QuestionBank", "question-bank.v1.json"));
+
+        async Task<Guid> SeedActiveQuestionAsync(PracticeQuestion question)
+        {
+            await using var scope = factory.Services.CreateAsyncScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var account = await users.FindByEmailAsync(email)
+                ?? throw new InvalidOperationException("The test account was not created.");
+            var session = new PracticeSession
+            {
+                UserId = account.Id,
+                BankVersion = bank.BankVersion,
+                Difficulty = question.Difficulty,
+                TopicIdsJson = JsonSerializer.Serialize(new[] { question.TopicId })
+            };
+            session.Questions.Add(new SessionQuestion { Session = session, QuestionId = question.Id, Position = 0 });
+            db.PracticeSessions.Add(session);
+            await db.SaveChangesAsync();
+            return session.Id;
+        }
+
+        try
+        {
+            Assert.Equal(HttpStatusCode.OK,
+                (await client.PostAsJsonAsync("/api/auth/register", new { email, password })).StatusCode);
+
+            var objective = bank.Questions.First(question => question.Type != "write-method" && question.Options.Count > 0);
+            var objectiveSessionId = await SeedActiveQuestionAsync(objective);
+            var correctOptionId = objective.CorrectOptionId;
+            var answerResponses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ =>
+                client.PostAsJsonAsync($"/api/sessions/{objectiveSessionId}/answer", new { optionId = correctOptionId })));
+            Assert.Single(answerResponses, response => response.StatusCode == HttpStatusCode.OK);
+            Assert.Equal(7, answerResponses.Count(response => response.StatusCode == HttpStatusCode.Conflict));
+            Assert.All(answerResponses, response => response.Dispose());
+
+            var afterAnswer = await client.GetFromJsonAsync<JsonElement>("/api/progress");
+            Assert.Equal(1, afterAnswer.GetProperty("cardsAttempted").GetInt32());
+            Assert.Single(afterAnswer.GetProperty("recentAttempts").EnumerateArray());
+            Assert.Equal(HttpStatusCode.OK,
+                (await client.PostAsJsonAsync($"/api/sessions/{objectiveSessionId}/advance", new { })).StatusCode);
+
+            var codeQuestion = bank.Questions.First(question => question.Type == "write-method");
+            var codeSessionId = await SeedActiveQuestionAsync(codeQuestion);
+            const string code = "public static int Double(int value) => value * 2;";
+            var codeResponses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ =>
+                client.PostAsJsonAsync($"/api/sessions/{codeSessionId}/code", new { code })));
+            Assert.Single(codeResponses, response => response.StatusCode == HttpStatusCode.OK);
+            Assert.Equal(7, codeResponses.Count(response => response.StatusCode == HttpStatusCode.Conflict));
+            Assert.All(codeResponses, response => response.Dispose());
+
+            var afterCode = await client.GetFromJsonAsync<JsonElement>("/api/progress");
+            var recentAttempts = afterCode.GetProperty("recentAttempts").EnumerateArray().ToArray();
+            Assert.Equal(2, recentAttempts.Length);
+            Assert.Single(recentAttempts.Where(attempt => attempt.GetProperty("questionTitle").GetString() == codeQuestion.Title));
+            Assert.Equal(0, afterCode.GetProperty("reviewedCodeCards").GetInt32());
+
+            Assert.Equal(HttpStatusCode.OK,
+                (await client.PostAsJsonAsync($"/api/sessions/{codeSessionId}/review", new { })).StatusCode);
+            Assert.Equal(HttpStatusCode.OK,
+                (await client.PostAsJsonAsync($"/api/sessions/{codeSessionId}/advance", new { })).StatusCode);
+            var completedProgress = await client.GetFromJsonAsync<JsonElement>("/api/progress");
+            Assert.Equal(1, completedProgress.GetProperty("reviewedCodeCards").GetInt32());
+        }
+        finally
+        {
+            await DeleteUser(email);
+        }
+    }
+
+    [Fact]
     public async Task ConcurrentStartsForOneAccountShareOneInFlightSession()
     {
         var email = $"concurrent-{Guid.NewGuid():N}@example.test";
