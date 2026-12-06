@@ -260,6 +260,12 @@ describe('accessible text contrast', () => {
     }
   })
 
+  it('wraps long answer-choice tokens inside phone-width cards', () => {
+    const choiceText = '.option-card > span:not(.option-key)'
+    expect(declarationValue(mobileRules, choiceText, 'min-width')).toBe('0')
+    expect(declarationValue(mobileRules, choiceText, 'overflow-wrap')).toBe('anywhere')
+  })
+
   it('gives the desktop code editor readable text and room for a method body', () => {
     const font = declarationValue(desktopRules, '.code-workspace textarea', 'font')
     const fontSize = Number.parseFloat(font || '')
