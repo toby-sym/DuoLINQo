@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.42", bank.BankVersion);
-        Assert.Equal(131, bank.Questions.Count);
+        Assert.Equal("1.14.43", bank.BankVersion);
+        Assert.Equal(132, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(29, bank.Questions.Count(question => question.Type == "write-method"));
         Assert.Equal(46, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(34, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(35, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -221,6 +221,7 @@ public sealed class QuestionBankTests
         var bank = LoadBank();
         var anyQuestion = bank.Questions.Single(item => item.Id == "linq-easy-predict-any-boundary");
         var countQuestion = bank.Questions.Single(item => item.Id == "linq-easy-predict-count-boundary");
+        var countFix = bank.Questions.Single(item => item.Id == "linq-easy-fix-count-matches");
 
         Assert.Equal("a", anyQuestion.CorrectOptionId);
         Assert.Equal("True", anyQuestion.Options.Single(option => option.Id == anyQuestion.CorrectOptionId).Text);
@@ -232,6 +233,13 @@ public sealed class QuestionBankTests
         Assert.Equal("2", countQuestion.Options.Single(option => option.Id == countQuestion.CorrectOptionId).Text);
         Assert.Equal(2, new[] { 2, 5, 8, 11 }.Count(value => value > 5));
         Assert.Equal(0, new[] { 2, 5 }.Count(value => value > 5));
+        Assert.Equal(0, Array.Empty<int>().Count(value => value > 5));
+        Assert.Equal("fix-bug", countFix.Type);
+        Assert.Equal("linq-count-predicate", countFix.VariantFamily);
+        Assert.Contains("values.Count(value => value > 5)", countFix.ReferenceSolution);
+        Assert.Equal(2, new[] { 2, 5, 8, 11 }.Count(value => value > 5));
+        Assert.Equal(0, new[] { 2, 5 }.Count(value => value > 5));
+        Assert.Equal(2, new[] { 6, 8 }.Count(value => value > 5));
         Assert.Equal(0, Array.Empty<int>().Count(value => value > 5));
     }
 

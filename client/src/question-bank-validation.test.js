@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.42')
-    expect(bank.questions).toHaveLength(131)
+    expect(bank.bankVersion).toBe('1.14.43')
+    expect(bank.questions).toHaveLength(132)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -314,6 +314,19 @@ describe('tagged question bank', () => {
     const errors = validateQuestionBank(answerLeaks)
     expect(errors).toContain(`${memberAccess.id}: a hint repeats the correct choice.`)
     expect(errors).toContain(`${conjunction.id}: a hint repeats the correct choice.`)
+  })
+
+  it('pairs the LINQ count concept with a strict-boundary bug fix', () => {
+    const prediction = bank.questions.find((item) => item.id === 'linq-easy-predict-count-boundary')
+    const fix = bank.questions.find((item) => item.id === 'linq-easy-fix-count-matches')
+
+    expect(fix.type).toBe('fix-bug')
+    expect(fix.variantFamily).toBe(prediction.variantFamily)
+    expect(fix.title).not.toMatch(/\bCount\b/i)
+    expect(fix.prompt).not.toMatch(/\bCount\b/i)
+    expect(fix.options.find((option) => option.id === fix.correctOptionId).text).toBe('int readyTotal = values.Count(value => value > 5);')
+    expect(fix.referenceSolution).toContain('values.Count(value => value > 5)')
+    expect(fix.hints.join(' ')).not.toMatch(/\bCount\b/i)
   })
 
   it('keeps the LINQ predicate hint from repeating its answer word', () => {

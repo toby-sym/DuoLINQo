@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.42",
+  "bankVersion": "1.14.43",
   "schemaVersion": 1,
   "topics": [
     {
@@ -3213,6 +3213,44 @@
       ],
       "explanation": "Eight and eleven are greater than 5; five is equal to the threshold and does not match. The count is 2.",
       "referenceSolution": "The output is 2."
+    },
+    {
+      "id": "linq-easy-fix-count-matches",
+      "topicId": "linq",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "linq-count-predicate",
+      "tags": [
+        "linq",
+        "count",
+        "predicate",
+        "boundary",
+        "bug-fix"
+      ],
+      "title": "Only values above five",
+      "prompt": "readyTotal should be the number of values strictly greater than five. Which line fixes the assignment?",
+      "code": "var values = new[] { 2, 5, 8, 11 };\nint readyTotal = values.Length;",
+      "options": [
+        {
+          "id": "a",
+          "text": "int readyTotal = values.Count(value => value > 5);"
+        },
+        {
+          "id": "b",
+          "text": "int readyTotal = values.Any(value => value > 5) ? 1 : 0;"
+        },
+        {
+          "id": "c",
+          "text": "int readyTotal = values.Count(value => value >= 5);"
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "Length counts every array element, including values that do not match the rule.",
+        "The value equal to five must stay out, while each greater value adds one."
+      ],
+      "explanation": "Length includes all four values. Any would report only whether a match exists, while >= would include five. Only eight and eleven match the strict rule, so the result is 2.",
+      "referenceSolution": "int readyTotal = values.Count(value => value > 5);"
     },
     {
       "id": "methods-easy-fill-try-get-price",

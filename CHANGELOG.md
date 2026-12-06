@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a LINQ/easy bug-fix variant for counting predicate matches, with strict-boundary and empty/no-match C# references.
+
 - Add an Interfaces/medium method-writing variant for a fixed discount, with exact-zero and below-zero boundary references.
 
 - Flush queued scratchpad drafts before recording an open-code response so a late autosave cannot target the next question.
