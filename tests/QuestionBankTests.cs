@@ -1132,7 +1132,7 @@ public sealed class QuestionBankTests
             .Where(question => question.TopicId == "interfaces" && question.Difficulty == "medium")
             .ToList();
 
-        Assert.Equal(5, interfacesSteady.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(6, interfacesSteady.Select(question => question.VariantFamily).Distinct().Count());
 
         var selections = Enumerable.Range(0, 32)
             .Select(seed => SessionPlanner.Select(interfacesSteady, [], 5, new Random(seed)))
