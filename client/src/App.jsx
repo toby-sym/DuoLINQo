@@ -614,7 +614,7 @@ function App() {
         <Header identity={identity} onSignOut={signOut} busy={busy} />
         <main className="complete-layout" aria-labelledby="restore-heading">
           <div className="eyebrow"><span className="eyebrow-dot" /> YOUR PRACTICE SPACE</div>
-          <h1 id="restore-heading" ref={restoreHeadingRef} tabIndex="-1">Let’s reconnect to your<br /><em>practice space.</em></h1>
+          <h1 id="restore-heading" ref={restoreHeadingRef} tabIndex="-1" aria-label="Let’s reconnect to your practice space.">Let’s reconnect to your<br /><em>practice space.</em></h1>
           <p className="complete-lead">We couldn’t confirm your saved progress or in-flight round. Retry to load them; this won’t create or change a session.</p>
           <p className="form-error" role="alert">{restoreError}</p>
           {error && <p className="form-error" role="alert">{error}</p>}
