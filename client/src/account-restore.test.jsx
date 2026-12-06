@@ -98,6 +98,51 @@ describe('account restoration', () => {
     }
   })
 
+  it('keeps the dashboard blocked and retries a failed saved-round restore', async () => {
+    const restoreMessage = 'The saved round could not be loaded. Try again.'
+    let sessionRequestCount = 0
+    const fetchMock = vi.fn((path) => {
+      if (path === '/api/auth/me') return Promise.resolve(response({ authenticated: true, email: 'ada@example.test' }))
+      if (path === '/api/progress') return Promise.resolve(response({ cardsAttempted: 3, reviewedCodeCards: 0, completedSessions: 1 }))
+      if (path === '/api/sessions/current') {
+        sessionRequestCount += 1
+        if (sessionRequestCount === 1) {
+          return Promise.resolve({ ok: false, status: 503, json: async () => ({ detail: restoreMessage }) })
+        }
+        return Promise.resolve(response({ session: {
+          id: 'retry-session', difficulty: 'easy', topicIds: ['linq'], position: 1, total: 2,
+          completed: false,
+          currentQuestion: {
+            id: 'retry-question', topicId: 'linq', topicName: 'LINQ', difficulty: 'easy',
+            type: 'fill-blank', title: 'Resume this saved card', prompt: 'Choose the projection operator.',
+            code: 'var labels = names.Select(...);',
+            options: [{ id: 'a', text: 'Select' }, { id: 'b', text: 'Where' }, { id: 'c', text: 'Count' }],
+            hintsAvailable: 0, hintsUsed: 0, hintsRevealed: [], hasResponse: false, feedback: null,
+          },
+        } }))
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    try {
+      render(<App />)
+      const restoreHeading = await screen.findByRole('heading', { name: /reconnect to your practice space/i })
+      expect(screen.getByRole('alert').textContent).toContain(restoreMessage)
+      expect(screen.queryByText('Where should we start today?')).toBeNull()
+      expect(sessionRequestCount).toBe(1)
+      await waitFor(() => expect(document.activeElement).toBe(restoreHeading))
+
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: /Retry saved progress/ }))
+      const restoredQuestion = await screen.findByRole('heading', { name: 'Resume this saved card' })
+      expect(sessionRequestCount).toBe(2)
+      await waitFor(() => expect(document.activeElement).toBe(restoredQuestion))
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('shows account access only after an unauthenticated check completes', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(response({ authenticated: false }))))
     try {
