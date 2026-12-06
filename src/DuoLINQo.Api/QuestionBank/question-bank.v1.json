@@ -6488,7 +6488,7 @@
         "invalid-input"
       ],
       "title": "Read whole numbers safely",
-      "prompt": "What values are printed, in order?",
+      "prompt": "What lines does the loop write for these four inputs?",
       "code": "var inputs = new[] { \"18\", \"later\", \"2147483648\", \"-2147483648\" };\nforeach (var input in inputs)\n{\n    if (int.TryParse(input, out var value))\n        Console.WriteLine(value);\n    else\n        Console.WriteLine(\"invalid\");\n}",
       "options": [
         {
