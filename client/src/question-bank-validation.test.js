@@ -10,8 +10,8 @@ const bank = JSON.parse(readFileSync(bankPath, 'utf8'))
 describe('tagged question bank', () => {
   it('matches its schema and minimum pool sizes for every topic and level', () => {
     expect(validateQuestionBank(bank)).toEqual([])
-    expect(bank.bankVersion).toBe('1.14.62')
-    expect(bank.questions).toHaveLength(156)
+    expect(bank.bankVersion).toBe('1.14.63')
+    expect(bank.questions).toHaveLength(158)
     for (const topic of bank.topics) {
       for (const difficulty of ['easy', 'medium', 'hard']) {
         expect(bank.questions.filter((question) => question.topicId === topic.id && question.difficulty === difficulty).length).toBeGreaterThanOrEqual(5)
@@ -344,6 +344,16 @@ describe('tagged question bank', () => {
     expect(scores.variantFamily).toBe(tags.variantFamily)
     expect(scores.referenceSolution).toContain('SelectMany')
     expect(scores.referenceCases).toHaveLength(3)
+  })
+
+  it('covers LIFO stack operations and removes the newest value', () => {
+    const prediction = bank.questions.find((item) => item.id === 'methods-easy-predict-stack-lifo')
+    const repair = bank.questions.find((item) => item.id === 'methods-easy-fix-stack-pop')
+
+    expect(prediction.variantFamily).toBe('stack-lifo')
+    expect(repair.variantFamily).toBe(prediction.variantFamily)
+    expect(prediction.options.find((option) => option.id === prediction.correctOptionId).text).toBe('Review, List, 2')
+    expect(repair.options.find((option) => option.id === repair.correctOptionId).text).toBe('Use tasks.Pop().')
   })
 
   it('covers FIFO queue operations and removes the oldest value', () => {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Methods/easy `Stack<T>` pair that contrasts LIFO Pop/Peek behavior with FIFO queue operations.
+
 - Add a Methods/medium pair for `List<T>.RemoveAll`, including duplicate-match and no-match references.
 
 - Add a Methods/easy FIFO queue pair for Enqueue, Dequeue, Peek, and removal of the oldest item.

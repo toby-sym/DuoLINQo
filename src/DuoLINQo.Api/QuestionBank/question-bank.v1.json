@@ -1,5 +1,5 @@
 {
-  "bankVersion": "1.14.62",
+  "bankVersion": "1.14.63",
   "schemaVersion": 1,
   "topics": [
     {
@@ -6102,6 +6102,80 @@
       ],
       "explanation": "RemoveAll evaluates the predicate for each item, removes both exact \"new\" tags, and returns 2. Remove removes only the first match and returns a bool; Clear would also delete \"sale\".",
       "referenceSolution": "Replace Remove with tags.RemoveAll(tag => tag == \"new\"); it returns 2 and leaves only \"sale\"."
+    },
+    {
+      "id": "methods-easy-predict-stack-lifo",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "predict-output",
+      "variantFamily": "stack-lifo",
+      "tags": [
+        "methods",
+        "collections",
+        "stack",
+        "lifo"
+      ],
+      "title": "Take the newest work from the stack",
+      "prompt": "What three values are printed, in order?",
+      "code": "var pages = new Stack<string>();\npages.Push(\"Home\");\npages.Push(\"List\");\npages.Push(\"Review\");\nConsole.WriteLine(pages.Pop());\nConsole.WriteLine(pages.Peek());\nConsole.WriteLine(pages.Count);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Home, List, 2"
+        },
+        {
+          "id": "b",
+          "text": "Review, List, 2"
+        },
+        {
+          "id": "c",
+          "text": "Review, Home, 3"
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        "A stack is last-in, first-out: the newest pushed page is at the top.",
+        "Pop removes the top page; Peek reads the new top without removing it."
+      ],
+      "explanation": "Review was pushed last, so Pop returns and removes it. List is now on top, so Peek returns List without removing it, leaving two pages.",
+      "referenceSolution": "The output is Review, List, 2."
+    },
+    {
+      "id": "methods-easy-fix-stack-pop",
+      "topicId": "methods",
+      "difficulty": "easy",
+      "type": "fix-bug",
+      "variantFamily": "stack-lifo",
+      "tags": [
+        "methods",
+        "collections",
+        "stack",
+        "lifo"
+      ],
+      "title": "Remove the top stack item",
+      "prompt": "This stack should remove and return the most recently pushed value. Which replacement does that?",
+      "code": "var tasks = new Stack<int>();\ntasks.Push(2);\ntasks.Push(4);\nvar next = tasks.Dequeue();\nConsole.WriteLine(next);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use tasks.Pop()."
+        },
+        {
+          "id": "b",
+          "text": "Use tasks.Peek(); it removes the top value."
+        },
+        {
+          "id": "c",
+          "text": "Keep tasks.Dequeue(); it removes the newest stack value."
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        "The newest pushed value is at the top of a LIFO stack.",
+        "Choose the stack operation that returns and removes the top value."
+      ],
+      "explanation": "Stack<T>.Pop returns and removes the newest value. Peek only reads it, and Dequeue is a Queue<T> operation.",
+      "referenceSolution": "Replace Dequeue with tasks.Pop(); it returns 4 and removes it from the stack."
     }
   ]
 }

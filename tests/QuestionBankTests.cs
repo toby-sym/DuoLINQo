@@ -16,13 +16,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.62", bank.BankVersion);
-        Assert.Equal(156, bank.Questions.Count);
+        Assert.Equal("1.14.63", bank.BankVersion);
+        Assert.Equal(158, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(35, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(53, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(54, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(24, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(44, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(45, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -1012,7 +1012,7 @@ public sealed class QuestionBankTests
             .Where(question => question.TopicId == "methods" && question.Difficulty == "easy")
             .ToList();
 
-        Assert.Equal(5, methodsWarmup.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(6, methodsWarmup.Select(question => question.VariantFamily).Distinct().Count());
         var selections = Enumerable.Range(0, 32)
             .Select(seed => SessionPlanner.Select(methodsWarmup, [], 5, new Random(seed)))
             .ToList();
@@ -1024,6 +1024,30 @@ public sealed class QuestionBankTests
             Assert.Equal(5, selected.Select(question => question.VariantFamily).Distinct().Count());
             Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
         });
+    }
+
+    [Fact]
+    public void MethodsEasyStackUsesLastInFirstOutAndPopRemovesTheTop()
+    {
+        var bank = LoadBank();
+        var prediction = bank.Questions.Single(item => item.Id == "methods-easy-predict-stack-lifo");
+        var repair = bank.Questions.Single(item => item.Id == "methods-easy-fix-stack-pop");
+
+        Assert.Equal("stack-lifo", prediction.VariantFamily);
+        Assert.Equal(prediction.VariantFamily, repair.VariantFamily);
+        Assert.Equal("Review, List, 2", CorrectOptionText(prediction));
+        Assert.Equal("Use tasks.Pop().", CorrectOptionText(repair));
+
+        var pages = new Stack<string>();
+        pages.Push("Home");
+        pages.Push("List");
+        pages.Push("Review");
+        Assert.Equal("Review", pages.Pop());
+        Assert.Equal("List", pages.Peek());
+        Assert.Equal(2, pages.Count);
+        Assert.Equal(new[] { "List", "Home" }, pages.ToArray());
+
+        Assert.Throws<InvalidOperationException>(() => new Stack<int>().Pop());
     }
 
     [Fact]
