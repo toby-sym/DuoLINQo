@@ -6116,7 +6116,7 @@
         "lifo"
       ],
       "title": "Take the newest work from the stack",
-      "prompt": "What three values are printed, in order?",
+      "prompt": "Which values appear on the console after removing the latest page and checking the next one?",
       "code": "var pages = new Stack<string>();\npages.Push(\"Home\");\npages.Push(\"List\");\npages.Push(\"Review\");\nConsole.WriteLine(pages.Pop());\nConsole.WriteLine(pages.Peek());\nConsole.WriteLine(pages.Count);",
       "options": [
         {
