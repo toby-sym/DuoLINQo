@@ -14,13 +14,13 @@ public sealed class QuestionBankTests
     public void BankHasUniqueQuestionsAndAllCorePracticeStyles()
     {
         var bank = LoadBank();
-        Assert.Equal("1.14.34", bank.BankVersion);
-        Assert.Equal(120, bank.Questions.Count);
+        Assert.Equal("1.14.35", bank.BankVersion);
+        Assert.Equal(122, bank.Questions.Count);
         Assert.Equal(bank.Questions.Count, bank.Questions.Select(question => question.Id).Distinct().Count());
         Assert.Equal(27, bank.Questions.Count(question => question.Type == "write-method"));
-        Assert.Equal(42, bank.Questions.Count(question => question.Type == "predict-output"));
+        Assert.Equal(43, bank.Questions.Count(question => question.Type == "predict-output"));
         Assert.Equal(22, bank.Questions.Count(question => question.Type == "fill-blank"));
-        Assert.Equal(29, bank.Questions.Count(question => question.Type == "fix-bug"));
+        Assert.Equal(30, bank.Questions.Count(question => question.Type == "fix-bug"));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily }), family => Assert.True(family.Count() >= 2));
         Assert.All(bank.Questions.GroupBy(question => new { question.TopicId, question.VariantFamily, question.Difficulty }), family => Assert.True(family.Count() >= 2));
         Assert.Equal(4, bank.Topics.Count);
@@ -525,6 +525,28 @@ public sealed class QuestionBankTests
     }
 
     [Fact]
+    public void ExplicitImplementationsChooseTheMatchingInterfaceMember()
+    {
+        var bank = LoadBank();
+        var dispatch = bank.Questions.Single(item => item.Id == "interfaces-medium-predict-explicit-implementations");
+        var fix = bank.Questions.Single(item => item.Id == "interfaces-medium-fix-explicit-call");
+
+        Assert.Equal("explicit-interface-implementation", dispatch.VariantFamily);
+        Assert.Equal(dispatch.VariantFamily, fix.VariantFamily);
+        Assert.Equal("short, then report", CorrectOptionText(dispatch));
+        Assert.Equal("interface-reference", fix.CorrectOptionId);
+        Assert.Contains("INameWriter nameWriter = writer", fix.ReferenceSolution);
+
+        IShortNameContract shortName = new MultiExplicitFormat();
+        IReportNameContract reportName = new MultiExplicitFormat();
+        Assert.Equal("short", shortName.Format());
+        Assert.Equal("report", reportName.Format());
+
+        INameWriterContract nameWriter = new ExplicitNameWriter();
+        Assert.Equal("Name: Ada", nameWriter.Write("Ada"));
+    }
+
+    [Fact]
     public void InterfacesSteadyHasEnoughDistinctCardsForAFocusedRound()
     {
         var bank = LoadBank();
@@ -532,10 +554,19 @@ public sealed class QuestionBankTests
             .Where(question => question.TopicId == "interfaces" && question.Difficulty == "medium")
             .ToList();
 
-        var selected = SessionPlanner.Select(interfacesSteady, [], 5, new Random(12));
+        Assert.Equal(5, interfacesSteady.Select(question => question.VariantFamily).Distinct().Count());
 
-        Assert.Equal(5, selected.Count);
-        Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+        var selections = Enumerable.Range(0, 32)
+            .Select(seed => SessionPlanner.Select(interfacesSteady, [], 5, new Random(seed)))
+            .ToList();
+
+        Assert.All(selections, selected =>
+        {
+            Assert.Equal(5, selected.Count);
+            Assert.Equal(5, selected.Select(question => question.Id).Distinct().Count());
+            Assert.InRange(selected.Select(question => question.VariantFamily).Distinct().Count(), 4, 5);
+            Assert.Equal(4, selected.Select(question => question.Type).Distinct().Count());
+        });
     }
 
     [Fact]
@@ -1622,4 +1653,30 @@ public sealed class QuestionBankTests
 
     private static decimal? PercentComplete(int completed, int total) =>
         total == 0 ? null : (decimal)completed * 100m / total;
+    private interface IShortNameContract
+    {
+        string Format();
+    }
+
+    private interface IReportNameContract
+    {
+        string Format();
+    }
+
+    private sealed class MultiExplicitFormat : IShortNameContract, IReportNameContract
+    {
+        string IShortNameContract.Format() => "short";
+        string IReportNameContract.Format() => "report";
+    }
+
+    private interface INameWriterContract
+    {
+        string Write(string name);
+    }
+
+    private sealed class ExplicitNameWriter : INameWriterContract
+    {
+        string INameWriterContract.Write(string name) => $"Name: {name}";
+    }
+
 }
