@@ -1594,7 +1594,7 @@ public sealed class QuestionBankTests
         var stretch = bank.Questions
             .Where(question => question.TopicId == "interfaces" && question.Difficulty == "hard")
             .ToList();
-        Assert.Equal(5, stretch.Select(question => question.VariantFamily).Distinct().Count());
+        Assert.Equal(6, stretch.Select(question => question.VariantFamily).Distinct().Count());
         var selections = Enumerable.Range(0, 32)
             .Select(seed => SessionPlanner.Select(stretch, [], 5, new Random(seed)))
             .ToList();
@@ -1621,7 +1621,7 @@ public sealed class QuestionBankTests
         Assert.Equal("IEnumerable<string> names = values.OfType<string>();", CorrectOptionText(narrowing));
         Assert.Contains("covariant", covariance.Explanation);
         Assert.Contains("OfType<string>()", narrowing.Explanation);
-        Assert.Equal(5, bank.Questions
+        Assert.Equal(6, bank.Questions
             .Where(question => question.TopicId == "interfaces" && question.Difficulty == "hard")
             .Select(question => question.VariantFamily)
             .Distinct()
@@ -1635,6 +1635,45 @@ public sealed class QuestionBankTests
         Assert.Equal(new[] { "Ada", "Mira" }, mixed.OfType<string>().ToArray());
         Assert.Throws<InvalidCastException>(() => mixed.Cast<string>().ToArray());
         Assert.Empty(Array.Empty<object>().OfType<string>());
+    }
+
+    [Fact]
+    public void InterfacesHardComparerUsesOrderingContractsForMixedCaseNegativeTiesAndEmptyInputs()
+    {
+        var bank = LoadBank();
+        var fill = bank.Questions.Single(item => item.Id == "interfaces-hard-fill-ordinal-comparer");
+        var predict = bank.Questions.Single(item => item.Id == "interfaces-hard-predict-custom-comparer-order");
+
+        Assert.Equal("interface-comparer-contract", fill.VariantFamily);
+        Assert.Equal(fill.VariantFamily, predict.VariantFamily);
+        Assert.Equal("fill-blank", fill.Type);
+        Assert.Equal("predict-output", predict.Type);
+        Assert.Equal("StringComparer.OrdinalIgnoreCase", CorrectOptionText(fill));
+        Assert.Equal("It places larger scores first and prints 7, 4, -2.", CorrectOptionText(predict));
+        Assert.Contains("IComparer<string>", fill.Explanation);
+        Assert.Contains("IComparer<int>", predict.Code);
+        Assert.Equal(6, bank.Questions
+            .Where(question => question.TopicId == "interfaces" && question.Difficulty == "hard")
+            .Select(question => question.VariantFamily)
+            .Distinct()
+            .Count());
+
+        var names = new[] { "pear", "Apple", "apricot" };
+        Array.Sort(names, StringComparer.OrdinalIgnoreCase);
+        Assert.Equal(new[] { "Apple", "apricot", "pear" }, names);
+        Assert.Equal(0, StringComparer.OrdinalIgnoreCase.Compare("Ada", "ada"));
+        var emptyNames = Array.Empty<string>();
+        Array.Sort(emptyNames, StringComparer.OrdinalIgnoreCase);
+        Assert.Empty(emptyNames);
+
+        IComparer<int> descending = Comparer<int>.Create((left, right) => right.CompareTo(left));
+        var scores = new[] { -3, 2, -3, 0 };
+        Array.Sort(scores, descending);
+        Assert.Equal(new[] { 2, 0, -3, -3 }, scores);
+        Assert.Equal(0, descending.Compare(5, 5));
+        var emptyScores = Array.Empty<int>();
+        Array.Sort(emptyScores, descending);
+        Assert.Empty(emptyScores);
     }
 
     [Fact]
