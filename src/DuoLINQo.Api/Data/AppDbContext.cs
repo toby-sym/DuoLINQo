@@ -51,6 +51,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(attempt => attempt.Outcome).HasMaxLength(32).IsRequired();
             entity.Property(attempt => attempt.Submission).HasMaxLength(20000);
             entity.HasIndex(attempt => new { attempt.UserId, attempt.CreatedAt });
+            entity.HasIndex(attempt => new { attempt.SessionId, attempt.QuestionId })
+                .IsUnique()
+                .HasDatabaseName("IX_PracticeAttempts_SessionId_QuestionId");
             entity.HasIndex(attempt => new { attempt.UserId, attempt.QuestionId, attempt.Outcome });
             entity.HasOne(attempt => attempt.Session).WithMany(session => session.Attempts)
                 .HasForeignKey(attempt => attempt.SessionId).OnDelete(DeleteBehavior.Cascade);
