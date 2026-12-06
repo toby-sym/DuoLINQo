@@ -40,26 +40,18 @@ public static class ProgressReader
         CancellationToken cancellationToken = default)
     {
         var attempts = await db.PracticeAttempts.Where(attempt => attempt.UserId == userId)
+            .Include(attempt => attempt.Session)
+            .ThenInclude(session => session.Questions)
             .OrderByDescending(attempt => attempt.CreatedAt)
             .ThenByDescending(attempt => attempt.Id)
             .Take(5)
-            .Select(attempt => new
-            {
-                attempt.Id,
-                attempt.QuestionId,
-                attempt.QuestionType,
-                attempt.Outcome,
-                attempt.IsCorrect,
-                attempt.ReviewedAt,
-                attempt.SubmittedOptionId,
-                attempt.Submission,
-                attempt.HintsUsed
-            })
             .ToListAsync(cancellationToken);
 
         return attempts.Select(attempt =>
         {
-            var question = bank.Questions.SingleOrDefault(item => item.Id == attempt.QuestionId);
+            var sessionQuestion = attempt.Session.Questions
+                .SingleOrDefault(question => question.QuestionId == attempt.QuestionId);
+            var question = PracticeQuestionSnapshots.TryResolve(sessionQuestion, attempt.QuestionId, bank);
             var topic = question is null ? null : bank.Topics.SingleOrDefault(item => item.Id == question.TopicId);
             var answer = attempt.SubmittedOptionId is null
                 ? attempt.Submission

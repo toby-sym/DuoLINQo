@@ -199,6 +199,9 @@ namespace DuoLINQo.Api.Migrations
                         .HasMaxLength(20000)
                         .HasColumnType("character varying(20000)");
 
+                    b.Property<string>("QuestionSnapshotJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<int>("HintsUsed")
                         .HasColumnType("integer");
 

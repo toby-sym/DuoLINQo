@@ -116,6 +116,91 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
     }
 
     [Fact]
+    public async Task ServesArchivedQuestionFromItsSavedSnapshotForResumeAndReview()
+    {
+        var email = $"snapshot-resume-{Guid.NewGuid():N}@example.test";
+        const string password = "PracticePass2026";
+        using var client = factory.CreateClient();
+
+        var registration = await client.PostAsJsonAsync("/api/auth/register", new { email, password });
+        Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+
+        var savedQuestion = new PracticeQuestion
+        {
+            Id = "snapshot-only-linq-question",
+            TopicId = "linq",
+            Difficulty = "easy",
+            Type = "fill-blank",
+            VariantFamily = "saved-linq-filtering",
+            Tags = ["linq", "where"],
+            Title = "Keep the values from the saved question",
+            Prompt = "Choose the filtering operator.",
+            Code = "var ready = values.___(value => value.IsReady);",
+            Options =
+            [
+                new QuestionOption { Id = "where", Text = "Where" },
+                new QuestionOption { Id = "select", Text = "Select" },
+                new QuestionOption { Id = "count", Text = "Count" }
+            ],
+            CorrectOptionId = "where",
+            Hints = ["The condition should decide which original values remain.", "The output should still contain the source values."],
+            Explanation = "Where keeps values that pass the condition.",
+            ReferenceSolution = "values.Where(value => value.IsReady)"
+        };
+
+        Guid sessionId;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = await users.FindByEmailAsync(email) ?? throw new InvalidOperationException("The test account was not created.");
+            var session = new PracticeSession
+            {
+                UserId = user.Id,
+                BankVersion = "1.14.54",
+                Difficulty = "easy",
+                TopicIdsJson = JsonSerializer.Serialize(new[] { "linq" })
+            };
+            sessionId = session.Id;
+            session.Questions.Add(new SessionQuestion
+            {
+                Session = session,
+                QuestionId = savedQuestion.Id,
+                QuestionSnapshotJson = PracticeQuestionSnapshots.Capture(savedQuestion),
+                Position = 0
+            });
+            db.PracticeSessions.Add(session);
+            await db.SaveChangesAsync();
+        }
+
+        var resumed = await client.GetAsync("/api/sessions/current");
+        Assert.Equal(HttpStatusCode.OK, resumed.StatusCode);
+        using (var resumedJson = JsonDocument.Parse(await resumed.Content.ReadAsStringAsync()))
+        {
+            var question = resumedJson.RootElement.GetProperty("session").GetProperty("currentQuestion");
+            Assert.Equal(savedQuestion.Id, question.GetProperty("id").GetString());
+            Assert.Equal(savedQuestion.Title, question.GetProperty("title").GetString());
+            Assert.False(question.TryGetProperty("correctOptionId", out _));
+            Assert.False(question.TryGetProperty("referenceSolution", out _));
+        }
+
+        var answer = await client.PostAsJsonAsync($"/api/sessions/{sessionId}/answer", new { optionId = "where" });
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        using (var answerJson = JsonDocument.Parse(await answer.Content.ReadAsStringAsync()))
+        {
+            Assert.True(answerJson.RootElement.GetProperty("correct").GetBoolean());
+            var question = answerJson.RootElement.GetProperty("session").GetProperty("currentQuestion");
+            Assert.Equal(savedQuestion.ReferenceSolution, question.GetProperty("feedback").GetProperty("referenceSolution").GetString());
+        }
+
+        var progress = await client.GetFromJsonAsync<JsonElement>("/api/progress");
+        var recent = progress.GetProperty("recentAttempts")[0];
+        Assert.Equal(savedQuestion.Title, recent.GetProperty("questionTitle").GetString());
+        Assert.Equal("Where", recent.GetProperty("yourAnswer").GetString());
+        Assert.Equal(savedQuestion.ReferenceSolution, recent.GetProperty("referenceSolution").GetString());
+    }
+
+    [Fact]
     public async Task AccountsCanResumeTheirOwnRoundButCannotReadAnotherAccountsProgress()
     {
         var adaEmail = $"ada-{Guid.NewGuid():N}@example.test";
@@ -724,6 +809,17 @@ public sealed class PracticeFlowTests : IClassFixture<PracticeApiFactory>
             var sessionId = startedSession.GetProperty("id").GetString()!;
             var total = startedSession.GetProperty("total").GetInt32();
             Assert.Equal(5, total);
+
+            await using (var snapshotScope = factory.Services.CreateAsyncScope())
+            {
+                var db = snapshotScope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var snapshots = await db.SessionQuestions
+                    .Where(question => question.SessionId == Guid.Parse(sessionId))
+                    .Select(question => question.QuestionSnapshotJson)
+                    .ToArrayAsync();
+                Assert.Equal(total, snapshots.Length);
+                Assert.All(snapshots, snapshot => Assert.False(string.IsNullOrWhiteSpace(snapshot)));
+            }
 
             var types = new List<string>();
             var topics = new List<string>();

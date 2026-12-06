@@ -20,6 +20,7 @@ public sealed class SessionQuestion
     public Guid SessionId { get; set; }
     public PracticeSession Session { get; set; } = null!;
     public string QuestionId { get; set; } = "";
+    public string? QuestionSnapshotJson { get; set; }
     public int Position { get; set; }
     public int HintsUsed { get; set; }
     public string? CodeDraft { get; set; }

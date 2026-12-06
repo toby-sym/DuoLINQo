@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Snapshot selected question content with each round so in-flight sessions and recent reviews survive later bank edits.
+
 - Add a Foundations/medium null-fallback card that distinguishes null from an empty string and avoids mutating the original value.
 
 - Keep an advanced round moving if its separate progress refresh fails, so a retry cannot skip a question.

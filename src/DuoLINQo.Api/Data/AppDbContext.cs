@@ -39,6 +39,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             entity.HasKey(question => question.Id);
             entity.Property(question => question.QuestionId).HasMaxLength(160).IsRequired();
+            entity.Property(question => question.QuestionSnapshotJson).HasColumnType("jsonb");
             entity.Property(question => question.CodeDraft).HasMaxLength(20000);
             entity.HasIndex(question => new { question.SessionId, question.Position });
             entity.HasIndex(question => new { question.SessionId, question.QuestionId });

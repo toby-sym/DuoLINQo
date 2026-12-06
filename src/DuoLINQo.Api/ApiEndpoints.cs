@@ -149,7 +149,8 @@ public static class ApiEndpoints
                 Questions = selected.Select((question, position) => new SessionQuestion
                 {
                     QuestionId = question.Id,
-                    Position = position
+                    Position = position,
+                    QuestionSnapshotJson = PracticeQuestionSnapshots.Capture(question)
                 }).ToList()
             };
             db.PracticeSessions.Add(session);
@@ -177,10 +178,14 @@ public static class ApiEndpoints
         {
             var userId = UserId(user);
             var previousAttempt = await db.PracticeAttempts
+                .Include(attempt => attempt.Session)
+                .ThenInclude(session => session.Questions)
                 .SingleOrDefaultAsync(attempt => attempt.Id == attemptId && attempt.UserId == userId, cancellationToken);
             if (previousAttempt is null) return Results.NotFound();
 
-            var original = bank.Questions.SingleOrDefault(question => question.Id == previousAttempt.QuestionId);
+            var previousQuestion = previousAttempt.Session.Questions
+                .SingleOrDefault(question => question.QuestionId == previousAttempt.QuestionId);
+            var original = PracticeQuestionSnapshots.TryResolve(previousQuestion, previousAttempt.QuestionId, bank);
             if (original is null)
                 return Results.Ok(new { available = false, message = "That question is no longer available in the current bank." });
 
@@ -209,7 +214,12 @@ public static class ApiEndpoints
                 BankVersion = bank.BankVersion,
                 Difficulty = original.Difficulty,
                 TopicIdsJson = JsonSerializer.Serialize(new[] { original.TopicId }),
-                Questions = [new SessionQuestion { QuestionId = candidate.Id, Position = 0 }]
+                Questions = [new SessionQuestion
+                {
+                    QuestionId = candidate.Id,
+                    Position = 0,
+                    QuestionSnapshotJson = PracticeQuestionSnapshots.Capture(candidate)
+                }]
             };
             db.PracticeSessions.Add(session);
             try
@@ -242,7 +252,7 @@ public static class ApiEndpoints
             var session = await LoadSession(db, id, UserId(user));
             if (session is null || session.CompletedAt is not null) return Results.NotFound();
             var row = CurrentQuestion(session);
-            var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            var question = PracticeQuestionSnapshots.Require(row, bank);
             if (session.Attempts.Any(attempt => attempt.QuestionId == question.Id))
                 return Results.Conflict(new { message = "Hints are only available before answering." });
             if (row.HintsUsed >= question.Hints.Count)
@@ -258,7 +268,7 @@ public static class ApiEndpoints
             var session = await LoadSession(db, id, UserId(user));
             if (session is null || session.CompletedAt is not null) return Results.NotFound();
             var row = CurrentQuestion(session);
-            var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            var question = PracticeQuestionSnapshots.Require(row, bank);
             if (question.Type != "write-method")
                 return Results.BadRequest(new { message = "Only open-code practice saves a method draft." });
             if (session.Attempts.Any(attempt => attempt.QuestionId == question.Id))
@@ -280,7 +290,7 @@ public static class ApiEndpoints
             var session = await LoadSession(db, id, UserId(user));
             if (session is null || session.CompletedAt is not null) return Results.NotFound();
             var row = CurrentQuestion(session);
-            var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            var question = PracticeQuestionSnapshots.Require(row, bank);
             if (question.Type == "write-method")
                 return Results.BadRequest(new { message = "Open-code practice is reviewed by you and is not automatically graded." });
             if (string.IsNullOrWhiteSpace(request.OptionId) || question.Options.All(option => option.Id != request.OptionId))
@@ -328,7 +338,7 @@ public static class ApiEndpoints
             var session = await LoadSession(db, id, UserId(user));
             if (session is null || session.CompletedAt is not null) return Results.NotFound();
             var row = CurrentQuestion(session);
-            var question = bank.Questions.Single(item => item.Id == row.QuestionId);
+            var question = PracticeQuestionSnapshots.Require(row, bank);
             if (question.Type != "write-method")
                 return Results.BadRequest(new { message = "This question expects a choice, not an open-code response." });
             if (string.IsNullOrWhiteSpace(request.Code) || request.Code.Length > 20000)
@@ -376,7 +386,7 @@ public static class ApiEndpoints
         {
             var session = await LoadSession(db, id, UserId(user));
             if (session is null || session.CompletedAt is not null) return Results.NotFound();
-            var question = bank.Questions.Single(item => item.Id == CurrentQuestion(session).QuestionId);
+            var question = PracticeQuestionSnapshots.Require(CurrentQuestion(session), bank);
             if (question.Type != "write-method") return Results.BadRequest();
             var attempt = session.Attempts.SingleOrDefault(item => item.QuestionId == question.Id && item.Outcome == "open-response");
             if (attempt is null) return Results.Conflict(new { message = "Save a draft attempt before marking its review complete." });
@@ -392,7 +402,7 @@ public static class ApiEndpoints
             var session = await LoadSession(db, id, userId);
             if (session is null || session.CompletedAt is not null) return Results.NotFound();
             var currentRow = CurrentQuestion(session);
-            var current = bank.Questions.Single(item => item.Id == currentRow.QuestionId);
+            var current = PracticeQuestionSnapshots.Require(currentRow, bank);
             var previousAttempt = session.Attempts.Where(attempt => attempt.QuestionId == current.Id)
                 .OrderByDescending(attempt => attempt.CreatedAt).FirstOrDefault();
             if (previousAttempt is null || (previousAttempt.Outcome == "open-response" && previousAttempt.ReviewedAt is null))
@@ -528,7 +538,7 @@ public static class ApiEndpoints
         object? currentQuestion = null;
         if (active is not null)
         {
-            var question = bank.Questions.Single(item => item.Id == active.QuestionId);
+            var question = PracticeQuestionSnapshots.Require(active, bank);
             var topic = bank.Topics.Single(item => item.Id == question.TopicId);
             var attempt = session.Attempts.Where(item => item.QuestionId == question.Id)
                 .OrderByDescending(item => item.CreatedAt).FirstOrDefault();
