@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Scope focused-retry history checks to variants in the current concept family.
+
 - Keep focused retries on question variants the learner has not attempted before.
 
 - Add a harder nullable fallback pair showing that a stored zero remains different from a missing value.

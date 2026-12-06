@@ -107,7 +107,7 @@ public static class ApiEndpoints
         {
             var userId = UserId(user);
             var session = await LoadCurrentSession(db, userId);
-            var seenQuestionIds = session is null ? null : await LoadSeenQuestionIds(db, userId, cancellationToken);
+            var seenQuestionIds = session is null ? null : await LoadSeenQuestionIdsForCurrentAsync(db, userId, session, bank, cancellationToken);
             return Results.Ok(new { session = session is null ? null : ToSessionView(session, bank, seenQuestionIds) });
         });
 
@@ -118,7 +118,7 @@ public static class ApiEndpoints
             var existing = await LoadCurrentSession(db, userId);
             if (existing is not null)
             {
-                var seenQuestionIds = await LoadSeenQuestionIds(db, userId, cancellationToken);
+                var seenQuestionIds = await LoadSeenQuestionIdsForCurrentAsync(db, userId, existing, bank, cancellationToken);
                 return Results.Ok(new { resumed = true, session = ToSessionView(existing, bank, seenQuestionIds) });
             }
 
@@ -167,7 +167,7 @@ public static class ApiEndpoints
                 db.ChangeTracker.Clear();
                 var resumed = await LoadCurrentSession(db, userId);
                 if (resumed is null) throw;
-                var seenQuestionIds = await LoadSeenQuestionIds(db, userId, cancellationToken);
+                var seenQuestionIds = await LoadSeenQuestionIdsForCurrentAsync(db, userId, resumed, bank, cancellationToken);
                 return Results.Ok(new { resumed = true, session = ToSessionView(resumed, bank, seenQuestionIds) });
             }
             return Results.Created($"/api/sessions/{session.Id}", new
@@ -250,7 +250,7 @@ public static class ApiEndpoints
         {
             var userId = UserId(user);
             var session = await LoadSession(db, id, userId);
-            var seenQuestionIds = session is null ? null : await LoadSeenQuestionIds(db, userId, cancellationToken);
+            var seenQuestionIds = session is null ? null : await LoadSeenQuestionIdsForCurrentAsync(db, userId, session, bank, cancellationToken);
             return session is null ? Results.NotFound() : Results.Ok(ToSessionView(session, bank, seenQuestionIds));
         });
 
@@ -332,7 +332,7 @@ public static class ApiEndpoints
             {
                 return Results.Conflict(new { message = "This question already has an answer. Continue or try a fresh variation." });
             }
-            var seenQuestionIds = await LoadSeenQuestionIds(db, userId, cancellationToken);
+            var seenQuestionIds = await LoadSeenQuestionIds(db, userId, EligibleVariantIds(session, question, bank), cancellationToken);
             var canRetry = !correct && HasUnseenVariant(session, question, bank, seenQuestionIds);
             return Results.Ok(new
             {
@@ -384,7 +384,7 @@ public static class ApiEndpoints
             {
                 return Results.Conflict(new { message = "This response is already saved. Review it or try a fresh variation." });
             }
-            var seenQuestionIds = await LoadSeenQuestionIds(db, userId, cancellationToken);
+            var seenQuestionIds = await LoadSeenQuestionIds(db, userId, EligibleVariantIds(session, question, bank), cancellationToken);
             return Results.Ok(new
             {
                 openResponse = true,
@@ -408,7 +408,7 @@ public static class ApiEndpoints
             if (attempt is null) return Results.Conflict(new { message = "Save a draft attempt before marking its review complete." });
             attempt.ReviewedAt ??= DateTimeOffset.UtcNow;
             await db.SaveChangesAsync(cancellationToken);
-            var seenQuestionIds = await LoadSeenQuestionIds(db, userId, cancellationToken);
+            var seenQuestionIds = await LoadSeenQuestionIds(db, userId, EligibleVariantIds(session, question, bank), cancellationToken);
             return Results.Ok(new { reviewed = true, session = ToSessionView(session, bank, seenQuestionIds) });
         });
 
@@ -427,12 +427,12 @@ public static class ApiEndpoints
             if (previousAttempt.IsCorrect == true)
                 return Results.Conflict(new { message = "You already solved this one. Move on to the next question." });
 
-            var seenQuestionIds = await LoadSeenQuestionIds(db, userId, cancellationToken);
+            var eligibleVariantIds = EligibleVariantIds(session, current, bank);
+            var seenQuestionIds = await LoadSeenQuestionIds(db, userId, eligibleVariantIds, cancellationToken);
             var attemptedIds = session.Attempts.Select(attempt => attempt.QuestionId).Concat(seenQuestionIds)
                 .ToHashSet(StringComparer.Ordinal);
-            var alternatives = bank.Questions.Where(item => item.Id != current.Id && item.TopicId == current.TopicId &&
-                (session.Difficulty == "mixed" || item.Difficulty == current.Difficulty) &&
-                item.VariantFamily == current.VariantFamily && !attemptedIds.Contains(item.Id)).ToList();
+            var alternatives = bank.Questions.Where(item => eligibleVariantIds.Contains(item.Id) && item.Id != current.Id &&
+                !attemptedIds.Contains(item.Id)).ToList();
             if (alternatives.Count == 0)
                 return Results.Ok(new { available = false, message = "You have tried every available variation for this concept.", session = ToSessionView(session, bank, seenQuestionIds) });
 
@@ -528,15 +528,33 @@ public static class ApiEndpoints
     private static SessionQuestion CurrentQuestion(PracticeSession session) =>
         session.Questions.Single(question => question.Position == session.CurrentPosition);
 
+    private static string[] EligibleVariantIds(
+        PracticeSession session, PracticeQuestion question, QuestionBankDocument bank) =>
+        bank.Questions.Where(item => item.TopicId == question.TopicId &&
+                (session.Difficulty == "mixed" || item.Difficulty == question.Difficulty) &&
+                item.VariantFamily == question.VariantFamily)
+            .Select(item => item.Id)
+            .ToArray();
+
+    private static async Task<HashSet<string>?> LoadSeenQuestionIdsForCurrentAsync(
+        AppDbContext db, string userId, PracticeSession session, QuestionBankDocument bank, CancellationToken cancellationToken)
+    {
+        if (session.CompletedAt is not null) return null;
+        var activeRow = session.Questions.SingleOrDefault(question => question.Position == session.CurrentPosition);
+        if (activeRow is null) return null;
+        var question = PracticeQuestionSnapshots.Require(activeRow, bank);
+        if (!session.Attempts.Any(attempt => attempt.QuestionId == question.Id)) return null;
+        return await LoadSeenQuestionIds(
+            db, userId, EligibleVariantIds(session, question, bank), cancellationToken);
+    }
+
     private static bool HasUnseenVariant(
         PracticeSession session, PracticeQuestion question, QuestionBankDocument bank, IReadOnlySet<string>? seenQuestionIds = null)
     {
         var attemptedIds = session.Attempts.Select(attempt => attempt.QuestionId).ToHashSet(StringComparer.Ordinal);
         if (seenQuestionIds is not null) attemptedIds.UnionWith(seenQuestionIds);
-        return bank.Questions.Any(item => item.TopicId == question.TopicId &&
-            (session.Difficulty == "mixed" || item.Difficulty == question.Difficulty) &&
-            item.VariantFamily == question.VariantFamily &&
-            item.Id != question.Id && !attemptedIds.Contains(item.Id));
+        return EligibleVariantIds(session, question, bank)
+            .Any(questionId => questionId != question.Id && !attemptedIds.Contains(questionId));
     }
 
     private static Task<PracticeSession?> LoadCurrentSession(AppDbContext db, string userId) =>
@@ -549,10 +567,11 @@ public static class ApiEndpoints
             .SingleOrDefaultAsync(session => session.Id == id && session.UserId == userId);
 
     private static async Task<HashSet<string>> LoadSeenQuestionIds(
-        AppDbContext db, string userId, CancellationToken cancellationToken)
+        AppDbContext db, string userId, string[] eligibleQuestionIds, CancellationToken cancellationToken)
     {
+        if (eligibleQuestionIds.Length == 0) return new HashSet<string>(StringComparer.Ordinal);
         var questionIds = await db.PracticeAttempts.AsNoTracking()
-            .Where(attempt => attempt.UserId == userId)
+            .Where(attempt => attempt.UserId == userId && eligibleQuestionIds.Contains(attempt.QuestionId))
             .Select(attempt => attempt.QuestionId)
             .Distinct()
             .ToListAsync(cancellationToken);
