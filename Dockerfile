@@ -4,7 +4,10 @@ COPY client/package*.json ./
 RUN npm ci
 COPY client/ ./
 COPY src/DuoLINQo.Api/QuestionBank/question-bank.v1.json /src/src/DuoLINQo.Api/QuestionBank/question-bank.v1.json
-RUN npm run validate:bank && npm run build
+ARG APP_VERSION
+RUN npm run validate:bank && \
+    if [ -f release-version.txt ]; then APP_VERSION="$(cat release-version.txt)"; elif [ -z "$APP_VERSION" ]; then APP_VERSION=Development; fi && \
+    VITE_APP_VERSION="$APP_VERSION" npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-build
 WORKDIR /src

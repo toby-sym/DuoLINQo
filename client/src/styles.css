@@ -31,6 +31,7 @@ a { color: inherit; }
 
 .page-shell { min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: radial-gradient(ellipse at 88% 2%, rgba(205, 196, 241, .2), transparent 28%), radial-gradient(ellipse at 4% 30%, rgba(175, 229, 208, .13), transparent 24%), #f4f3ee; }
 .site-header, .site-footer { width: min(1152px, calc(100% - 64px)); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; }
+.site-footer { flex-wrap: wrap; gap: 8px 14px; }
 .site-header { height: 86px; border-bottom: 1px solid rgba(29, 40, 48, .09); flex: 0 0 auto; }
 .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
 .brand-mark { width: 27px; height: 27px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; transform: rotate(-28deg); }
@@ -49,7 +50,8 @@ a { color: inherit; }
 .signout-button:hover { border-color: #9baaa2; color: var(--ink); }
 .site-footer { min-height: 73px; margin-top: auto; color: var(--readable-muted); font-size: 10px; letter-spacing: .18px; }
 .site-footer i { margin-inline: 5px; color: #c0c5be; font-style: normal; }
-.site-footer > span:last-child { font-size: 9px; font-weight: 800; letter-spacing: 1.1px; }
+.site-footer-tagline { font-size: 9px; font-weight: 800; letter-spacing: 1.1px; }
+.site-footer-version { color: var(--readable-muted); font-size: 9px; font-weight: 650; letter-spacing: .25px; white-space: nowrap; }
 
 .auth-layout { width: min(1152px, calc(100% - 64px)); margin: 62px auto 80px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, .82fr); align-items: center; gap: clamp(50px, 8vw, 116px); }
 .hero-copy { padding: 6px 0 0 10px; }
@@ -312,7 +314,7 @@ a { color: inherit; }
   .brand-word { font-size: 18px; }
   .header-email { display: none; }
   .site-footer { min-height: 67px; font-size: 10px; }
-  .site-footer > span:last-child { font-size: 9px; }
+  .site-footer-tagline { font-size: 9px; }
   .auth-layout { width: calc(100% - 36px); margin: 37px auto 40px; grid-template-columns: 1fr; gap: 30px; }
   .hero-copy { padding: 0; }
   .hero-copy h1 { margin: 20px 0 13px; font-size: 53px; letter-spacing: -3px; }

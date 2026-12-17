@@ -3,6 +3,7 @@ import { nextOptionIndex } from './option-keyboard.js'
 import { applyCodeIndentation } from './code-editor-indentation.js'
 import { createDraftSaveQueue } from './draft-save-queue.js'
 import { chooseRandomTopics } from './random-topics.js'
+import { appVersion } from './version.js'
 
 const TOPICS = [
   { id: 'linq', name: 'LINQ', icon: '↗', tone: 'mint', description: 'Query and shape sequences' },
@@ -843,7 +844,13 @@ function Header({ identity, onSignOut, busy }) {
 }
 
 function Footer() {
-  return <footer className="site-footer"><span>© DuoLINQo <i>·</i> a little practice goes a long way</span><span>BUILT FOR THE CURIOUS</span></footer>
+  return (
+    <footer className="site-footer">
+      <span>© DuoLINQo <i>·</i> a little practice goes a long way</span>
+      <span className="site-footer-tagline">BUILT FOR THE CURIOUS</span>
+      <span className="site-footer-version">Version {appVersion}</span>
+    </footer>
+  )
 }
 
 function formatType(type) {
